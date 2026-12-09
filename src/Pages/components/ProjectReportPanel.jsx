@@ -70,6 +70,9 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   const [reportType, setReportType] = usePersistedState("project-report-type", "status", { siteScoped: true });
   const [pwbPeriod, setPwbPeriod] = usePersistedState("project-report-pwb-period", "quarterly", { siteScoped: true });
   const [includeStrengthsGrowth, setIncludeStrengthsGrowth] = usePersistedState("project-report-strengths-growth", false, { siteScoped: true });
+  // Personal tracker data is site-independent, so this choice is too. Off by default because
+  // ticking it sends tracked hours (including time off) to the AI provider with the report.
+  const [includeTracker, setIncludeTracker] = usePersistedState("project-report-include-tracker", false);
   const [reportScope, setReportScope] = usePersistedState("project-report-scope", "current", { siteScoped: true });
   const [allWorkMonths, setAllWorkMonths] = usePersistedState("project-report-all-work-months", 3, { siteScoped: true });
   const runKey = combined ? combinedReportRunKey(combinedSites, { reportScope, allWorkMonths, reportType, pwbPeriod }) : getWorkWeekRunKey(run);
@@ -301,6 +304,7 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           userGoals: isCareerReport ? userGoals.trim() : undefined,
           companyGoals: isCareerReport && includeCompanyGoals ? companyGoals.trim() : undefined,
           includeStrengthsGrowth,
+          includeTracker: isCareerReport && includeTracker,
           combinedSources: combined ? combinedSites.map(site => ({ instanceId: site.instanceId, displayName: site.displayName, siteHost: site.siteHost, status: site.status, message: site.message, sourceContext: site.sourceContext })) : undefined,
           reportQueryScope: combined ? { reportScope, months: reportScope === "all_work" ? allWorkMonths : undefined } : undefined,
         }, { siteContext, signal });
@@ -439,6 +443,13 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
               Clear
             </Button>
           ) : null}
+          <Checkbox
+            label="Include My Tracker (training, time off and other tracked items)"
+            checked={includeTracker}
+            onChange={(_e, { checked }) => setIncludeTracker(Boolean(checked))}
+            className="app-report-include-tracker-toggle"
+            style={{ display: "block", marginBottom: "0.75rem" }}
+          />
           <Checkbox
             label="Also compare against company/team goals"
             checked={includeCompanyGoals}

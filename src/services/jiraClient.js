@@ -902,6 +902,7 @@ export const generateProjectReport = async ({
   combinedSources,
   reportQueryScope,
   includeStrengthsGrowth,
+  includeTracker,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -917,6 +918,7 @@ export const generateProjectReport = async ({
       combinedSources,
       reportQueryScope,
       includeStrengthsGrowth,
+      ...( includeTracker ? { includeTracker: true } : {} ),
       ...( aiPath ? { aiPath } : {} ),
       ...getLocalTimestampPayload(),
     },

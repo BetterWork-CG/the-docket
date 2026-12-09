@@ -94,3 +94,20 @@ test("category names are unique regardless of case and summary sums fractional h
   assert.equal(row.allTimeTotal, 5.75);
   assert.equal(row.yearTotal, 1.75);
 });
+
+test("report context covers the report window and goal progress", async (t) => {
+  const { buildTrackerReportContext, updateCategory } = await import("../server/lib/personalTracker.mjs");
+  const db = openTodoDatabase(tempDir(t));
+  t.after(() => db.close());
+  const [training] = listCategories(db);
+  updateCategory(db, training.id, { goalAmount: 40, periodStart: "2027-01-01", periodEnd: "2027-12-31" });
+  createEntry(db, { categoryId: training.id, entryDate: "2027-07-10", amount: 2, note: "recent course" });
+  createEntry(db, { categoryId: training.id, entryDate: "2027-03-01", amount: 5, note: "older course" });
+  const oneOnOne = buildTrackerReportContext(db, { reportType: "one_on_one", today: "2027-07-15" });
+  assert.match(oneOnOne, /## Personal tracking/);
+  assert.match(oneOnOne, /7 of 40 hours/);
+  assert.match(oneOnOne, /recent course/);
+  assert.doesNotMatch(oneOnOne, /older course/);
+  const pwb = buildTrackerReportContext(db, { reportType: "pwb", pwbPeriod: "mid_year", today: "2027-07-15" });
+  assert.match(pwb, /older course/);
+});

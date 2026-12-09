@@ -1,3 +1,5 @@
+import { formatTrackerText, reportWindow } from "../../shared/trackerText.mjs";
+
 // Personal tracker: categories (with optional goals) and dated entries, stored in the
 // site-independent personal database next to To-Dos.
 
@@ -279,4 +281,12 @@ export const getTrackerSummary = (db, { today = localToday(), includeArchived = 
       ...computeCategoryStatus(row, { periodTotal: hasGoal ? periodTotal : yearTotal, today }),
     };
   });
+};
+
+// Tracker context for 1:1 / PWB reports. Only called when the user ticks "Include My Tracker".
+export const buildTrackerReportContext = (db, { reportType, pwbPeriod, today = localToday() } = {}) => {
+  const { from, to } = reportWindow(reportType, pwbPeriod, today);
+  const summary = getTrackerSummary(db, { today });
+  const entries = listEntries(db, { from, to, categoryIds: summary.map((row) => row.category.id) });
+  return formatTrackerText(summary, entries, { title: "Personal tracking", from, to });
 };
