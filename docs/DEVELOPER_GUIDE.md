@@ -14,3 +14,4 @@ Internal reference for code structure, data flow, scripts, and extension points.
 | [AI reports and Chat](dev/ai-and-chat.md) | System prompts, chat session context and adding a report type. |
 | [Frontend patterns](dev/frontend.md) | State persistence, the collapsible pattern, CSS tokens, EpicFilters. |
 | [Contributing](dev/contributing.md) | Cursor rules, scripts, checks, PR write-ups and CI. |
+| [Ports and running locally](setup/running-locally.md) | Dev server ports, the 5173 fallback range and desktop vs browser mode. |

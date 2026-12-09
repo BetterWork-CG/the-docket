@@ -5,6 +5,7 @@ const { app, BrowserWindow, Menu, shell } = require("electron");
 const dotenv = require("dotenv");
 const { getAllowedJiraHosts } = require("../server/lib/jiraInstances.mjs");
 const { isAppNavigation, isAllowedExternalUrl } = require("./navigationPolicy.cjs");
+const { DEV_SERVER_PORT, devServerOriginFromUrl } = require("../shared/devServerPorts.mjs");
 
 let apiPort = process.env.API_PORT || "8787";
 let apiProcess = null;
@@ -138,6 +139,17 @@ async function waitForApi(maxAttempts = 40) {
   return false;
 }
 
+// In development, `npm run desktop:dev` passes the URL Vite actually bound, which is
+// 5173 unless that port was taken. Only loopback URLs in the dev port range are accepted.
+function getDevServerOrigin() {
+  const requested = process.env.DOCKET_DEV_SERVER_URL;
+  const origin = devServerOriginFromUrl(requested);
+  if (requested && !origin) {
+    console.error(`[electron] Ignoring DOCKET_DEV_SERVER_URL; expected a localhost dev server URL. Using port ${DEV_SERVER_PORT}.`);
+  }
+  return origin || `http://localhost:${DEV_SERVER_PORT}`;
+}
+
 function createWindow() {
   // Match server dotenv precedence, retaining only navigation configuration in the main process.
   const navigationEnv = {
@@ -159,7 +171,7 @@ function createWindow() {
   const jiraHosts = getAllowedJiraHosts(navigationEnv);
   const externalHosts = ["auth.atlassian.com", ...String(navigationEnv.DOCKET_EXTERNAL_HOSTS || "")
     .split(",").map((host) => host.trim().toLowerCase()).filter(Boolean)];
-  const appOrigin = app.isPackaged ? `http://127.0.0.1:${apiPort}` : "http://localhost:5173";
+  const appOrigin = app.isPackaged ? `http://127.0.0.1:${apiPort}` : getDevServerOrigin();
   const openExternal = (url) => {
     if (isAllowedExternalUrl(url, { jiraHosts, externalHosts })) {
       void shell.openExternal(new URL(url).href).catch(() => console.error("[electron] Could not open external link."));
@@ -177,7 +189,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      // Always point the renderer at the API Electron spawned (CORS allows localhost:5173 → :8787).
+      // Always point the renderer at the API Electron spawned (CORS allows the Vite dev ports → :8787).
       // Do not use the Vite origin as apiBase — that races the proxy and can hide the site switcher.
       additionalArguments: [`--api-port=${apiPort}`],
     },
