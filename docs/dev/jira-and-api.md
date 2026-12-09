@@ -59,9 +59,16 @@ All routes mounted by `server/jiraProxy.mjs`.
 | GET | `/api/todos` | All todos (active + completed), sorted by done→priority→due |
 | GET | `/api/todos/completed?days=N` | Completed todos from last N days (default 90, 0 = all time) |
 | POST | `/api/todos` | Create todo (max 15 active; body: `{ text, priority, dueDate }`) |
-| PUT | `/api/todos/:id` | Update todo (body: any subset of text/priority/dueDate/done) |
+| PUT | `/api/todos/:id` | Update todo (body: any subset of text/priority/dueDate/done/showOnTaskManagement) |
 | DELETE | `/api/todos/:id` | Delete one todo |
 | DELETE | `/api/todos/completed` | Bulk delete all completed todos |
+| PUT | `/api/todos/visibility` | Show or hide many todos on Task Management (body: `{ ids, show }`); `PUT /api/todos/:id` also accepts `showOnTaskManagement` |
+| GET | `/api/tracker/categories?includeArchived=1` | My Tracker categories |
+| POST / PUT / DELETE | `/api/tracker/categories[/:id]` | Create, update, archive (when it has entries) or delete a category; DELETE returns `{ result: "archived" \| "deleted" }` |
+| GET | `/api/tracker/entries?from&to&categoryId` | Entries, newest first (`categoryId` accepts a comma list) |
+| POST / PUT / DELETE | `/api/tracker/entries[/:id]` | Create, update or delete an entry (`{ categoryId, entryDate, amount, note }`) |
+| GET | `/api/tracker/summary` | Per-category totals, goal progress, expected-by-today and status |
+| POST | `/api/tracker/export` | `.xlsx` with Summary and Entries sheets (body: `{ from, to, categoryIds }`) |
 | GET/POST/PUT/DELETE | `/api/watched-assignees` | Contributor Metrics entries, including capacity targets |
 | GET | `/api/project-managers/capacity` | Capacity planning data for selected Contributor Metrics entries |
 | GET | `/api/project-managers/gantt?slug=` | Gantt data for a shared program or `__pinned__` for pinned issues view |

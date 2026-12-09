@@ -7,6 +7,8 @@
 ### `/api/report/project` (Task Management — My Metrics)
 Written **from the assignee's perspective**, second person ("you have", "your open items"). Tone: supportive colleague, not manager status update. Covers: overall tracking %, key open items, overdue concerns, recommended next steps. Flowing prose, no bullet lists.
 
+For 1:1 Prep and PWB Review, `includeTracker: true` appends a "Personal tracking" section built by `buildTrackerReportContext` (`server/lib/personalTracker.mjs`) from the personal database (`routeCtx.getPersonalDb`): each category's goal, progress and status plus entries from the report window (`reportWindow` in `shared/trackerText.mjs`: 14 days for 1:1, 3/6/12 months for PWB). The flag is ignored for Status Reports. My Tracker's **Add to chat** saves a `personal_tracker` chat session artifact using the same `formatTrackerText`.
+
 ### Writing style rules (all report prompts)
 Adapted from the ATS jira-comment standards in the [ATS AI Toolkit](https://github.com/LumenTech-Prod/service-assurance-ip-ats-agents-specs-prompts) (concrete banned patterns with rewrites).
 
