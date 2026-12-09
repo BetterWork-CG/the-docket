@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { isDirectRun, runSetup } from "../scripts/setup-databricks.mjs";
+import { isDirectRun, openInBrowser, runSetup } from "../scripts/setup-databricks.mjs";
 import {
   ACCESS_TOKENS_PATH,
   DEVELOPER_ROLE_MESSAGE,
@@ -47,7 +47,7 @@ const makeFetch = ({ identity = () => jsonResponse({ displayName: "Test User" })
     return model();
   };
 
-const run = async ({ env, answers, fetchImpl, platform = "linux", fsImpl, stdinOverride, events = [] }) => {
+const run = async ({ env, answers, fetchImpl, platform = "linux", fsImpl, stdinOverride, events = [], openUrl }) => {
   const root = makeProject(env);
   const queue = [...answers];
   const stdout = new PassThrough();
@@ -71,6 +71,7 @@ const run = async ({ env, answers, fetchImpl, platform = "linux", fsImpl, stdinO
     fetchImpl: fetchImpl ?? makeFetch({ events }),
     fsImpl,
     prompts: { askLine: ask("line"), readMaskedLine: ask("masked") },
+    openUrl,
   });
   return { result, output, calls, events, remaining: queue.length, root };
 };
@@ -361,5 +362,71 @@ describe("BOM and direct-run handling", () => {
     assert.equal(isDirectRun(link, real), true);
     assert.equal(isDirectRun(undefined, real), false);
     assert.equal(isDirectRun(path.join(dir, "missing.mjs"), real), false);
+  });
+});
+
+describe("runSetup token page", () => {
+  it("opens the token page for the entered host before asking for the token", async () => {
+    const events = [];
+    const opened = [];
+    const { result, output } = await run({
+      answers: ANSWERS,
+      events,
+      openUrl: async (url) => {
+        opened.push(url);
+        events.push("open");
+      },
+    });
+    assert.equal(result.status, "saved");
+    assert.deepEqual(opened, [`${HOST}${ACCESS_TOKENS_PATH}`]);
+    assert.ok(events.indexOf("open") < events.indexOf("ask:Databricks token: "));
+    assert.ok(output.includes("Opened that page in your browser"));
+  });
+
+  it("keeps going with the printed address when the browser can't open", async () => {
+    const { result, output } = await run({
+      answers: ANSWERS,
+      openUrl: async () => {
+        throw new Error("no browser");
+      },
+    });
+    assert.equal(result.status, "saved");
+    assert.ok(output.includes("Could not open a browser"));
+    assert.ok(output.includes(`${HOST}${ACCESS_TOKENS_PATH}`));
+  });
+});
+
+describe("openInBrowser", () => {
+  const fakeSpawn = (calls) => (command, args) => {
+    calls.push([command, ...args]);
+    const handlers = {};
+    const child = {
+      once: (event, handler) => {
+        handlers[event] = handler;
+        if (event === "spawn") queueMicrotask(handler);
+        return child;
+      },
+      unref: () => {},
+    };
+    return child;
+  };
+  const URL_ = `${HOST}${ACCESS_TOKENS_PATH}`;
+
+  for (const [platform, expected] of [
+    ["darwin", ["open", URL_]],
+    ["win32", ["rundll32", "url.dll,FileProtocolHandler", URL_]],
+    ["linux", ["xdg-open", URL_]],
+  ]) {
+    it(`uses the ${platform} opener without a shell`, async () => {
+      const calls = [];
+      await openInBrowser(URL_, platform, fakeSpawn(calls));
+      assert.deepEqual(calls, [expected]);
+    });
+  }
+
+  it("refuses anything but https", async () => {
+    const calls = [];
+    await assert.rejects(openInBrowser("file:///etc/passwd", "linux", fakeSpawn(calls)));
+    assert.equal(calls.length, 0);
   });
 });

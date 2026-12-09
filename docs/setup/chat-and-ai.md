@@ -115,14 +115,17 @@ Until a sign-in flow is available, each person connects with their **own persona
 |-------|-----------|------------------|-------------|
 | Workspace address | `DATABRICKS_HOST` | Open the Databricks workspace in a browser and copy the address up to the end of the domain. Leave off the path and anything after `?`. | `https://<workspace-host>` |
 | Model endpoint name | `DATABRICKS_ENDPOINT` | In the workspace sidebar open **Serving**, find the endpoint your team named, and copy its **Name** (not a display title). | `<serving-endpoint-name>` |
-| Token | `DATABRICKS_TOKEN` | User settings > Developer > Access tokens > Generate new token (menu names can differ slightly between workspaces). | `<databricks-personal-access-token>` |
+| Token | `DATABRICKS_TOKEN` | User settings > Developer > Access tokens > Generate new token (menu names can differ slightly between workspaces). The page is `https://<workspace-host>/settings/user/developer/access-tokens`; the setup command and the Settings panel open it for you. | `<databricks-personal-access-token>` |
 
 Get the real workspace address and endpoint name from your team (they are not published in this repository).
 
 1. In Databricks, generate a token with a **364-day** lifetime and the comment **"The Docket"**. You must be assigned as a developer in Databricks; if token creation or the setup check fails with a permission error, ask your Databricks admin for that assignment.
 2. In the project folder, run `npm run setup:databricks`. The command is the same in macOS Terminal, PowerShell, cmd and Git Bash. It asks for the workspace address, the token (hidden as you type) and the endpoint, checks them against Databricks, and only then updates `.env`, leaving your other lines alone. Git Bash may show the token as you paste it; the script prints a warning when that happens.
+   After you enter the workspace address, the script opens the **Access tokens** page in your default browser and also prints its address. If you are not signed in, Databricks asks you to sign in first and normally returns you to that page. If no browser opens (for example over SSH), copy the printed address.
 3. Restart the app (`npm run dev:all` or `npm run desktop:dev`).
 4. Open **Settings > Chat assistant** and click **Test connection**.
+
+Once a workspace address is saved, **Settings > Chat assistant** also shows **Open Databricks token page**, which opens the same Access tokens page in your browser. Use it when the token nears its expiry, then run the setup command again to paste the new one. In the desktop app, links open only for allowed hosts; the hostname in `DATABRICKS_HOST` is allowed automatically.
 
 Run the script again to change a value. To remove the token, delete the `DATABRICKS_TOKEN` line from `.env`.
 

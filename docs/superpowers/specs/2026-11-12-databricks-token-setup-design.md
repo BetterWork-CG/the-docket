@@ -83,7 +83,7 @@ The module also offers **endpoint discovery**, `listServingEndpoints({ host, tok
 ### 5.5 Server endpoints (Express, no tokens in or out)
 
 Route names follow `server/routes/appConfigRoutes.mjs` conventions; proposed paths:
-- `GET /api/databricks/status` → `{ tokenSet, hostConfigured, endpointConfigured }` (booleans only).
+- `GET /api/databricks/status` → `{ tokenSet, hostConfigured, endpointConfigured, tokenPageUrl }` (booleans plus the token page link built from a valid host, else `null`; the token is never returned). Added 2026-12-09 so the panel can open the Access tokens page.
 - `POST /api/databricks/test` → runs `checkDatabricksAccess` using the server's own env and returns `{ ok, user?, checks, message }`.
 
 ### 5.6 Settings panel (read-only)

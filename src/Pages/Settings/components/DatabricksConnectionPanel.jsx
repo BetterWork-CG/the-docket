@@ -81,6 +81,18 @@ const DatabricksConnectionPanel = () => {
       ) : null}
 
       <Button onClick={handleTest} loading={testing} disabled={testing}>Test connection</Button>
+      {status?.tokenPageUrl ? (
+        <Button
+          as="a"
+          href={status.tokenPageUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          basic
+          icon="external alternate"
+          content="Open Databricks token page"
+          title="Opens Access tokens in your browser. Sign in if asked; Databricks returns you to this page."
+        />
+      ) : null}
       {testError ? <Message negative size="small" style={{ marginTop: "0.75rem" }}>{testError}</Message> : null}
       {result ? (
         <Message positive={Boolean(result.ok)} negative={!result.ok} size="small" style={{ marginTop: "0.75rem" }}>
@@ -109,6 +121,8 @@ const DatabricksConnectionPanel = () => {
         <li>
           When asked for the token, create one in Databricks under <code>{ACCESS_TOKENS_PATH}</code> with a
           lifetime of {TOKEN_LIFETIME_DAYS} days and the comment &quot;{TOKEN_COMMENT}&quot;, then paste it into the terminal.
+          The setup command opens that page in your browser for you. Sign in if asked and Databricks returns you to it.
+          Once a workspace address is saved, Open Databricks token page above opens it too, which helps when a token expires.
         </li>
         <li>Enter the model endpoint name when asked.</li>
         <li>Restart The Docket, then choose Test connection.</li>

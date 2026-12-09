@@ -1,5 +1,5 @@
 import { checkDatabricksAccess, cleanHostInput } from "../lib/databricksCheck.mjs";
-import { HOST_INVALID_MESSAGE } from "../../shared/databricksSetupGuide.mjs";
+import { HOST_INVALID_MESSAGE, tokenPageUrl } from "../../shared/databricksSetupGuide.mjs";
 
 const readEnv = (name) => String(process.env[name] ?? "").trim();
 
@@ -11,10 +11,14 @@ export const registerDatabricksRoutes = (
   app.get(
     "/api/databricks/status",
     withSiteOperation((_req, res) => {
+      const rawHost = readEnv("DATABRICKS_HOST");
+      const cleaned = rawHost ? cleanHostInput(rawHost) : null;
       res.json({
         tokenSet: Boolean(readEnv("DATABRICKS_TOKEN")),
-        hostConfigured: Boolean(readEnv("DATABRICKS_HOST")),
+        hostConfigured: Boolean(rawHost),
         endpointConfigured: Boolean(readEnv("DATABRICKS_ENDPOINT")),
+        // The workspace address is not secret; the token never leaves the server.
+        tokenPageUrl: cleaned?.ok ? tokenPageUrl(cleaned.host) : null,
       });
     }),
   );

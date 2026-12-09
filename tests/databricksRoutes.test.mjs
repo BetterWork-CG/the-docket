@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
 import { registerDatabricksRoutes } from "../server/routes/databricksRoutes.mjs";
-import { HOST_INVALID_MESSAGE } from "../shared/databricksSetupGuide.mjs";
+import { ACCESS_TOKENS_PATH, HOST_INVALID_MESSAGE } from "../shared/databricksSetupGuide.mjs";
 
 const ENV_NAMES = ["DATABRICKS_HOST", "DATABRICKS_TOKEN", "DATABRICKS_ENDPOINT"];
 const FAKE_TOKEN = "dapi-test-recognizable-secret";
@@ -44,18 +44,34 @@ describe("GET /api/databricks/status", () => {
   it("is all false when nothing is set", async () => {
     const res = await fetch(`${baseUrl}/api/databricks/status`);
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { tokenSet: false, hostConfigured: false, endpointConfigured: false });
+    assert.deepEqual(await res.json(), {
+      tokenSet: false,
+      hostConfigured: false,
+      endpointConfigured: false,
+      tokenPageUrl: null,
+    });
   });
 
-  it("returns booleans only and never the token value", async () => {
+  it("returns booleans plus the token page link, and never the token value", async () => {
     process.env.DATABRICKS_HOST = "example.cloud.databricks.com";
     process.env.DATABRICKS_TOKEN = `  ${FAKE_TOKEN}  `;
     process.env.DATABRICKS_ENDPOINT = "chat-endpoint";
     const res = await fetch(`${baseUrl}/api/databricks/status`);
     const text = await res.text();
     assert.ok(!text.includes(FAKE_TOKEN));
-    assert.ok(!text.includes("example.cloud.databricks.com"));
-    assert.deepEqual(JSON.parse(text), { tokenSet: true, hostConfigured: true, endpointConfigured: true });
+    assert.deepEqual(JSON.parse(text), {
+      tokenSet: true,
+      hostConfigured: true,
+      endpointConfigured: true,
+      tokenPageUrl: `https://example.cloud.databricks.com${ACCESS_TOKENS_PATH}`,
+    });
+  });
+
+  it("gives no token page link when the host is invalid", async () => {
+    process.env.DATABRICKS_HOST = "http://not a host";
+    const body = await (await fetch(`${baseUrl}/api/databricks/status`)).json();
+    assert.equal(body.hostConfigured, true);
+    assert.equal(body.tokenPageUrl, null);
   });
 
   it("treats whitespace-only values as unset", async () => {

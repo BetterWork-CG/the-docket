@@ -5,8 +5,12 @@ export const TOKEN_LIFETIME_DAYS = 364;
 export const TOKEN_COMMENT = "The Docket";
 export const SETUP_COMMAND = "npm run setup:databricks";
 
-// Provisional path (Phase 0 may refine it); appended to the workspace address in the guide.
+// Workspace page for User settings > Developer > Access tokens. If the user isn't signed in,
+// Databricks sends them through login and normally returns them here afterward.
 export const ACCESS_TOKENS_PATH = "/settings/user/developer/access-tokens";
+
+// Token page for an already-cleaned https origin (no trailing slash), or "" without one.
+export const tokenPageUrl = (host) => (host ? `${host}${ACCESS_TOKENS_PATH}` : "");
 
 export const DEVELOPER_ROLE_MESSAGE =
   "Your Databricks account may not have API access. Ask your Databricks admin to assign you as a developer.";

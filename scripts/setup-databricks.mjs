@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,10 +11,10 @@ import {
   listServingEndpoints,
 } from "../server/lib/databricksCheck.mjs";
 import {
-  ACCESS_TOKENS_PATH,
   ENDPOINT_GUIDE,
   HOST_GUIDE,
   TOKEN_GUIDE,
+  tokenPageUrl,
 } from "../shared/databricksSetupGuide.mjs";
 import { writeEnvFile } from "./lib/envFile.mjs";
 import { askLine, isMaskedInputAvailable, readMaskedLine } from "./lib/prompts.mjs";
@@ -29,6 +30,7 @@ export async function runSetup({
   fetchImpl = fetch,
   fsImpl = fs,
   prompts = { askLine, readMaskedLine },
+  openUrl = null,
 }) {
   const say = (text = "") => stdout.write(`${text}\n`);
   const ask = (prompt) => prompts.askLine({ stdin, stdout, prompt, visibleWarning: false });
@@ -78,7 +80,16 @@ export async function runSetup({
 
   // Token
   say();
-  say(`Create a token at ${host}${ACCESS_TOKENS_PATH}`);
+  const tokenUrl = tokenPageUrl(host);
+  say(`Create a token at ${tokenUrl}`);
+  if (openUrl) {
+    try {
+      await openUrl(tokenUrl);
+      say("Opened that page in your browser. Sign in if asked; Databricks returns you to the token page.");
+    } catch {
+      say("Could not open a browser. Copy the address above instead.");
+    }
+  }
   say(TOKEN_GUIDE);
   const tokenPrompt = { stdin, stdout, prompt: "Databricks token: " };
   const rawToken = isMaskedInputAvailable(stdin)
@@ -162,6 +173,25 @@ export async function runSetup({
   return { status: "saved", changedKeys };
 }
 
+// Opens an https URL in the default browser without a shell, so the URL is never interpreted.
+export const openInBrowser = (url, platform = process.platform, spawnImpl = spawn) =>
+  new Promise((resolve, reject) => {
+    if (!/^https:\/\//.test(url)) {
+      reject(new Error("Only https URLs can be opened."));
+      return;
+    }
+    const [command, args] =
+      platform === "darwin" ? ["open", [url]]
+        : platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url]]
+          : ["xdg-open", [url]];
+    const child = spawnImpl(command, args, { stdio: "ignore", detached: true });
+    child.once("error", reject);
+    child.once("spawn", () => {
+      child.unref();
+      resolve();
+    });
+  });
+
 const scriptPath = fileURLToPath(import.meta.url);
 export const isDirectRun = (argv1, selfPath, platform = process.platform) => {
   if (!argv1) return false;
@@ -175,7 +205,7 @@ export const isDirectRun = (argv1, selfPath, platform = process.platform) => {
 if (isDirectRun(process.argv[1], scriptPath)) {
   const projectRoot = path.resolve(path.dirname(scriptPath), "..");
   dotenv.config({ path: path.join(projectRoot, ".env"), override: false });
-  runSetup({ projectRoot, stdin: process.stdin, stdout: process.stdout })
+  runSetup({ projectRoot, stdin: process.stdin, stdout: process.stdout, openUrl: (url) => openInBrowser(url) })
     .then((result) => process.exit(result.status === "saved" ? 0 : 1))
     .catch((error) => {
       console.error(error?.message === "Cancelled" ? "Cancelled. Nothing was changed." : `Setup failed: ${error?.message ?? "unknown error"}`);
