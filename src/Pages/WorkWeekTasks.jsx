@@ -19,7 +19,6 @@ import { useCalendarData } from "./hooks/useCalendarData";
 import { useWorkWeekHeaderPreferences } from "./hooks/useWorkWeekHeaderPreferences";
 import { useUpcomingDueBanner } from "./hooks/useUpcomingDueBanner";
 import { usePersistedState } from "./hooks/usePersistedState";
-import { useTodos } from "./hooks/useTodos";
 import { STATUS_OPTIONS, useTaskManagerJira } from "./hooks/useTaskManagerJira.js";
 import {
   fetchSharedPrograms,
@@ -71,22 +70,6 @@ const WorkWeekTasks = () => {
   } = useUpcomingDueBanner(showUpcomingDueBanner);
   const { todayDay, monthLabel, fullDateLabel, calendarCells } = useCalendarData();
 
-  const {
-    sorted: todosSorted,
-    error: todosError,
-    recoveryNotice: todosRecoveryNotice,
-    loading: todosLoading,
-    handleRetry: handleTodoRetry,
-    loadTodos,
-    canAdd: canAddTodo,
-    handleTextChange: handleTodoTextChange,
-    handlePriorityChange: handleTodoPriorityChange,
-    handleDueDateChange: handleTodoDueDateChange,
-    handleDoneChange: handleTodoDoneChange,
-    handleDelete: handleTodoDelete,
-    handleAdd: handleTodoAdd,
-    handleClearCompleted: handleTodoClearCompleted,
-  } = useTodos();
   const [importSlotIndex, setImportSlotIndex] = React.useState(null);
   const [taskExportOpen, setTaskExportOpen] = React.useState(false);
   const [createIssueOpen, setCreateIssueOpen] = React.useState(false);
@@ -521,20 +504,6 @@ const WorkWeekTasks = () => {
           onRefreshUpcomingDue={refreshUpcomingDue}
           fullDateLabel={fullDateLabel} monthLabel={monthLabel}
           calendarCells={calendarCells} todayDay={todayDay}
-          todos={todosSorted}
-          todosError={todosError}
-          todosRecoveryNotice={todosRecoveryNotice}
-          todosLoading={todosLoading}
-          onTodoRetry={handleTodoRetry}
-          onTodoReload={loadTodos}
-          canAddTodo={canAddTodo}
-          onTodoTextChange={handleTodoTextChange}
-          onTodoPriorityChange={handleTodoPriorityChange}
-          onTodoDueDateChange={handleTodoDueDateChange}
-          onTodoDoneChange={handleTodoDoneChange}
-          onTodoDelete={handleTodoDelete}
-          onTodoAdd={handleTodoAdd}
-          onTodoClearCompleted={handleTodoClearCompleted}
           weeklyPlanPanel={
             <WeeklyPlanPanel jqlRuns={jqlRuns} jiraRowPriorities={jiraRowPriorities} localRowPriorities={localRowPriorities} teamEnabled={teamEnabled} dueDateDrafts={dueDateDrafts} />
           }

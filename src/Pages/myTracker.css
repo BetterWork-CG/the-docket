@@ -1,0 +1,255 @@
+.my-tracker-page {
+  padding-bottom: 2rem;
+}
+
+.my-tracker-page .mt-page-title {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.4rem;
+  color: #0F3133;
+}
+
+.my-tracker-page .mt-page-intro,
+.my-tracker-page .mt-card-meta {
+  margin: 0 0 0.75rem;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.my-tracker-page .mt-notice {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.my-tracker-page .mt-toolbar,
+.my-tracker-page .mt-quick-add,
+.my-tracker-page .mt-form-row,
+.my-tracker-page .mt-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.my-tracker-page label,
+.mt-export-categories label,
+.mt-form-row label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+.my-tracker-page .mt-quick-note {
+  flex: 1 1 14rem;
+}
+
+.my-tracker-page input[type="text"],
+.my-tracker-page input[type="number"],
+.my-tracker-page input[type="date"],
+.my-tracker-page select,
+.mt-form-row input {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  color: #0f172a;
+  background: #fff;
+}
+
+.my-tracker-page input[type="number"] {
+  width: 6.5rem;
+}
+
+.my-tracker-page .mt-archived-toggle,
+.my-tracker-page .mt-goal-choice label,
+.mt-export-categories label,
+.my-tracker-page .ww-todo-show,
+.my-tracker-page .ww-todo-show-all {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mt-button {
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.mt-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mt-button-primary {
+  border-color: #0F3133;
+  background: #0F3133;
+  color: #fff;
+}
+
+.mt-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #0f5f66;
+  font: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.my-tracker-page .mt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: 0.85rem;
+}
+
+.my-tracker-page .mt-card {
+  padding: 0.85rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  margin-bottom: 0.85rem;
+}
+
+.my-tracker-page .mt-cards .mt-card {
+  margin-bottom: 0;
+}
+
+.my-tracker-page .mt-card-archived {
+  opacity: 0.7;
+}
+
+.my-tracker-page .mt-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.my-tracker-page .mt-card-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.my-tracker-page .mt-card-title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.my-tracker-page .mt-card-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0 0 0.45rem;
+}
+
+.my-tracker-page .mt-status {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mt-status-good { background: #dcfce7; color: #166534; }
+.mt-status-warn { background: #fee2e2; color: #991b1b; }
+.mt-status-caution { background: #fef3c7; color: #92400e; }
+.mt-status-neutral { background: #e2e8f0; color: #334155; }
+
+.my-tracker-page .mt-bar {
+  position: relative;
+  height: 0.6rem;
+  margin-bottom: 0.45rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.my-tracker-page .mt-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.mt-bar-good { background: #16a34a; }
+.mt-bar-warn { background: #dc2626; }
+.mt-bar-caution { background: #FB9429; }
+.mt-bar-neutral { background: #64748b; }
+
+.my-tracker-page .mt-bar-pace {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #0F3133;
+}
+
+.my-tracker-page .mt-card-ended {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: #92400e;
+}
+
+.my-tracker-page .mt-entries {
+  list-style: none;
+  margin: 0.5rem 0 0.25rem;
+  padding: 0;
+  border-top: 1px solid #f1f5f9;
+}
+
+.my-tracker-page .mt-entry {
+  display: grid;
+  grid-template-columns: 6.5rem 5.5rem 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.85rem;
+}
+
+.my-tracker-page .mt-entry-editing {
+  grid-template-columns: auto auto 1fr auto;
+}
+
+.my-tracker-page .mt-entry-date {
+  color: #475569;
+}
+
+.my-tracker-page .mt-entry-note {
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.my-tracker-page .mt-entry-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.my-tracker-page .mt-goal-choice,
+.mt-export-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: none;
+}
+
+.my-tracker-page .mt-goal-choice legend,
+.mt-export-categories legend {
+  width: 100%;
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  color: #475569;
+}

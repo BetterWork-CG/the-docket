@@ -3017,3 +3017,40 @@
 .ww-note-help-title {
   font-weight: 600;
 }
+
+/* My Tracker additions shared with Task Management */
+.work-week-page .ww-tracker-oneliner {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.work-week-page .ww-tracker-oneliner a {
+  font-weight: 600;
+  color: #0F3133;
+  text-decoration: underline;
+}
+
+.work-week-page .ww-todo-show {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.work-week-page .ww-todo-show-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.work-week-page .ww-todo-hidden-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+  color: #64748b;
+}

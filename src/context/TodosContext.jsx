@@ -1,5 +1,5 @@
 import React from "react";
-import { fetchTodos, createTodo, updateTodo, deleteTodo } from "../services/jiraClient.js";
+import { fetchTodos, createTodo, updateTodo, deleteTodo, setTodoVisibility } from "../services/jiraClient.js";
 import { createTodoSaveQueue } from "../utils/todoSaveQueue.js";
 
 const MAX_TODOS = 15;
@@ -14,6 +14,7 @@ const makePlaceholder = () => ({
   done: false,
   createdAt: "",
   completedAt: "",
+  showOnTaskManagement: true,
 });
 
 export const TodosProvider = ({ children }) => {
@@ -63,13 +64,32 @@ export const TodosProvider = ({ children }) => {
     const next = { ...item, ...patch };
     next.saving = !item.saveError && (next.id !== null || Boolean(next.text.trim()));
     replaceTodos(rows.current.map((row) => row.clientId === item.clientId ? next : row));
-    queue.current.schedule(item.clientId, item.id, { text: next.text, priority: next.priority, dueDate: next.dueDate, done: next.done });
+    queue.current.schedule(item.clientId, item.id, {
+      text: next.text, priority: next.priority, dueDate: next.dueDate, done: next.done,
+      showOnTaskManagement: next.showOnTaskManagement !== false,
+    });
     if (immediate) void queue.current.flush(item.clientId);
   };
   const handleTextChange = (index, text) => changeTodo(index, { text });
   const handlePriorityChange = (index, value) => changeTodo(index, { priority: Math.min(5, Math.max(1, Number(value))) });
   const handleDueDateChange = (index, dueDate) => changeTodo(index, { dueDate });
   const handleDoneChange = (index, done) => changeTodo(index, { done }, true);
+  const handleShowChange = (index, show) => changeTodo(index, { showOnTaskManagement: Boolean(show) }, true);
+  const [visibilityError, setVisibilityError] = React.useState("");
+  const handleShowAll = async (show) => {
+    const previous = rows.current;
+    const ids = previous.filter((row) => row.id !== null && !row.deleting).map((row) => row.id);
+    setVisibilityError("");
+    replaceTodos(previous.map((row) => ({ ...row, showOnTaskManagement: Boolean(show) })));
+    if (!ids.length) return;
+    try {
+      await setTodoVisibility(ids, Boolean(show));
+    } catch (visibilityFailure) {
+      const original = new Map(previous.map((row) => [row.clientId, row.showOnTaskManagement]));
+      replaceTodos(rows.current.map((row) => original.has(row.clientId) ? { ...row, showOnTaskManagement: original.get(row.clientId) } : row));
+      setVisibilityError(`Could not update which to dos show on Task Management. ${visibilityFailure.message}`);
+    }
+  };
   const handleDelete = (index) => {
     const item = rows.current[index];
     if (!item || item.deleting) return;
@@ -85,8 +105,8 @@ export const TodosProvider = ({ children }) => {
   const handleAdd = () => {
     if (!loading && rows.current.filter((row) => !row.done).length < MAX_TODOS) replaceTodos([...rows.current, makePlaceholder()]);
   };
-  const handleClearCompleted = () => {
-    const completedIds = rows.current.filter((row) => row.done).map((row) => row.clientId);
+  const handleClearCompleted = (include = () => true) => {
+    const completedIds = rows.current.filter((row) => row.done && include(row)).map((row) => row.clientId);
     completedIds.forEach((clientId) => handleDelete(rows.current.findIndex((row) => row.clientId === clientId)));
   };
 
@@ -114,7 +134,8 @@ export const TodosProvider = ({ children }) => {
   return (
     <TodosContext.Provider value={{ todos, sorted, error, recoveryNotice, loading, canAdd,
       handleTextChange, handlePriorityChange, handleDueDateChange, handleDoneChange,
-      handleDelete, handleAdd, handleClearCompleted, handleRetry, loadTodos }}>
+      handleDelete, handleAdd, handleClearCompleted, handleRetry, loadTodos,
+      handleShowChange, handleShowAll, visibilityError }}>
       {children}
     </TodosContext.Provider>
   );
