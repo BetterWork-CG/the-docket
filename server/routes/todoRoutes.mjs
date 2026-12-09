@@ -12,6 +12,7 @@ const mapRow = (row) => ({
   done: Boolean(row.done),
   createdAt: String(row.created_at || ""),
   completedAt: String(row.completed_at || ""),
+  showOnTaskManagement: row.show_on_task_management === undefined ? true : Boolean(row.show_on_task_management),
 });
 
 const isValidDate = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(String(v));
@@ -83,15 +84,32 @@ export const registerTodoRoutes = (app, { getDb, getMigrationStatus = () => ({ u
       }
       const result = db
         .prepare(
-          `INSERT INTO todos (text, priority, due_date, done, created_at, completed_at, client_id)
-           VALUES (@text, @priority, @dueDate, 0, CURRENT_TIMESTAMP, '', @clientId)`
+          `INSERT INTO todos (text, priority, due_date, done, created_at, completed_at, client_id, show_on_task_management)
+           VALUES (@text, @priority, @dueDate, 0, CURRENT_TIMESTAMP, '', @clientId, @show)`
         )
-        .run({ text, priority, dueDate, clientId });
+        .run({ text, priority, dueDate, clientId, show: req.body?.showOnTaskManagement === false ? 0 : 1 });
       const row = db.prepare(`SELECT * FROM todos WHERE id = ?`).get(result.lastInsertRowid);
       return res.status(201).json(mapRow(row));
     } catch (err) {
       log.error("POST /api/todos failed", err.message);
       return res.status(500).json({ error: "Failed to create to do" });
+    }
+  });
+
+  // Registered before /api/todos/:id so "visibility" is never read as an id.
+  app.put("/api/todos/visibility", (req, res) => {
+    try {
+      const ids = req.body?.ids;
+      if (!Array.isArray(ids) || ids.some((id) => !Number.isInteger(id) || id < 1) || typeof req.body?.show !== "boolean") {
+        return res.status(400).json({ error: "Send ids (an array of to do ids) and show (true or false)." });
+      }
+      const db = getDb();
+      const update = db.prepare(`UPDATE todos SET show_on_task_management = ? WHERE id = ?`);
+      const updated = db.transaction(() => ids.reduce((sum, id) => sum + update.run(req.body.show ? 1 : 0, id).changes, 0))();
+      return res.json({ ok: true, updated });
+    } catch (err) {
+      log.error("PUT /api/todos/visibility failed", err.message);
+      return res.status(500).json({ error: "Failed to update which to dos show on Task Management" });
     }
   });
 
@@ -109,14 +127,17 @@ export const registerTodoRoutes = (app, { getDb, getMigrationStatus = () => ({ u
         return res.status(400).json({ error: "dueDate must be YYYY-MM-DD" });
       }
       const done = req.body?.done !== undefined ? (req.body.done ? 1 : 0) : existing.done;
+      const show = req.body?.showOnTaskManagement !== undefined
+        ? (req.body.showOnTaskManagement ? 1 : 0)
+        : (existing.show_on_task_management ?? 1);
       const completedAt = done
         ? (existing.done ? existing.completed_at : new Date().toISOString().slice(0, 10))
         : "";
 
       db.prepare(
         `UPDATE todos SET text = @text, priority = @priority, due_date = @dueDate,
-         done = @done, completed_at = @completedAt WHERE id = @id`
-      ).run({ id, text, priority, dueDate, done, completedAt });
+         done = @done, completed_at = @completedAt, show_on_task_management = @show WHERE id = @id`
+      ).run({ id, text, priority, dueDate, done, completedAt, show });
       return res.json(mapRow(db.prepare(`SELECT * FROM todos WHERE id = ?`).get(id)));
     } catch (err) {
       log.error("PUT /api/todos/:id failed", err.message);
