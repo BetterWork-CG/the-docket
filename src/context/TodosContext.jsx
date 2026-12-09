@@ -1,5 +1,5 @@
 import React from "react";
-import { fetchTodos, createTodo, updateTodo, deleteTodo, setTodoVisibility } from "../services/jiraClient.js";
+import { fetchTodos, createTodo, updateTodo, deleteTodo } from "../services/jiraClient.js";
 import { createTodoSaveQueue } from "../utils/todoSaveQueue.js";
 
 const MAX_TODOS = 15;
@@ -75,20 +75,13 @@ export const TodosProvider = ({ children }) => {
   const handleDueDateChange = (index, dueDate) => changeTodo(index, { dueDate });
   const handleDoneChange = (index, done) => changeTodo(index, { done }, true);
   const handleShowChange = (index, show) => changeTodo(index, { showOnTaskManagement: Boolean(show) }, true);
-  const [visibilityError, setVisibilityError] = React.useState("");
-  const handleShowAll = async (show) => {
-    const previous = rows.current;
-    const ids = previous.filter((row) => row.id !== null && !row.deleting).map((row) => row.id);
-    setVisibilityError("");
-    replaceTodos(previous.map((row) => ({ ...row, showOnTaskManagement: Boolean(show) })));
-    if (!ids.length) return;
-    try {
-      await setTodoVisibility(ids, Boolean(show));
-    } catch (visibilityFailure) {
-      const original = new Map(previous.map((row) => [row.clientId, row.showOnTaskManagement]));
-      replaceTodos(rows.current.map((row) => original.has(row.clientId) ? { ...row, showOnTaskManagement: original.get(row.clientId) } : row));
-      setVisibilityError(`Could not update which to dos show on Task Management. ${visibilityFailure.message}`);
-    }
+  // Goes through the same save queue as other edits, so a pending text or priority save
+  // can never send an older visibility value afterwards. Empty placeholders are left shown.
+  const handleShowAll = (show) => {
+    rows.current
+      .map((row, index) => ({ row, index }))
+      .filter(({ row }) => !row.deleting && (row.id !== null || String(row.text || "").trim()))
+      .forEach(({ index }) => handleShowChange(index, show));
   };
   const handleDelete = (index) => {
     const item = rows.current[index];
@@ -135,7 +128,7 @@ export const TodosProvider = ({ children }) => {
     <TodosContext.Provider value={{ todos, sorted, error, recoveryNotice, loading, canAdd,
       handleTextChange, handlePriorityChange, handleDueDateChange, handleDoneChange,
       handleDelete, handleAdd, handleClearCompleted, handleRetry, loadTodos,
-      handleShowChange, handleShowAll, visibilityError }}>
+      handleShowChange, handleShowAll, activeCount: todos.filter((t) => !t.done).length, maxTodos: MAX_TODOS }}>
       {children}
     </TodosContext.Provider>
   );

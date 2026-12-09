@@ -94,5 +94,6 @@ const PWB_MONTHS = { quarterly: 3, mid_year: 6, yearly: 12 };
 
 export const reportWindow = (reportType, pwbPeriod, today) => {
   if (reportType === "pwb") return { from: shiftIsoDate(today, { months: PWB_MONTHS[pwbPeriod] || 3 }), to: today };
-  return { from: shiftIsoDate(today, { days: 14 }), to: today };
+  // 14 days including today.
+  return { from: shiftIsoDate(today, { days: 13 }), to: today };
 };

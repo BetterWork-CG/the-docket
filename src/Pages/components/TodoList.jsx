@@ -30,7 +30,8 @@ const TodoList = ({ mode = "taskManagement" }) => {
     handleClearCompleted: onTodoClearCompleted,
     handleShowChange,
     handleShowAll,
-    visibilityError,
+    activeCount,
+    maxTodos,
   } = useTodos();
   const showVisibility = mode === "all";
   const todos = showVisibility ? allTodos : (allTodos || []).filter(isShownOnTaskManagement);
@@ -44,7 +45,6 @@ const TodoList = ({ mode = "taskManagement" }) => {
         <p className="ww-todo-error" role="alert">{todosError} <button type="button" onClick={onTodoReload} disabled={todosLoading}>Retry loading</button></p>
       ) : null}
       {todosRecoveryNotice && <p role="status">{todosRecoveryNotice}</p>}
-      {visibilityError ? <p className="ww-todo-error" role="alert">{visibilityError}</p> : null}
       {todosLoading && <p role="status">Loading To Dos…</p>}
       {showVisibility && saved.length ? (
         <label className="ww-todo-show-all">
@@ -158,6 +158,11 @@ const TodoList = ({ mode = "taskManagement" }) => {
           </button>
         ) : null}
       </div>
+      {!todosLoading && !todosError && activeCount >= maxTodos ? (
+        <p className="ww-todo-hidden-note">
+          {maxTodos} open to dos is the limit{hiddenCount ? ", including ones shown only on My Tracker" : ""}. Finish or delete one to add another.
+        </p>
+      ) : null}
       {hiddenCount ? (
         <p className="ww-todo-hidden-note">
           {hiddenCount} more on <a href="#/my-tracker">My Tracker</a>

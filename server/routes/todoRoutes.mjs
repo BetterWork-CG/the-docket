@@ -96,23 +96,6 @@ export const registerTodoRoutes = (app, { getDb, getMigrationStatus = () => ({ u
     }
   });
 
-  // Registered before /api/todos/:id so "visibility" is never read as an id.
-  app.put("/api/todos/visibility", (req, res) => {
-    try {
-      const ids = req.body?.ids;
-      if (!Array.isArray(ids) || ids.some((id) => !Number.isInteger(id) || id < 1) || typeof req.body?.show !== "boolean") {
-        return res.status(400).json({ error: "Send ids (an array of to do ids) and show (true or false)." });
-      }
-      const db = getDb();
-      const update = db.prepare(`UPDATE todos SET show_on_task_management = ? WHERE id = ?`);
-      const updated = db.transaction(() => ids.reduce((sum, id) => sum + update.run(req.body.show ? 1 : 0, id).changes, 0))();
-      return res.json({ ok: true, updated });
-    } catch (err) {
-      log.error("PUT /api/todos/visibility failed", err.message);
-      return res.status(500).json({ error: "Failed to update which to dos show on Task Management" });
-    }
-  });
-
   app.put("/api/todos/:id", (req, res) => {
     try {
       const db = getDb();

@@ -25,8 +25,10 @@ const CategoryForm = ({ category = null, onSave, onCancel }) => {
   const submit = async (event) => {
     event.preventDefault();
     if (!form.name.trim()) { setError("Give it a name."); return; }
-    if (hasGoal && !(Number(form.goalAmount) > 0)) { setError("Enter a goal amount greater than 0."); return; }
-    if (hasGoal && (!form.periodStart || !form.periodEnd || form.periodStart > form.periodEnd)) {
+    // A goal type may be saved without an amount yet; it shows totals until an amount is set.
+    const hasAmount = String(form.goalAmount ?? "").trim() !== "";
+    if (hasGoal && hasAmount && !(Number(form.goalAmount) > 0)) { setError("Enter a goal amount greater than 0."); return; }
+    if (hasGoal && hasAmount && (!form.periodStart || !form.periodEnd || form.periodStart > form.periodEnd)) {
       setError("Choose a goal period whose start is on or before its end."); return;
     }
     setSaving(true);
@@ -36,7 +38,7 @@ const CategoryForm = ({ category = null, onSave, onCancel }) => {
         name: form.name.trim(),
         unit: form.unit.trim() || "hours",
         goalType: form.goalType,
-        goalAmount: hasGoal ? Number(form.goalAmount) : null,
+        goalAmount: hasGoal && hasAmount ? Number(form.goalAmount) : null,
         periodStart: hasGoal ? form.periodStart : null,
         periodEnd: hasGoal ? form.periodEnd : null,
       });

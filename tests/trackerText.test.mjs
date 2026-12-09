@@ -37,5 +37,5 @@ test("reportWindow follows the report type", () => {
   assert.deepEqual(reportWindow("pwb", "quarterly", "2027-07-15"), { from: "2027-04-15", to: "2027-07-15" });
   assert.deepEqual(reportWindow("pwb", "mid_year", "2027-08-31"), { from: "2027-02-28", to: "2027-08-31" });
   assert.deepEqual(reportWindow("pwb", "yearly", "2027-07-15"), { from: "2026-07-15", to: "2027-07-15" });
-  assert.deepEqual(reportWindow("one_on_one", undefined, "2027-07-15"), { from: "2027-07-01", to: "2027-07-15" });
+  assert.deepEqual(reportWindow("one_on_one", undefined, "2027-07-15"), { from: "2027-07-02", to: "2027-07-15" });
 });

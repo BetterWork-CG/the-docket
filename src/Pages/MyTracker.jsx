@@ -46,7 +46,7 @@ const MyTracker = () => {
   const load = React.useCallback(async () => {
     try {
       const [nextSummary, categories, nextEntries] = await Promise.all([
-        fetchTrackerSummary(), fetchTrackerCategories({ includeArchived: true }), fetchTrackerEntries(),
+        fetchTrackerSummary({ includeArchived: true }), fetchTrackerCategories({ includeArchived: true }), fetchTrackerEntries(),
       ]);
       setSummary(nextSummary);
       setAllCategories(categories);
@@ -73,7 +73,9 @@ const MyTracker = () => {
     }
   };
 
-  const quickCategoryId = quick.categoryId || String(active[0]?.category.id || "");
+  const quickCategoryId = active.some((row) => String(row.category.id) === quick.categoryId)
+    ? quick.categoryId
+    : String(active[0]?.category.id || "");
   const addEntry = async (event) => {
     event.preventDefault();
     if (!quickCategoryId) { setQuickError("Add a category first."); return; }

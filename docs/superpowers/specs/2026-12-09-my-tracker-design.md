@@ -132,7 +132,7 @@ Seed on first creation: two categories, "Training" (minimum, no amount yet) and 
 - `GET /api/tracker/entries?from&to&categoryId`, `POST /api/tracker/entries`, `PUT/DELETE /api/tracker/entries/:id`
 - `GET /api/tracker/summary` (progress and pace per category, used by the one-liner, chat and reports)
 - `POST /api/tracker/export` with `{ from, to, categoryIds }` returns the `.xlsx` file
-- `PUT /api/todos/:id` accepts `showOnTaskManagement`; add `PUT /api/todos/visibility` with `{ ids, show }` for select all / clear all.
+- `PUT /api/todos/:id` accepts `showOnTaskManagement`. Select all / clear all sends one update per to-do through the existing save queue, so a pending edit can never overwrite the new visibility (a separate bulk endpoint was dropped in review for that reason).
 
 ## Builder's calls (decided during write-up; user may override)
 

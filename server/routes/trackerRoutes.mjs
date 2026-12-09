@@ -87,7 +87,7 @@ export const registerTrackerRoutes = (app, { getDb }) => {
 
   app.get("/api/tracker/summary", handle("GET summary", (req) => {
     const today = isIsoDate(req.query?.today) ? req.query.today : undefined;
-    return { items: getTrackerSummary(getDb(), { today }) };
+    return { items: getTrackerSummary(getDb(), { today, includeArchived: req.query?.includeArchived === "1" }) };
   }));
 
   app.post("/api/tracker/export", handle("POST export", async (req, res) => {

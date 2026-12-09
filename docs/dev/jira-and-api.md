@@ -62,7 +62,6 @@ All routes mounted by `server/jiraProxy.mjs`.
 | PUT | `/api/todos/:id` | Update todo (body: any subset of text/priority/dueDate/done/showOnTaskManagement) |
 | DELETE | `/api/todos/:id` | Delete one todo |
 | DELETE | `/api/todos/completed` | Bulk delete all completed todos |
-| PUT | `/api/todos/visibility` | Show or hide many todos on Task Management (body: `{ ids, show }`); `PUT /api/todos/:id` also accepts `showOnTaskManagement` |
 | GET | `/api/tracker/categories?includeArchived=1` | My Tracker categories |
 | POST / PUT / DELETE | `/api/tracker/categories[/:id]` | Create, update, archive (when it has entries) or delete a category; DELETE returns `{ result: "archived" \| "deleted" }` |
 | GET | `/api/tracker/entries?from&to&categoryId` | Entries, newest first (`categoryId` accepts a comma list) |

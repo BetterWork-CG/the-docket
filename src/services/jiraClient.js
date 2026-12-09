@@ -646,12 +646,6 @@ export const createTodo = async ( { clientId, text, priority, dueDate, showOnTas
   return postJson( "/api/todos", { clientId, text, priority, dueDate, showOnTaskManagement } );
 };
 
-export const setTodoVisibility = async ( ids, show ) => requestJson( "/api/todos/visibility", {
-  method: "PUT",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify( { ids, show } ),
-} );
-
 export const updateTodo = async (id, fields) => {
   const data = await requestJson(`/api/todos/${id}`, {
     method: "PUT",
@@ -687,7 +681,8 @@ export const createTrackerEntry = ( entry ) => sendTrackerJson( "/api/tracker/en
 export const updateTrackerEntry = ( id, patch ) => sendTrackerJson( `/api/tracker/entries/${ id }`, "PUT", patch );
 export const deleteTrackerEntry = ( id ) => requestJson( `/api/tracker/entries/${ id }`, { method: "DELETE" } );
 
-export const fetchTrackerSummary = async () => ( await requestJson( "/api/tracker/summary" ) )?.items || [];
+export const fetchTrackerSummary = async ( { includeArchived = false } = {} ) =>
+  ( await requestJson( `/api/tracker/summary${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
 
 export const downloadTrackerExport = async ( { from, to, categoryIds } ) => {
   let response;

@@ -71,25 +71,26 @@ test("deleting a category with entries archives it instead", async () => {
     assert.equal((await (await request("/api/tracker/categories")).json()).items.length, 0);
     const all = (await (await request("/api/tracker/categories?includeArchived=1")).json()).items;
     assert.deepEqual(all.map((c) => [c.name, c.archived]), [["Training", true]]);
+    const summaryAll = (await (await request("/api/tracker/summary?includeArchived=1")).json()).items;
+    assert.deepEqual(summaryAll.map((row) => [row.category.name, row.category.archived]), [["Training", true]]);
+    assert.equal((await (await request("/api/tracker/summary")).json()).items.length, 0);
     const restored = await (await request(`/api/tracker/categories/${training.id}`, json("PUT", { archived: false }))).json();
     assert.equal(restored.archived, false);
   });
 });
 
-test("to-do visibility can be set per item and in bulk; new to-dos are shown", async () => {
+test("to-do visibility is kept per item; new to-dos are shown", async () => {
   await withServer(async ({ request }) => {
     const a = await (await request("/api/todos", json("POST", { text: "a" }))).json();
-    const b = await (await request("/api/todos", json("POST", { text: "b" }))).json();
+    const b = await (await request("/api/todos", json("POST", { text: "b", showOnTaskManagement: false }))).json();
     assert.equal(a.showOnTaskManagement, true);
-    const bulk = await request("/api/todos/visibility", json("PUT", { ids: [a.id, b.id], show: false }));
-    assert.deepEqual(await bulk.json(), { ok: true, updated: 2 });
-    let items = (await (await request("/api/todos")).json()).items;
-    assert.deepEqual(items.map((t) => t.showOnTaskManagement), [false, false]);
-    await request(`/api/todos/${a.id}`, json("PUT", { showOnTaskManagement: true }));
+    assert.equal(b.showOnTaskManagement, false);
+    await request(`/api/todos/${a.id}`, json("PUT", { showOnTaskManagement: false }));
     await request(`/api/todos/${b.id}`, json("PUT", { text: "b edited" }));
-    items = (await (await request("/api/todos")).json()).items;
-    assert.deepEqual(Object.fromEntries(items.map((t) => [t.text, t.showOnTaskManagement])), { a: true, "b edited": false });
-    assert.equal((await request("/api/todos/visibility", json("PUT", { ids: ["x"], show: true }))).status, 400);
+    const items = (await (await request("/api/todos")).json()).items;
+    assert.deepEqual(Object.fromEntries(items.map((t) => [t.text, t.showOnTaskManagement])), { a: false, "b edited": false });
+    await request(`/api/todos/${a.id}`, json("PUT", { showOnTaskManagement: true }));
+    assert.equal((await (await request("/api/todos")).json()).items.find((t) => t.id === a.id).showOnTaskManagement, true);
   });
 });
 
