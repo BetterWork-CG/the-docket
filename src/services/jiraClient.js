@@ -122,7 +122,7 @@ const requestJson = async ( path, options = {} ) => {
     }
   }
   const run = () => requestJsonNow( path, { ...options, siteContext: context } );
-  const isSave = ["PUT", "PATCH", "DELETE"].includes( method ) || ( method === "POST" && path !== "/api/jira/issue-metadata/import/preview" && !/\/(search|resolve-bulk|bulk|parent-candidates|generate-description|generate|refresh|project|gantt-summary|week|test|scope-jql|run|flow|flow\/narrative)(\/all)?$/.test( path ) );
+  const isSave = ["PUT", "PATCH", "DELETE"].includes( method ) || ( method === "POST" && path !== "/api/jira/issue-metadata/import/preview" && !/\/(search|resolve-bulk|bulk|parent-candidates|generate-description|generate|refresh|project|gantt-summary|week|test|scope-jql|run|flow|flow\/narrative|draft|polish)(\/all)?$/.test( path ) );
   return isSave ? runBackgroundJob( `site-save:${method}:${path}`, {
     instanceId: context.instanceId, siteContext: context, siteSave: true, queue: true, label: "Saving Jira changes", run,
   } ) : run();
@@ -714,6 +714,18 @@ export const polishReview = ( { kind, markdown } ) => {
   const aiPath = getPreferredAiPath();
   return postJson( "/api/review/polish", { kind, markdown, ...( aiPath ? { aiPath } : {} ) }, { timeoutMs: 150_000 } );
 };
+
+export const fetchTaskUpdates = async ( { status = "pending" } = {} ) =>
+  ( await requestJson( `/api/updates?status=${ encodeURIComponent( status ) }` ) )?.items || [];
+export const draftTaskUpdate = ( { issueKey, pasted } ) => {
+  const aiPath = getPreferredAiPath();
+  return postJson( "/api/updates/draft", { issueKey, pasted, ...( aiPath ? { aiPath } : {} ) }, { timeoutMs: 150_000 } );
+};
+export const editTaskUpdate = ( id, draftText ) => requestJson( `/api/updates/${ id }`, {
+  method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify( { draftText } ),
+} );
+export const dismissTaskUpdate = ( id ) => postJson( `/api/updates/${ id }/dismiss`, {} );
+export const postTaskUpdate = ( id, draftText ) => postJson( `/api/updates/${ id }/post`, { draftText } );
 
 export const fetchTrackerSummary = async ( { includeArchived = false } = {} ) =>
   ( await requestJson( `/api/tracker/summary${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];

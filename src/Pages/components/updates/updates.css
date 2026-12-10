@@ -1,0 +1,81 @@
+/* Updates to review (Task Management) and the Draft a Jira update dialog. */
+.updates-hint {
+  color: #475569;
+  font-size: 0.88rem;
+  margin: 0 0 0.6rem;
+}
+
+.updates-panel .mt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.updates-panel .mt-toolbar .updates-hint {
+  margin: 0;
+}
+
+.updates-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.updates-item {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.updates-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin-bottom: 0.4rem;
+}
+
+.updates-source {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #b2fff6;
+  color: #0f3133;
+  font-size: 0.78rem;
+}
+
+.updates-date {
+  color: #64748b;
+  font-size: 0.8rem;
+  margin-left: auto;
+}
+
+.updates-text,
+.updates-dialog textarea,
+.updates-dialog input {
+  width: 100%;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.updates-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.updates-dialog .updates-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.7rem;
+}

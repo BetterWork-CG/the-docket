@@ -261,6 +261,23 @@ export const buildReviewPolishSystemPrompt = ({ kind, profile = "" }) => {
   ].filter(Boolean).join("\n\n");
 };
 
+// ── Draft a Jira task update from pasted commits, PR/MR text or an AI chat summary ──
+export const TASK_UPDATE_STYLE_RULES = `Jira update rules:
+- Write a short comment for the issue, as the person who did the work (first person is fine, or plain statements).
+- Lead with what changed or was completed, then the current state, then the next step. Add "Blocked by: ..." only if the input says so.
+- Keep it under about 120 words. Use 2-5 short bullets or two short paragraphs, whichever reads better.
+- Keep exact identifiers that matter (branch, PR/MR number, file or service names) but drop commit hashes, timestamps and noise.
+- Do not copy secrets, tokens, passwords, internal hostnames or customer data from the input. If the input contains them, leave them out.
+- Do not add work, results or dates that are not in the input. If the input is too thin to say what changed, write the one thing it does show.`;
+
+export const buildTaskUpdateSystemPrompt = ({ profile = "" } = {}) => [
+  "You are helping someone write a progress update on a Jira issue from what they pasted: a list of commits, a pull/merge request description, notes, or a summary from an AI coding assistant. The person will review and edit it before it is posted.",
+  TASK_UPDATE_STYLE_RULES,
+  profile ? `About the person (context only):\n${profile}` : "",
+  REPORT_WRITING_STYLE_RULES,
+  "Return only the comment text, with no heading and no preamble.",
+].filter(Boolean).join("\n\n");
+
 // ── Dashboard AI report audience instructions (Executive Summary, Project Manager Summary, Developer Report, Ad-hoc team report) ──
 export const POSSIBLE_REASONS_INSTRUCTION = `After the numbered sections, add **Possible reasons (hypotheses)**.
 These are optional interpretations of the metrics, not confirmed root causes.

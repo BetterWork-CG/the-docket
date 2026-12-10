@@ -1,5 +1,6 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
 import { registerReviewRoutes } from "./reviewRoutes.mjs";
+import { registerTaskUpdateRoutes } from "./taskUpdateRoutes.mjs";
 import { buildTrackerReportContext, getTrackerSummary, localToday } from "../lib/personalTracker.mjs";
 import {
   formatGoalsForReport,
@@ -282,6 +283,7 @@ const createStatements = (db) => ({
 export const registerReportRoutes = (app, reportContext = {}) => {
   const { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport } = reportContext;
   registerReviewRoutes(app, { ...reportContext, withSiteOperation, completeNarrative });
+  registerTaskUpdateRoutes(app, { ...reportContext, withSiteOperation, completeNarrative });
   // ─── Flow report: how a person's assigned work moves (throughput, lead/cycle time, aging) ─────
   app.post("/api/reports/flow", withSiteOperation(async (req, res) => {
     if (!ensureEnvOrRespond(res)) return;
