@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { buildWorkWeekHref } from "../../utils/workWeekNavigation.js";
+import { buildSettingsHref, SETTINGS_SECTIONS } from "../../utils/settingsNavigation.js";
 import MentionsCalloutBanner from "./MentionsCalloutBanner";
 
 const WorkWeekHeaderBanners = ({
@@ -56,6 +57,12 @@ const WorkWeekHeaderBanners = ({
                 ) : null}
               </label>
             ) : null}
+            <Link
+              to={buildSettingsHref(SETTINGS_SECTIONS.workWeekHeader)}
+              className="ww-header-banner-edit"
+            >
+              Edit header settings…
+            </Link>
           </div>
         </details>
       </div>

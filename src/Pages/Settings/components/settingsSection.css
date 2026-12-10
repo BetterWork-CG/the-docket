@@ -1,5 +1,11 @@
 .settings-section-collapsible {
   margin-bottom: 1.25rem;
+  scroll-margin-top: 1rem;
+}
+
+.settings-section-collapsible.is-focused > .settings-section-toggle {
+  outline: 2px solid var(--color-band-marker);
+  outline-offset: 2px;
 }
 
 .settings-section-toggle {
