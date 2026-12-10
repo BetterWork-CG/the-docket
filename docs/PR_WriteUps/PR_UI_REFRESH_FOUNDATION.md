@@ -64,6 +64,16 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - Inter is bundled with `@fontsource-variable/inter`, so it works offline in Electron (`font-src 'self'`).
 - Emoji in section headings are replaced with line icons from `react-icons/fi` through a new `icon` prop on `CollapsibleSection`. The Chat and Project Managers page titles no longer have emoji.
 
+### Task Management follow-ups (after review)
+- **Edit header settings…**: the Header options menu has a new link that opens Settings and scrolls to the Work Week header section (`src/utils/settingsNavigation.js`).
+- **Joke ticker**: merges `gmaxey_joke_filter`. Dad jokes come first, with JokeAPI (puns only) as the backup, and a kid-friendly and family-hardship blocked-terms filter. The ticker renders first in the header.
+- **Header panel**: the banner area is one framed panel with a divider under Header options. The joke ticker sits on a soft strip with a yellow accent bar. Banners are 4px apart.
+- **Banner order**: joke ticker, My upcoming due dates, then Mentions of me.
+- **Help me plan my week** starts collapsed on every load.
+- **Results panel**: the results section is its own framed panel with a dark-teal top bar. On Combined Open Work, a divider separates the site picker and Flow report from the results.
+- **Managed tasks / List**: a segmented pill switch; the selected side is filled dark teal with white text.
+- **Fix**: while Combined Open Work was showing, running a query (Run, Ctrl+Enter, quick pick, shared program) left the Combined view up, so the results table looked stale. Running a query now switches back to the query tabs.
+
 ## Test plan
 - [x] `npm test`: 1076 pass, 4 fail. All 4 are the known combinedWorkReportsClient failures on pilot.
 - [x] `npx vite build`
@@ -72,6 +82,8 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - [x] Screenshots of Task Management and Settings in each mode (local, no Jira)
 - [ ] With Jira: check the results table, priority rows, status charts and capacity bars in each mode
 - [ ] With Jira: open Mentions, mark seen, Show seen, Refresh; toggle each banner from Header options and from Settings; check the results table priority row colors
+- [x] Follow-ups: `npx vite build`; `tests/settingsNavigation.test.mjs` and `tests/jokeFeed.test.mjs` pass (15/15). The full suite has 185 local failures, the same count before and after; all come from `better-sqlite3` being built for another Node version (`npm rebuild better-sqlite3`).
+- [ ] With Jira: with Combined Open Work showing, run a query or pick a quick pick and confirm the table switches to that query's results
 
 ## Files touched
 | Area | Path |
@@ -82,4 +94,5 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 | Section headings | `src/Components/CollapsibleSection.jsx`, `src/Components/collapsible.css`, pages using it |
 | Token migration | all page stylesheets except `priorityScale.css` |
 | Appearance modes | `src/styles/themes.css`, `src/utils/themePreference.js`, `src/hooks/useAppearance.js`, `src/Pages/Settings/components/AppearanceSection.jsx`, `src/utils/statusScale.js` |
+| Follow-ups | `src/Pages/components/WorkWeekHeaderBanners.jsx`, `src/Pages/workWeekTaskElements.css`, `src/Pages/WorkWeekTasks.jsx`, `src/Pages/CombinedOpenWork.jsx`, `src/Pages/combinedOpenWork.css`, `src/Pages/components/WeeklyPlanPanel.jsx`, `src/Pages/Settings/*`, `src/utils/settingsNavigation.js`, `server/lib/jokeFeed.mjs`, `server/lib/jokeBlockedTerms.mjs` |
 | Dependency | `package.json`, `package-lock.json` (`@fontsource-variable/inter`) |
