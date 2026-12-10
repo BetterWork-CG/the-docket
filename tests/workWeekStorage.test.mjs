@@ -6,6 +6,7 @@ import {
   DEFAULT_JQL_LABELS,
   DEFAULT_JQL_SHARED_PROGRAM_IDS,
   MAX_JQL_SLOTS,
+  SUGGESTED_JQLS,
   getConfiguredJqlSlotIndexes,
   getJqlSlotEditorIndexes,
   normalizeJqlCount,
@@ -150,5 +151,13 @@ describe("JQL slot defaults", () => {
     const jqls = Array.from({ length: 10 }, (_, i) => (i < 9 ? `key = P-${i}` : ""));
     const labels = Array.from({ length: 10 }, (_, i) => (i < 9 ? `L${i}` : ""));
     assert.deepEqual(getJqlSlotEditorIndexes(jqls, labels), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+});
+
+describe("Flow report JQL suggestions", () => {
+  it("suggests the same two queries The Docket uses as defaults", () => {
+    assert.deepEqual(SUGGESTED_JQLS.map((s) => s.label), DEFAULT_JQL_LABELS.slice(0, 2));
+    assert.deepEqual(SUGGESTED_JQLS.map((s) => s.jql), DEFAULT_JQLS.slice(0, 2));
+    for (const s of SUGGESTED_JQLS) assert.ok(s.id && s.description);
   });
 });

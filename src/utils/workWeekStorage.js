@@ -33,6 +33,23 @@ export const DEFAULT_JQLS = padSlots([MY_OPEN_ISSUES_JQL, MY_ISSUES_THIS_YEAR_JQ
 export const DEFAULT_JQL_LABELS = padSlots(["My Open Issues", "My Issues This Year"]);
 export const DEFAULT_JQL_SHARED_PROGRAM_IDS = padSlots([]);
 
+// Shown on the My Flow report's Suggestions tab; these are also The Docket's default slots.
+export const SUGGESTED_JQLS = [
+  {
+    id: "my-open-issues",
+    label: "My Open Issues",
+    description: "Everything assigned to you that is not done yet.",
+    jql: MY_OPEN_ISSUES_JQL,
+  },
+  {
+    id: "my-issues-this-year",
+    label: "My Issues This Year",
+    description:
+      "Issues assigned to you that changed this calendar year, plus issues you held at any point this year that have since been handed off to someone else.",
+    jql: MY_ISSUES_THIS_YEAR_JQL,
+  },
+];
+
 export const normalizeJqlCount = (value) => {
   const count = Number(value);
   return Math.min(

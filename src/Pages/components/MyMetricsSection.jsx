@@ -33,7 +33,7 @@ const MyMetricsSection = ({ run, jiraRowPriorities, jqlRuns, scope, combinedMetr
         <ProjectReportPanel run={run} jiraRowPriorities={jiraRowPriorities} jqlRuns={jqlRuns} scope={scope} combinedSites={combinedSites} />
       </div>
       {/* Flow report lives inside the card (collapsed by default) so it adds no extra row above the task list. */}
-      {scope !== "combined-work" ? <FlowReportSection storageKey="ww-flow-report-open" defaultOpen={false} /> : null}
+      {scope !== "combined-work" ? <FlowReportSection storageKey="ww-flow-report-open" defaultOpen={false} showSuggestions /> : null}
     </CollapsibleSection>
   );
 };
