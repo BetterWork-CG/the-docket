@@ -492,7 +492,8 @@ Rules:
 - A task that is stale for more than 90 days (see its "Stale N days" reason) gets a time-boxed triage of at most 1 hour: decide to keep, re-scope or close it. Do not give it a full work block ahead of a blocked or recently active task
 - If a task shows "blocked by <key>", name that key in the plan and schedule follow-up on it before the blocked task. If it shows "blocks <key>", say so
 - Hours next to a task are the suggested time to spend working on that task this week. They are not an estimate of how long the task takes, and the task may need more or less. Label them as suggested working time (for example "Suggested: 2h working time") and state this once at the top of the plan: "Hours are suggested time to spend working on each task, not how long it should take to complete." Never say or imply a task should only take that long
-- Leave about 15% of capacity unplanned for meetings and interruptions`,
+- If "Meetings already booked" is listed, those hours are not available: take each day's booked meeting time out of that day's working time, put focused work in the gaps, and say in the plan when a day is mostly meetings. Do not schedule tasks during a listed meeting. Then leave about 10% of the remaining capacity unplanned for interruptions
+- If no meetings are listed, leave about 15% of capacity unplanned for meetings and interruptions`,
     WEEK_PLAN_SCORE_KEY,
     "Base the plan ONLY on the data provided below.",
     ...(customInstructions ? [`\nAdditional instructions:\n${customInstructions}`] : []),

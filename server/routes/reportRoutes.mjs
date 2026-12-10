@@ -62,6 +62,7 @@ import { fetchJiraMyself } from "../lib/jiraSearchHelpers.mjs";
 import { FLOW_NARRATIVE_SYSTEM_PROMPT, buildFlowJql, fetchFlowIssues, resolveFlowScope, resolveFlowWindow } from "../lib/flowReport.mjs";
 import { GANTT_REPORT_TYPE, buildGanttPlanHealthMarkdown, isGanttPlanHealthData } from "../../shared/ganttPlanHealth.mjs";
 import { FLOW_REPORT_TYPE, buildFlowNarrativeContext, buildFlowReportMarkdown, computeFlowReport, isFlowReportData } from "../../shared/flowMetrics.mjs";
+import { hasCalendars, listEvents, meetingsOnly } from "../lib/personalCalendar.mjs";
 import { buildWeekPlanContext } from "../lib/weekPlanContext.mjs";
 
 const log = createLogger("report");
@@ -939,7 +940,16 @@ export const registerReportRoutes = (app, reportContext = {}) => {
 
     if (projects.length === 0) return res.status(400).json({ error: "No project data provided." });
 
-    const context = buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext });
+    let meetingsForDays = null;
+    try {
+      const personal = getPersonalDb?.();
+      if (personal && hasCalendars(personal)) {
+        meetingsForDays = (date) => meetingsOnly(listEvents(personal, { from: date, to: date }));
+      }
+    } catch (error) {
+      log.warn("week plan: could not read the imported calendar", errorMessage(error));
+    }
+    const context = buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext, meetingsForDays });
 
     const systemPrompt = buildWeekPlanSystemPrompt({ focusStyle, capacityHours, customInstructions });
 

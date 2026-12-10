@@ -1,7 +1,7 @@
 # PR: Calendar import (.ics file or link)
 
 ## Summary
-Adds **📅 Calendar** on My Tracker: import an .ics calendar file (Outlook, Apple, Google) or a published https/webcal link. With a calendar imported, Task Management shows **Today's meetings**, End of day and Week in review count meeting time, a past meeting can be logged as hours in My Tracker in one click (for example a training session), and the MCP server gets a read-only `get_my_meetings` tool. No Microsoft sign-in or IT app registration is needed; a Microsoft Graph source can be added later behind the same storage. Builds on the earlier review-evidence branches.
+Adds **📅 Calendar** on My Tracker: import an .ics calendar file (Outlook, Apple, Google) or a published https/webcal link. With a calendar imported, Task Management shows **Today's meetings**, End of day and Week in review count meeting time, a past meeting can be logged as hours in My Tracker in one click (for example a training session), and the MCP server gets a read-only `get_my_meetings` tool. No Microsoft sign-in or IT app registration is needed; a Microsoft Graph source can be added later behind the same storage. **Help me plan my week** now plans around booked meetings. Builds on the earlier review-evidence branches.
 
 ## Problem
 | Symptom | Root cause |
@@ -16,6 +16,7 @@ Adds **📅 Calendar** on My Tracker: import an .ics calendar file (Outlook, App
 - `server/routes/calendarRoutes.mjs` (new): `/api/tracker/calendar/*` (sources, import with the raw `text/calendar` body up to 10 MB, link add/refresh/remove, events by date range, log to tracker).
 - `server/lib/workActivity.mjs`, `server/lib/weekReview.mjs`, `server/routes/reviewRoutes.mjs`: meeting lines in Week in review and End of day.
 - `server/routes/mcpRoutes.mjs`, `mcp/docket-mcp.mjs`: `get_my_meetings` (read only, 31 days max).
+- `server/lib/weekPlanContext.mjs`, `server/routes/reportRoutes.mjs`, `server/lib/aiInstructions.mjs`: **Help me plan my week** gets each planned day's booked meetings and plans around them.
 - `server/jiraProxy.mjs`: registers the calendar routes.
 
 ### UI
@@ -38,8 +39,8 @@ Adds **📅 Calendar** on My Tracker: import an .ics calendar file (Outlook, App
 ## Files touched
 | Area | Path |
 |------|------|
-| Server | `server/lib/icsCalendar.mjs`, `server/lib/personalCalendar.mjs`, `server/routes/calendarRoutes.mjs`, `server/db/todoDatabase.mjs`, `server/lib/workActivity.mjs`, `server/lib/weekReview.mjs`, `server/routes/reviewRoutes.mjs`, `server/routes/mcpRoutes.mjs`, `server/jiraProxy.mjs` |
+| Server | `server/lib/weekPlanContext.mjs`, `server/routes/reportRoutes.mjs`, `server/lib/aiInstructions.mjs`, `server/lib/icsCalendar.mjs`, `server/lib/personalCalendar.mjs`, `server/routes/calendarRoutes.mjs`, `server/db/todoDatabase.mjs`, `server/lib/workActivity.mjs`, `server/lib/weekReview.mjs`, `server/routes/reviewRoutes.mjs`, `server/routes/mcpRoutes.mjs`, `server/jiraProxy.mjs` |
 | MCP | `mcp/docket-mcp.mjs` |
 | UI | `src/Pages/components/calendar/*`, `src/Pages/MyTracker.jsx`, `src/Pages/WorkWeekTasks.jsx`, `src/services/jiraClient.js` |
-| Tests | `tests/icsCalendar.test.mjs`, `tests/personalCalendar.test.mjs`, `tests/docketMcp.test.mjs` |
-| Docs | `docs/user/my-tracker.md`, `docs/user/task-management.md`, `docs/user/faq-and-data.md`, `docs/user/connect-ai-tool.md`, `docs/PR_WriteUps/PR_CALENDAR_ICS.md` |
+| Tests | `tests/icsCalendar.test.mjs`, `tests/personalCalendar.test.mjs`, `tests/docketMcp.test.mjs`, `tests/weekPlanContext.test.mjs` |
+| Docs | `docs/user/my-tracker.md`, `docs/user/task-management.md`, `docs/user/faq-and-data.md`, `docs/user/connect-ai-tool.md`, `docs/user/week-plan.md`, `docs/PR_WriteUps/PR_CALENDAR_ICS.md` |
