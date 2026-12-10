@@ -51,6 +51,20 @@
   border-radius: 8px;
 }
 
-.ww-eod-button {
+/* "Hide calendar & to do" on the left, End of day on the right, never touching. */
+.work-week-page .ww-date-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+.work-week-page .ww-date-actions .ww-date-toggle {
+  margin: 0;
+}
+
+.ww-eod-button {
+  margin: 0;
 }
