@@ -30,7 +30,7 @@ const FlowReportSection = ({
   onPresetIdsChange,
   allAssignees = false,
   title = "My Flow report",
-  subtitle = "Throughput, lead and cycle time, aging and stalled work for issues assigned to you",
+  subtitle = "Throughput, lead and cycle time, aging and stalled work for issues assigned to you, with suggested status, escalation and blocker changes",
   storageKey = "dashboard-flow-report-open",
   defaultOpen = true,
 }) => {
@@ -78,7 +78,12 @@ const FlowReportSection = ({
     if (!root || !report?.data) return;
     // Static copy: drop the interactive table filters, which cannot work without the app.
     const copy = root.cloneNode(true);
-    copy.querySelectorAll(".fr-filters").forEach((node) => node.remove());
+    copy.querySelectorAll(".fr-filters, .fr-tabs, .fr-callout-btn").forEach((node) => node.remove());
+    // Both tabs go into the file: report first, then suggestions.
+    const panels = [...copy.querySelectorAll(".fr-tab-panel")];
+    panels.forEach((node) => node.removeAttribute("hidden"));
+    const suggestionsPanel = panels.find((node) => node.dataset.tab === "suggestions");
+    if (suggestionsPanel) suggestionsPanel.parentNode.appendChild(suggestionsPanel);
     const html = buildStandaloneFlowHtml({ title: report.data.title, bodyHtml: copy.innerHTML, css: flowReportCss });
     const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     const anchor = document.createElement("a");

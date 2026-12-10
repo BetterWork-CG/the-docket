@@ -5,6 +5,7 @@
 // timezone Jira reported them) so month buckets and day counts never shift with the
 // machine's timezone.
 import { isClosedLikeStatus } from "./dashboardMetrics.mjs";
+import { SUGGESTIONS_DISCLAIMER, SUGGESTION_KINDS, computeFlowSuggestions } from "./flowSuggestions.mjs";
 
 const DAY_MS = 86400000;
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -195,6 +196,22 @@ export const computeFlowReport = (issues, options = {}) => {
     .sort((a, b) => b.idle - a.idle || a.key.localeCompare(b.key));
 
   const stalled = open.filter((r) => r.idle >= stalledDays);
+
+  // ── suggestions (advisory): only when the server attached comment / blocker signals
+  const openIssues = openItems.map((e) => e.issue);
+  const hasSignals = openIssues.some((i) => Array.isArray(i.comments) || Array.isArray(i.links) || typeof i.flagged === "boolean");
+  let suggestions = null;
+  if (hasSignals) {
+    const byKey = new Map(openIssues.map((i) => [i.key, i]));
+    const result = computeFlowSuggestions(open, byKey, { now: nowDay, stalledDays });
+    const commentsRead = openIssues.filter((i) => Array.isArray(i.comments)).length;
+    const flagKnown = openIssues.some((i) => typeof i.flagged === "boolean");
+    const coverage = [
+      commentsRead < openIssues.length ? `Comments were read for ${commentsRead} of ${openIssues.length} open issues (overdue and in-flight work first).` : "",
+      flagKnown ? "" : "Jira's Flagged field could not be read, so only blocker links count as recorded blockers.",
+    ].filter(Boolean).join(" ");
+    suggestions = { ...result, kinds: SUGGESTION_KINDS, disclaimer: SUGGESTIONS_DISCLAIMER, coverage };
+  }
   const bucket = (rows, field, defs) => defs.map((d) => ({ label: d.label, tone: d.tone, count: rows.filter((r) => d.test(r[field])).length }));
   const aging = bucket(open, "age", [
     { label: "< 30 days", tone: "green", test: (v) => v < 30 },
@@ -270,6 +287,15 @@ export const computeFlowReport = (issues, options = {}) => {
     if (e.issue.url) urls[e.issue.key] = e.issue.url;
     if (e.issue.parent && e.issue.parentUrl) urls[e.issue.parent] = e.issue.parentUrl;
   }
+  // Titles for every key the report mentions (issues, parents, blocking issues), so a bare key is never shown alone.
+  const titles = {};
+  for (const e of scope) {
+    if (e.issue.key && e.issue.summary) titles[e.issue.key] = String(e.issue.summary);
+    if (e.issue.parent && e.issue.parentSummary) titles[e.issue.parent] = String(e.issue.parentSummary);
+    for (const l of Array.isArray(e.issue.links) ? e.issue.links : []) {
+      if (l?.key && l.summary && !titles[l.key]) titles[l.key] = String(l.summary);
+    }
+  }
   const parents = [...parentMap.values()].filter((p) => p.total >= 2).sort((a, b) => b.total - a.total || a.key.localeCompare(b.key)).slice(0, 6);
 
   // ── KPIs
@@ -337,6 +363,7 @@ export const computeFlowReport = (issues, options = {}) => {
   return {
     baseUrl: options.baseUrl || "",
     ...(Object.keys(urls).length ? { urls } : {}),
+    titles,
     title: options.allAssignees ? `Flow Report: ${windowLabel}` : `${who} Assigned Work: ${windowLabel}`,
     subtitle: `Jira issues ${options.allAssignees ? "for all assignees" : `assigned to ${options.personName || "you"}${options.includeHandedOn ? " now or earlier" : ""}`} that were created or resolved between ${windowStart} and ${windowEnd}${options.scopeLabel ? ", limited to the selected projects" : ""}`,
     chips: [
@@ -365,6 +392,7 @@ export const computeFlowReport = (issues, options = {}) => {
     open,
     parents,
     takeaways,
+    ...(suggestions ? { suggestions } : {}),
     footnote: `${idleNote} ${cycleNote} ${options.allAssignees ? "Issues for all assignees in the selected projects are included." : options.includeHandedOn ? "Includes issues that were assigned to the person earlier and handed on; the Assignee column shows who holds them now." : "Only issues currently assigned to the person are included."}`,
     meta: {
       allAssignees: Boolean(options.allAssignees),
@@ -390,10 +418,16 @@ export const buildFlowNarrativeContext = (data) => {
   lines.push(`## Most idle open items (showing ${Math.min(10, (data.open || []).length)} of ${(data.open || []).length}; stalled = ${data.stalledDefinition || "no recent update"})`);
   for (const r of (data.open || []).slice(0, 10)) lines.push(`- ${r.key} "${r.summary}" | ${r.status} | ${r.assignee || "Unassigned"} | age ${r.age}d | idle ${r.idle}d`);
   lines.push("");
+  if (data.suggestions?.items?.length) {
+    lines.push(`## Suggested actions (${data.suggestions.total})`, ...data.suggestions.items.slice(0, 8).map((s) => `- ${s.key}: ${s.action}. ${s.reason}`), "");
+  }
   if ((data.takeaways || []).length) lines.push("## Computed takeaways", ...data.takeaways.map((t) => `- ${t.lead}: ${t.text}`), "");
   if (data.footnote) lines.push(`Note: ${data.footnote}`);
   return lines.join("\n").slice(0, 8000);
 };
+
+/** Issue title (summary) for a key the report mentions, or "". */
+export const flowTitleFor = (data, key) => (key && data?.titles?.[key] ? String(data.titles[key]) : "");
 
 /** Link for an issue key: a per-key url (combined sites) wins over the shared base url. */
 export const flowLinkFor = (data, key) => {
@@ -434,6 +468,8 @@ const mdTable = (headers, rows) =>
 export const buildFlowReportMarkdown = (data) => {
   if (!data || typeof data !== "object") return "";
   const link = (key) => { const url = flowLinkFor(data, key); return key ? (url ? `[${key}](${url})` : key) : ""; };
+  // Key plus title, for places where the key would otherwise stand alone.
+  const ref = (key) => { const t = flowTitleFor(data, key); return key ? `${link(key)}${t ? ` (${t})` : ""}` : ""; };
   const lines = [`# ${data.title}`, "", data.subtitle, "", (data.chips || []).join(" · "), ""];
 
   lines.push("## Summary", "", mdTable(["Metric", "Value", "Detail"], (data.kpis || []).map((k) => [k.label, k.value, k.sub || ""])), "");
@@ -460,15 +496,29 @@ export const buildFlowReportMarkdown = (data) => {
     `"Stalled" means ${data.stalledDefinition || "no recent update"}.`, "",
     mdTable(
       ["Issue", "Summary", "Status", ...(showAssignee ? ["Assignee"] : []), "Parent", "Age (d)", "Idle (d)", "Flag"],
-      stalledRows.map((r) => [link(r.key), r.summary, r.status, ...(showAssignee ? [r.assignee || "Unassigned"] : []), link(r.parent), r.age, r.idle, r.idle >= (data.stalledDays || 30) ? "Stalled" : "Active"])
+      stalledRows.map((r) => [link(r.key), r.summary, r.status, ...(showAssignee ? [r.assignee || "Unassigned"] : []), ref(r.parent), r.age, r.idle, r.idle >= (data.stalledDays || 30) ? "Stalled" : "Active"])
     ), ""
   );
   if ((data.open || []).length > stalledRows.length) lines.push(`_Showing ${stalledRows.length} of ${data.open.length} open issues._`, "");
   if ((data.parents || []).length) {
     lines.push("## Progress by parent", "", mdTable(["Parent", "Done", "Total"], data.parents.map((p) => [`${link(p.key)} ${p.name || ""}`.trim(), p.done, p.total])), "");
   }
+  const sugg = data.suggestions;
+  if (sugg && Array.isArray(sugg.items)) {
+    lines.push("## Suggested actions", "", sugg.disclaimer || "", "");
+    if (sugg.items.length) {
+      lines.push(mdTable(["Issue", "What it is", "Status", "Suggestion", "Why", "Evidence"], sugg.items.map((s) => [
+        ref(s.key), s.about || "", s.status, `**${s.action}**`, `${s.reason}${s.links?.length ? ` ${s.links.map(ref).join(", ")}` : ""}`,
+        (s.evidence || []).map((e) => `${e.author}, ${e.day}: "${e.snippet}"`).join(" "),
+      ])), "");
+      if (sugg.total > sugg.items.length) lines.push(`_Showing ${sugg.items.length} of ${sugg.total} suggestions._`, "");
+    } else {
+      lines.push("No status, escalation or blocker changes are suggested right now.", "");
+    }
+    if (sugg.coverage) lines.push(`_${sugg.coverage}_`, "");
+  }
   if ((data.takeaways || []).length) {
-    lines.push("## Key takeaways", "", ...data.takeaways.map((t) => `- **${t.lead}:** ${t.text}${t.keys?.length ? ` ${t.keys.map(link).join(", ")}` : ""}`), "");
+    lines.push("## Key takeaways", "", ...data.takeaways.map((t) => `- **${t.lead}:** ${t.text}${t.keys?.length ? ` ${t.keys.map(ref).join(", ")}` : ""}`), "");
   }
   if (data.footnote) lines.push(`_${data.footnote}_`, "");
   if (data.narrative) lines.splice(4, 0, "## AI summary", "", String(data.narrative), "");
