@@ -14,17 +14,24 @@ export const WORK_WEEK_STORAGE_KEYS = {
   planningMetaByKey: "workWeekTasksPlanningMetaByKey",
 };
 
-export const MAX_JQL_SLOTS = 5;
-export const DEFAULT_JQL_COUNT = 1;
-export const DEFAULT_JQLS = [
-  "assignee = currentUser() ORDER BY updated DESC",
-  "",
-  "",
-  "",
-  "",
-];
-export const DEFAULT_JQL_LABELS = ["My Work", "In Progress", "Blocked", "", ""];
-export const DEFAULT_JQL_SHARED_PROGRAM_IDS = ["", "", "", "", ""];
+export const MAX_JQL_SLOTS = 10;
+
+// Open work assigned to the current user.
+export const MY_OPEN_ISSUES_JQL =
+  "assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC";
+
+// Everything the current user owned this calendar year, including issues
+// that were assigned to them and later handed off to someone else.
+export const MY_ISSUES_THIS_YEAR_JQL =
+  "(assignee = currentUser() AND updated >= startOfYear()) OR assignee WAS currentUser() DURING (startOfYear(), now()) ORDER BY updated DESC";
+
+const padSlots = (values) =>
+  Array.from({ length: MAX_JQL_SLOTS }, (_, index) => values[index] ?? "");
+
+export const DEFAULT_JQL_COUNT = 2;
+export const DEFAULT_JQLS = padSlots([MY_OPEN_ISSUES_JQL, MY_ISSUES_THIS_YEAR_JQL]);
+export const DEFAULT_JQL_LABELS = padSlots(["My Open Issues", "My Issues This Year"]);
+export const DEFAULT_JQL_SHARED_PROGRAM_IDS = padSlots([]);
 
 export const normalizeJqlCount = (value) => {
   const count = Number(value);

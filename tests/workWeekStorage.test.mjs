@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   DEFAULT_JQLS,
+  DEFAULT_JQL_COUNT,
   DEFAULT_JQL_LABELS,
+  DEFAULT_JQL_SHARED_PROGRAM_IDS,
+  MAX_JQL_SLOTS,
+  getConfiguredJqlSlotIndexes,
+  getJqlSlotEditorIndexes,
+  normalizeJqlCount,
+  normalizeJqlSlotValues,
   buildSharedProgramJql,
   buildSharedProgramJqlWithDescendants,
   shouldReplaceSlotQueryForSharedProgram,
@@ -109,4 +116,39 @@ it("a failed report storage write preserves its actual unscoped legacy source", 
   saveDashboardReportState({ report: "new report" });
   assert.equal(values.get(key), '{"report":"recoverable report"}');
   assert.equal(loadDashboardReportState(), null);
+});
+
+describe("JQL slot defaults", () => {
+  it("allows up to 10 optional JQL slots", () => {
+    assert.equal(MAX_JQL_SLOTS, 10);
+    assert.equal(normalizeJqlCount(10), 10);
+    assert.equal(normalizeJqlCount(25), 10);
+    assert.equal(normalizeJqlCount(0), 1);
+    assert.equal(DEFAULT_JQLS.length, 10);
+    assert.equal(DEFAULT_JQL_LABELS.length, 10);
+    assert.equal(DEFAULT_JQL_SHARED_PROGRAM_IDS.length, 10);
+  });
+
+  it("defaults to my open issues and my issues this year, including handed-off ones", () => {
+    assert.equal(DEFAULT_JQL_COUNT, 2);
+    assert.deepEqual(getConfiguredJqlSlotIndexes(DEFAULT_JQLS, DEFAULT_JQL_LABELS), [0, 1]);
+    assert.equal(DEFAULT_JQL_LABELS[0], "My Open Issues");
+    assert.match(DEFAULT_JQLS[0], /assignee = currentUser\(\) AND statusCategory != Done/);
+    assert.equal(DEFAULT_JQL_LABELS[1], "My Issues This Year");
+    assert.match(DEFAULT_JQLS[1], /assignee WAS currentUser\(\) DURING \(startOfYear\(\), now\(\)\)/);
+  });
+
+  it("keeps stored slots and pads new slots with defaults", () => {
+    const stored = ["a", "b", "c", "d", "e"];
+    const result = normalizeJqlSlotValues(stored, DEFAULT_JQLS);
+    assert.equal(result.length, 10);
+    assert.deepEqual(result.slice(0, 5), stored);
+    assert.deepEqual(result.slice(5), ["", "", "", "", ""]);
+  });
+
+  it("offers a trailing editor row until all 10 slots are configured", () => {
+    const jqls = Array.from({ length: 10 }, (_, i) => (i < 9 ? `key = P-${i}` : ""));
+    const labels = Array.from({ length: 10 }, (_, i) => (i < 9 ? `L${i}` : ""));
+    assert.deepEqual(getJqlSlotEditorIndexes(jqls, labels), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
 });

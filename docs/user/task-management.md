@@ -38,13 +38,15 @@ This is the main screen for managing your open work.
 
 ## The Docket card
 
-1. **JQL count** — choose 1–5 query slots. Each has a label (your name for it) and a JQL box.
+1. **JQL count** — choose 1–10 query slots (only fill the ones you need). Each has a label (your name for it) and a JQL box. New setups start with two:
+   - **My Open Issues** — `assignee = currentUser() AND statusCategory != Done`
+   - **My Issues This Year** — issues assigned to you that changed this calendar year, plus issues you held at any point this year that are now assigned to someone else (`assignee WAS currentUser() DURING (startOfYear(), now())`).
 2. **Max results** — first page size per query. The app can load **all** matching issues (up to a safe cap) — see Results table below.
 3. **Notes on run** — choose how row notes are filled when you **Run JQL** or refresh:
    - **Keep local notes** (default) — notes come from your local database for issues in the result set.
    - **Pull most recent Jira comment** — overwrites each row's **Notes** text with that issue's latest Jira comment. Attached files are not changed. Use **Clear** to reset to **Keep local notes**.
 4. **Run JQL** — loads fresh results from Jira, merges local (or shared-program) priorities, and saves results locally. Shortcut: **Ctrl+Enter** (Windows/Linux) or **⌘+Enter** (Mac).
-5. **Reset Saved Queries** — clears JQL text, labels, and the cached table. Does *not* delete your notes, priorities, or reminders in the local database.
+5. **Reset Saved Queries** — puts the JQL text and labels back to the two defaults above and clears the cached table. Does *not* delete your notes, priorities, or reminders in the local database.
 6. **Create Issue** — opens a modal to create a new Jira issue in your Jira project. See [Create Issue](create-issue.md#create-issue) below for parent selection and issue rules. In short: pick a preset or parent, enter a title, then click **✦ AI Draft** (blue button next to the Description label) to generate a description and, for Stories, a suggested sub-task list:
    - **Story**: AI rewrites the title into Job Story format ("When… I want… so I can…") if it isn't already, and generates a description that expands on the situation, motivation, and desired outcome. 2–5 suggested sub-tasks appear as editable checkboxes; uncheck any you don't want before clicking Create.
    - **Bug**: AI generates a structured description covering what is broken, steps to reproduce, expected vs actual, environment, and any known workaround. A suggested priority (Low / Medium / High / Critical) appears based on project severity definitions.
