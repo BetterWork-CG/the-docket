@@ -508,7 +508,7 @@ export const buildFlowReportMarkdown = (data) => {
     lines.push("## Suggested actions", "", sugg.disclaimer || "", "");
     if (sugg.items.length) {
       lines.push(mdTable(["Issue", "What it is", "Status", "Suggestion", "Why", "Evidence"], sugg.items.map((s) => [
-        ref(s.key), s.about || "", s.status, s.action, `${s.reason}${s.links?.length ? ` ${s.links.map(ref).join(", ")}` : ""}`,
+        ref(s.key), s.about || "", s.status, `**${s.action}**`, `${s.reason}${s.links?.length ? ` ${s.links.map(ref).join(", ")}` : ""}`,
         (s.evidence || []).map((e) => `${e.author}, ${e.day}: "${e.snippet}"`).join(" "),
       ])), "");
       if (sugg.total > sugg.items.length) lines.push(`_Showing ${sugg.items.length} of ${sugg.total} suggestions._`, "");

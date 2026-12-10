@@ -5,7 +5,6 @@ import { IssueRef } from './parts.jsx';
  * Suggestions tab of the Flow report: advisory nudges to change status, escalate,
  * add a blocker or clear one. Read-only: every action happens in Jira, by the person.
  */
-const KIND_TONE = { status: 'fr-ip', escalate: 'fr-stl', blocker: 'fr-bl', unblock: 'fr-ok' };
 const SEVERITY_LABEL = { high: 'High', medium: 'Medium', low: 'Low' };
 
 export default function SuggestionsPanel({ suggestions, link, titleFor = () => '' }) {
@@ -50,9 +49,9 @@ export default function SuggestionsPanel({ suggestions, link, titleFor = () => '
               <div className="fr-sugg-head">
                 <IssueRef issueKey={s.key} link={link} title={s.title || titleFor(s.key)} max={90} />
                 <span className="fr-pill fr-bl">{s.status}</span>
-                <span className={`fr-pill ${KIND_TONE[s.kind] || 'fr-bl'}`}>{s.action}</span>
                 <span className="fr-sugg-sev">{SEVERITY_LABEL[s.severity] || ''}</span>
               </div>
+              <p className={`fr-sugg-action fr-sugg-action-${s.kind}`}>→ {s.action}</p>
               {s.about && <p className="fr-sugg-about"><span>What it is:</span> {s.about}</p>}
               <p className="fr-sugg-why">
                 {s.reason}

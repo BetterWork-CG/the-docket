@@ -13,7 +13,7 @@ import './FlowReport.css';
 
 const SORT_DEFAULT_DESC = new Set(['age', 'idle']);
 
-function OpenTable({ rows, link, titleFor, stalledDays, showAssignee = false }) {
+function OpenTable({ rows, link, titleFor, stalledDays, showAssignee = false, actionFor = () => '' }) {
   const [filter, setFilter] = useState('all');
   const [sortKey, setSortKey] = useState('idle');
   const [dir, setDir] = useState(-1);
@@ -57,7 +57,7 @@ function OpenTable({ rows, link, titleFor, stalledDays, showAssignee = false }) 
           <thead>
             <tr>
               {th('key', 'Issue')}{th('summary', 'Summary')}{th('status', 'Status')}{showAssignee && th('assignee', 'Assignee')}{th('parent', 'Parent')}
-              {th('age', 'Age (d)', true)}{th('idle', 'Idle (d)', true)}<th>Flag</th>
+              {th('age', 'Age (d)', true)}{th('idle', 'Idle (d)', true)}<th>Flag</th><th>Suggested action</th>
             </tr>
           </thead>
           <tbody>
@@ -73,10 +73,11 @@ function OpenTable({ rows, link, titleFor, stalledDays, showAssignee = false }) 
                   <td className="fr-n">{r.age}</td>
                   <td className="fr-n">{r.idle}</td>
                   <td><span className={`fr-pill ${stalled ? 'fr-stl' : 'fr-ok'}`}>{stalled ? 'Stalled' : 'Active'}</span></td>
+                  <td>{actionFor(r.key) && <strong className="fr-row-action">{actionFor(r.key)}</strong>}</td>
                 </tr>
               );
             })}
-            {visible.length === 0 && <tr><td colSpan={showAssignee ? 8 : 7} className="fr-note">Nothing matches this filter.</td></tr>}
+            {visible.length === 0 && <tr><td colSpan={showAssignee ? 9 : 8} className="fr-note">Nothing matches this filter.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -85,10 +86,40 @@ function OpenTable({ rows, link, titleFor, stalledDays, showAssignee = false }) 
 }
 
 
+/** Bold call-out at the top of the Report tab so suggested actions never blend in. */
+function SuggestionsCallout({ suggestions, link, onOpen }) {
+  const high = suggestions.items.filter((s) => s.severity === 'high');
+  const top = (high.length ? high : suggestions.items).slice(0, 3);
+  const n = suggestions.total;
+  return (
+    <section className="fr-callout" role="note">
+      <div className="fr-callout-head">
+        <span className="fr-callout-title">{n} suggested {n === 1 ? 'action' : 'actions'}{high.length ? ` · ${high.length} high priority` : ''}</span>
+        <button className="fr-callout-btn" onClick={onOpen}>View suggestions →</button>
+      </div>
+      <ul className="fr-callout-list">
+        {top.map((s, i) => (
+          <li key={`${s.key}-${s.kind}-${i}`}>
+            <strong className="fr-callout-action">{s.action}:</strong>{' '}
+            <IssueRef issueKey={s.key} link={link} title={s.title} max={70} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function FlowReport({ data, controls, className = '' }) {
   const d = data;
   const link = (key) => flowLinkFor(d, key);
   const titleFor = (key) => flowTitleFor(d, key);
+  // First (most severe) suggested action per issue, for the Open work table.
+  const actionByKey = useMemo(() => {
+    const map = new Map();
+    for (const s of d.suggestions?.items || []) if (!map.has(s.key)) map.set(s.key, s.action);
+    return map;
+  }, [d.suggestions]);
+  const actionFor = (key) => actionByKey.get(key) || '';
   const stalledDays = d.stalledDays ?? 30;
   const statusTotal = d.status.reduce((s, x) => s + x.count, 0);
   const [tab, setTab] = useState('report');
@@ -99,8 +130,8 @@ export default function FlowReport({ data, controls, className = '' }) {
       <ReportHeader data={d} controls={controls} />
       <div className="fr-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'report'} className={tab === 'report' ? 'on' : ''} onClick={() => setTab('report')}>Report</button>
-        <button role="tab" aria-selected={tab === 'suggestions'} className={tab === 'suggestions' ? 'on' : ''} onClick={() => setTab('suggestions')}>
-          Suggestions{suggestionCount !== null ? ` (${suggestionCount})` : ''}
+        <button role="tab" aria-selected={tab === 'suggestions'} className={`fr-tab-sugg ${tab === 'suggestions' ? 'on' : ''}`} onClick={() => setTab('suggestions')}>
+          Suggestions{suggestionCount ? <span className="fr-tab-count">{suggestionCount}</span> : suggestionCount === 0 ? ' (0)' : ''}
         </button>
       </div>
 
@@ -111,6 +142,9 @@ export default function FlowReport({ data, controls, className = '' }) {
       </div>
 
       <div className="fr-tab-panel" data-tab="report" hidden={tab !== 'report'}>
+      {suggestionCount > 0 && (
+        <SuggestionsCallout suggestions={d.suggestions} link={link} onOpen={() => setTab('suggestions')} />
+      )}
       <NarrativeCard text={d.narrative} />
 
       <section className="fr-grid fr-kpis">
@@ -160,7 +194,7 @@ export default function FlowReport({ data, controls, className = '' }) {
         <div className="fr-card">
           <h2>Open work: aging and stalled items</h2>
           <p className="fr-sub">"Stalled" means {d.stalledDefinition ?? `no update for ${stalledDays}+ days`}. Click a column header to sort.</p>
-          <OpenTable rows={d.open} link={link} titleFor={titleFor} stalledDays={stalledDays} showAssignee={Boolean(d.meta?.allAssignees || d.meta?.includeHandedOn)} />
+          <OpenTable rows={d.open} link={link} titleFor={titleFor} actionFor={actionFor} stalledDays={stalledDays} showAssignee={Boolean(d.meta?.allAssignees || d.meta?.includeHandedOn)} />
         </div>
       </section>
 

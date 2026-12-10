@@ -78,7 +78,7 @@ const FlowReportSection = ({
     if (!root || !report?.data) return;
     // Static copy: drop the interactive table filters, which cannot work without the app.
     const copy = root.cloneNode(true);
-    copy.querySelectorAll(".fr-filters, .fr-tabs").forEach((node) => node.remove());
+    copy.querySelectorAll(".fr-filters, .fr-tabs, .fr-callout-btn").forEach((node) => node.remove());
     // Both tabs go into the file: report first, then suggestions.
     const panels = [...copy.querySelectorAll(".fr-tab-panel")];
     panels.forEach((node) => node.removeAttribute("hidden"));

@@ -151,3 +151,20 @@
 .flow-report .fr-ref-list li { margin: 2px 0; }
 .flow-report .fr-sugg-about { margin: 6px 0 0; color: var(--fr-muted); font-size: 13px; }
 .flow-report .fr-sugg-about span { font-weight: 600; color: var(--fr-ink); }
+
+/* Suggestions must stand out, not blend in */
+.flow-report .fr-tabs button.fr-tab-sugg { font-weight: 700; color: var(--fr-ink); }
+.flow-report .fr-tab-count { display: inline-block; min-width: 22px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--fr-red); color: #fff; font-size: 12px; font-weight: 700; text-align: center; line-height: 18px; }
+.flow-report .fr-callout { margin: 16px 0 12px; padding: 14px 16px; border: 1px solid var(--fr-line); border-left: 6px solid var(--fr-orange); border-radius: 10px; background: var(--fr-panel); box-shadow: 0 1px 3px rgba(20,30,60,.08); }
+.flow-report .fr-callout-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.flow-report .fr-callout-title { font-size: 18px; font-weight: 700; color: var(--fr-ink); }
+.flow-report .fr-callout-btn { margin-left: auto; background: var(--fr-ink); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.flow-report .fr-callout-btn:hover { opacity: .9; }
+.flow-report .fr-callout-list { margin: 8px 0 0; padding-left: 18px; font-size: 15px; }
+.flow-report .fr-callout-list li { margin: 3px 0; }
+.flow-report .fr-callout-action { color: var(--fr-ink); font-weight: 700; }
+.flow-report .fr-sugg-action { margin: 8px 0 0; font-size: 17px; font-weight: 700; color: var(--fr-ink); }
+.flow-report .fr-sugg-action-escalate { color: var(--fr-red-text); }
+.flow-report .fr-sugg-action-unblock { color: var(--fr-green-text); }
+.flow-report .fr-row-action { font-size: 13px; font-weight: 700; color: var(--fr-ink); white-space: nowrap; }
+.flow-report table td:first-child a { white-space: nowrap; }

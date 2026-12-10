@@ -30,6 +30,7 @@ The Flow report gets a **Suggestions** tab next to the existing report. For each
 - `FlowReport.jsx`: Report / Suggestions tabs. `SuggestionsPanel.jsx` lists each suggestion with its issue link, status, action, reason, linked blockers and the quoted comment (author, date, age), filterable by kind.
 - The `.html` download includes both tabs.
 - Issue keys never stand alone: every referenced key (open-work parent column, progress by parent, takeaways, blocking issues) shows the issue title with a Jira link (`IssueRef` in `parts.jsx`, titles from `data.titles`, also in the Markdown export).
+- Suggestions stand out: a bold call-out at the top of the Report tab (count, high-priority count, top 3 actions, "View suggestions" button), a red count badge on the Suggestions tab, the action as a large bold line on each card (escalations in red, cleared blockers in green), and a bold "Suggested action" column in the Open work table.
 - Each suggestion shows the issue title and a "What it is" line: the first paragraph of the description (up to 240 characters), read with one search per 100 open issues.
 
 ## Test plan
