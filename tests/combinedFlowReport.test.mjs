@@ -23,8 +23,11 @@ describe("runFlowAcrossSites", () => {
     const calls = [];
     const requestJira = async (o) => { calls.push(o); return { ok: true, status: 200, data: { issues: [raw("ODI-1")], isLast: true } }; };
     await runFlowAcrossSites({ sites, jql: "JQL-HERE", requestJira });
-    assert.deepEqual(calls.map((c) => c.credentials.email).sort(), ["a@x.test", "b@x.test"]);
-    for (const c of calls) {
+    // Every call (search, Flagged lookup, comments) uses its own site's credentials.
+    assert.deepEqual([...new Set(calls.map((c) => c.credentials.email))].sort(), ["a@x.test", "b@x.test"]);
+    const searches = calls.filter((c) => c.body?.expand === "changelog");
+    assert.deepEqual(searches.map((c) => c.credentials.email).sort(), ["a@x.test", "b@x.test"]);
+    for (const c of searches) {
       assert.equal(c.pathWithQuery, "/rest/api/3/search/jql");
       assert.equal(c.body.jql, "JQL-HERE");
     }

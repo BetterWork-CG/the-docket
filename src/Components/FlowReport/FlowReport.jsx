@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { flowLinkFor } from '../../../shared/flowMetrics.mjs';
 import { BarGroup, Kpi, MonthChart, NarrativeCard, ReportHeader, TakeawaysCard, tone } from './parts.jsx';
+import SuggestionsPanel from './SuggestionsPanel.jsx';
 import './FlowReport.css';
 
 /**
@@ -89,10 +90,26 @@ export default function FlowReport({ data, controls, className = '' }) {
   const link = (key) => flowLinkFor(d, key);
   const stalledDays = d.stalledDays ?? 30;
   const statusTotal = d.status.reduce((s, x) => s + x.count, 0);
+  const [tab, setTab] = useState('report');
+  const suggestionCount = d.suggestions?.total ?? null;
 
   return (
     <div className={`flow-report ${className}`}>
       <ReportHeader data={d} controls={controls} />
+      <div className="fr-tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'report'} className={tab === 'report' ? 'on' : ''} onClick={() => setTab('report')}>Report</button>
+        <button role="tab" aria-selected={tab === 'suggestions'} className={tab === 'suggestions' ? 'on' : ''} onClick={() => setTab('suggestions')}>
+          Suggestions{suggestionCount !== null ? ` (${suggestionCount})` : ''}
+        </button>
+      </div>
+
+      <div className="fr-tab-panel" data-tab="suggestions" hidden={tab !== 'suggestions'}>
+        <section className="fr-grid">
+          <SuggestionsPanel suggestions={d.suggestions} link={link} />
+        </section>
+      </div>
+
+      <div className="fr-tab-panel" data-tab="report" hidden={tab !== 'report'}>
       <NarrativeCard text={d.narrative} />
 
       <section className="fr-grid fr-kpis">
@@ -166,6 +183,7 @@ export default function FlowReport({ data, controls, className = '' }) {
       </section>
 
       {d.footnote && <p className="fr-note fr-footnote">{d.footnote}</p>}
+      </div>
     </div>
   );
 }

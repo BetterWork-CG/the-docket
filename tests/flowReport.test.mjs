@@ -84,14 +84,19 @@ describe("fetchFlowIssues", () => {
         }
         return { ok: true, status: 200, data: { issues: [rawIssue("ODI-3", { created: "2026-01-04" })], isLast: true } };
       }
+      if (/\/comment\?/.test(req.pathWithQuery)) return { ok: true, status: 200, data: { comments: [] } };
       assert.match(req.pathWithQuery, /^\/rest\/api\/3\/issue\/ODI-2\/changelog\?startAt=0&maxResults=100$/);
       return { ok: true, status: 200, data: { isLast: true, values: [statusHistory("2026-01-03", "Backlog", "In Progress"), statusHistory("2026-01-20", "In Progress", "Closed")] } };
     };
     const result = await fetchFlowIssues({ jql: "assignee = currentUser()", jiraRequest });
     assert.equal(result.issues.length, 3);
     assert.equal(result.isComplete, true);
-    const search = calls.filter((c) => c.method === "POST");
+    const search = calls.filter((c) => c.method === "POST" && c.body.expand === "changelog");
     assert.equal(search.length, 2);
+    // Suggestion signals: one Flagged lookup for the open issues, plus their recent comments.
+    const flagSearch = calls.filter((c) => c.method === "POST" && /Flagged is not EMPTY/.test(c.body.jql));
+    assert.equal(flagSearch.length, 1);
+    assert.ok(calls.some((c) => /\/issue\/ODI-1\/comment\?orderBy=-created/.test(c.pathWithQuery || "")));
     assert.equal(search[0].body.expand, "changelog");
     assert.ok(search[0].body.fields.includes("resolutiondate"));
     assert.deepEqual(result.issues[1].transitions.map((t) => t.to), ["In Progress", "Closed"]);

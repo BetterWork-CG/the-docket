@@ -5,6 +5,7 @@
 // timezone Jira reported them) so month buckets and day counts never shift with the
 // machine's timezone.
 import { isClosedLikeStatus } from "./dashboardMetrics.mjs";
+import { SUGGESTIONS_DISCLAIMER, SUGGESTION_KINDS, computeFlowSuggestions } from "./flowSuggestions.mjs";
 
 const DAY_MS = 86400000;
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -195,6 +196,22 @@ export const computeFlowReport = (issues, options = {}) => {
     .sort((a, b) => b.idle - a.idle || a.key.localeCompare(b.key));
 
   const stalled = open.filter((r) => r.idle >= stalledDays);
+
+  // ── suggestions (advisory): only when the server attached comment / blocker signals
+  const openIssues = openItems.map((e) => e.issue);
+  const hasSignals = openIssues.some((i) => Array.isArray(i.comments) || Array.isArray(i.links) || typeof i.flagged === "boolean");
+  let suggestions = null;
+  if (hasSignals) {
+    const byKey = new Map(openIssues.map((i) => [i.key, i]));
+    const result = computeFlowSuggestions(open, byKey, { now: nowDay, stalledDays });
+    const commentsRead = openIssues.filter((i) => Array.isArray(i.comments)).length;
+    const flagKnown = openIssues.some((i) => typeof i.flagged === "boolean");
+    const coverage = [
+      commentsRead < openIssues.length ? `Comments were read for ${commentsRead} of ${openIssues.length} open issues (overdue and in-flight work first).` : "",
+      flagKnown ? "" : "Jira's Flagged field could not be read, so only blocker links count as recorded blockers.",
+    ].filter(Boolean).join(" ");
+    suggestions = { ...result, kinds: SUGGESTION_KINDS, disclaimer: SUGGESTIONS_DISCLAIMER, coverage };
+  }
   const bucket = (rows, field, defs) => defs.map((d) => ({ label: d.label, tone: d.tone, count: rows.filter((r) => d.test(r[field])).length }));
   const aging = bucket(open, "age", [
     { label: "< 30 days", tone: "green", test: (v) => v < 30 },
@@ -365,6 +382,7 @@ export const computeFlowReport = (issues, options = {}) => {
     open,
     parents,
     takeaways,
+    ...(suggestions ? { suggestions } : {}),
     footnote: `${idleNote} ${cycleNote} ${options.allAssignees ? "Issues for all assignees in the selected projects are included." : options.includeHandedOn ? "Includes issues that were assigned to the person earlier and handed on; the Assignee column shows who holds them now." : "Only issues currently assigned to the person are included."}`,
     meta: {
       allAssignees: Boolean(options.allAssignees),
@@ -390,6 +408,9 @@ export const buildFlowNarrativeContext = (data) => {
   lines.push(`## Most idle open items (showing ${Math.min(10, (data.open || []).length)} of ${(data.open || []).length}; stalled = ${data.stalledDefinition || "no recent update"})`);
   for (const r of (data.open || []).slice(0, 10)) lines.push(`- ${r.key} "${r.summary}" | ${r.status} | ${r.assignee || "Unassigned"} | age ${r.age}d | idle ${r.idle}d`);
   lines.push("");
+  if (data.suggestions?.items?.length) {
+    lines.push(`## Suggested actions (${data.suggestions.total})`, ...data.suggestions.items.slice(0, 8).map((s) => `- ${s.key}: ${s.action}. ${s.reason}`), "");
+  }
   if ((data.takeaways || []).length) lines.push("## Computed takeaways", ...data.takeaways.map((t) => `- ${t.lead}: ${t.text}`), "");
   if (data.footnote) lines.push(`Note: ${data.footnote}`);
   return lines.join("\n").slice(0, 8000);
@@ -466,6 +487,20 @@ export const buildFlowReportMarkdown = (data) => {
   if ((data.open || []).length > stalledRows.length) lines.push(`_Showing ${stalledRows.length} of ${data.open.length} open issues._`, "");
   if ((data.parents || []).length) {
     lines.push("## Progress by parent", "", mdTable(["Parent", "Done", "Total"], data.parents.map((p) => [`${link(p.key)} ${p.name || ""}`.trim(), p.done, p.total])), "");
+  }
+  const sugg = data.suggestions;
+  if (sugg && Array.isArray(sugg.items)) {
+    lines.push("## Suggested actions", "", sugg.disclaimer || "", "");
+    if (sugg.items.length) {
+      lines.push(mdTable(["Issue", "Status", "Suggestion", "Why", "Evidence"], sugg.items.map((s) => [
+        link(s.key), s.status, s.action, s.reason,
+        (s.evidence || []).map((e) => `${e.author}, ${e.day}: "${e.snippet}"`).join(" "),
+      ])), "");
+      if (sugg.total > sugg.items.length) lines.push(`_Showing ${sugg.items.length} of ${sugg.total} suggestions._`, "");
+    } else {
+      lines.push("No status, escalation or blocker changes are suggested right now.", "");
+    }
+    if (sugg.coverage) lines.push(`_${sugg.coverage}_`, "");
   }
   if ((data.takeaways || []).length) {
     lines.push("## Key takeaways", "", ...data.takeaways.map((t) => `- **${t.lead}:** ${t.text}${t.keys?.length ? ` ${t.keys.map(link).join(", ")}` : ""}`), "");
