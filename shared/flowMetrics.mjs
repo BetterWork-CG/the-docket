@@ -287,6 +287,15 @@ export const computeFlowReport = (issues, options = {}) => {
     if (e.issue.url) urls[e.issue.key] = e.issue.url;
     if (e.issue.parent && e.issue.parentUrl) urls[e.issue.parent] = e.issue.parentUrl;
   }
+  // Titles for every key the report mentions (issues, parents, blocking issues), so a bare key is never shown alone.
+  const titles = {};
+  for (const e of scope) {
+    if (e.issue.key && e.issue.summary) titles[e.issue.key] = String(e.issue.summary);
+    if (e.issue.parent && e.issue.parentSummary) titles[e.issue.parent] = String(e.issue.parentSummary);
+    for (const l of Array.isArray(e.issue.links) ? e.issue.links : []) {
+      if (l?.key && l.summary && !titles[l.key]) titles[l.key] = String(l.summary);
+    }
+  }
   const parents = [...parentMap.values()].filter((p) => p.total >= 2).sort((a, b) => b.total - a.total || a.key.localeCompare(b.key)).slice(0, 6);
 
   // ── KPIs
@@ -354,6 +363,7 @@ export const computeFlowReport = (issues, options = {}) => {
   return {
     baseUrl: options.baseUrl || "",
     ...(Object.keys(urls).length ? { urls } : {}),
+    titles,
     title: options.allAssignees ? `Flow Report: ${windowLabel}` : `${who} Assigned Work: ${windowLabel}`,
     subtitle: `Jira issues ${options.allAssignees ? "for all assignees" : `assigned to ${options.personName || "you"}${options.includeHandedOn ? " now or earlier" : ""}`} that were created or resolved between ${windowStart} and ${windowEnd}${options.scopeLabel ? ", limited to the selected projects" : ""}`,
     chips: [
@@ -416,6 +426,9 @@ export const buildFlowNarrativeContext = (data) => {
   return lines.join("\n").slice(0, 8000);
 };
 
+/** Issue title (summary) for a key the report mentions, or "". */
+export const flowTitleFor = (data, key) => (key && data?.titles?.[key] ? String(data.titles[key]) : "");
+
 /** Link for an issue key: a per-key url (combined sites) wins over the shared base url. */
 export const flowLinkFor = (data, key) => {
   if (!key) return "";
@@ -455,6 +468,8 @@ const mdTable = (headers, rows) =>
 export const buildFlowReportMarkdown = (data) => {
   if (!data || typeof data !== "object") return "";
   const link = (key) => { const url = flowLinkFor(data, key); return key ? (url ? `[${key}](${url})` : key) : ""; };
+  // Key plus title, for places where the key would otherwise stand alone.
+  const ref = (key) => { const t = flowTitleFor(data, key); return key ? `${link(key)}${t ? ` (${t})` : ""}` : ""; };
   const lines = [`# ${data.title}`, "", data.subtitle, "", (data.chips || []).join(" · "), ""];
 
   lines.push("## Summary", "", mdTable(["Metric", "Value", "Detail"], (data.kpis || []).map((k) => [k.label, k.value, k.sub || ""])), "");
@@ -481,7 +496,7 @@ export const buildFlowReportMarkdown = (data) => {
     `"Stalled" means ${data.stalledDefinition || "no recent update"}.`, "",
     mdTable(
       ["Issue", "Summary", "Status", ...(showAssignee ? ["Assignee"] : []), "Parent", "Age (d)", "Idle (d)", "Flag"],
-      stalledRows.map((r) => [link(r.key), r.summary, r.status, ...(showAssignee ? [r.assignee || "Unassigned"] : []), link(r.parent), r.age, r.idle, r.idle >= (data.stalledDays || 30) ? "Stalled" : "Active"])
+      stalledRows.map((r) => [link(r.key), r.summary, r.status, ...(showAssignee ? [r.assignee || "Unassigned"] : []), ref(r.parent), r.age, r.idle, r.idle >= (data.stalledDays || 30) ? "Stalled" : "Active"])
     ), ""
   );
   if ((data.open || []).length > stalledRows.length) lines.push(`_Showing ${stalledRows.length} of ${data.open.length} open issues._`, "");
@@ -492,8 +507,8 @@ export const buildFlowReportMarkdown = (data) => {
   if (sugg && Array.isArray(sugg.items)) {
     lines.push("## Suggested actions", "", sugg.disclaimer || "", "");
     if (sugg.items.length) {
-      lines.push(mdTable(["Issue", "Status", "Suggestion", "Why", "Evidence"], sugg.items.map((s) => [
-        link(s.key), s.status, s.action, s.reason,
+      lines.push(mdTable(["Issue", "What it is", "Status", "Suggestion", "Why", "Evidence"], sugg.items.map((s) => [
+        ref(s.key), s.about || "", s.status, s.action, `${s.reason}${s.links?.length ? ` ${s.links.map(ref).join(", ")}` : ""}`,
         (s.evidence || []).map((e) => `${e.author}, ${e.day}: "${e.snippet}"`).join(" "),
       ])), "");
       if (sugg.total > sugg.items.length) lines.push(`_Showing ${sugg.items.length} of ${sugg.total} suggestions._`, "");
@@ -503,7 +518,7 @@ export const buildFlowReportMarkdown = (data) => {
     if (sugg.coverage) lines.push(`_${sugg.coverage}_`, "");
   }
   if ((data.takeaways || []).length) {
-    lines.push("## Key takeaways", "", ...data.takeaways.map((t) => `- **${t.lead}:** ${t.text}${t.keys?.length ? ` ${t.keys.map(link).join(", ")}` : ""}`), "");
+    lines.push("## Key takeaways", "", ...data.takeaways.map((t) => `- **${t.lead}:** ${t.text}${t.keys?.length ? ` ${t.keys.map(ref).join(", ")}` : ""}`), "");
   }
   if (data.footnote) lines.push(`_${data.footnote}_`, "");
   if (data.narrative) lines.splice(4, 0, "## AI summary", "", String(data.narrative), "");

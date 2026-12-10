@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { IssueRef } from './parts.jsx';
 
 /**
  * Suggestions tab of the Flow report: advisory nudges to change status, escalate,
@@ -7,7 +8,7 @@ import React, { useMemo, useState } from 'react';
 const KIND_TONE = { status: 'fr-ip', escalate: 'fr-stl', blocker: 'fr-bl', unblock: 'fr-ok' };
 const SEVERITY_LABEL = { high: 'High', medium: 'Medium', low: 'Low' };
 
-export default function SuggestionsPanel({ suggestions, link }) {
+export default function SuggestionsPanel({ suggestions, link, titleFor = () => '' }) {
   const [filter, setFilter] = useState('all');
   const items = suggestions?.items || [];
   const kinds = suggestions?.kinds || {};
@@ -47,19 +48,20 @@ export default function SuggestionsPanel({ suggestions, link }) {
           {visible.map((s, i) => (
             <li key={`${s.key}-${s.kind}-${i}`} className={`fr-sugg fr-sugg-${s.severity}`}>
               <div className="fr-sugg-head">
-                <a href={link(s.key)} target="_blank" rel="noreferrer">{s.key}</a>
+                <IssueRef issueKey={s.key} link={link} title={s.title || titleFor(s.key)} max={90} />
                 <span className="fr-pill fr-bl">{s.status}</span>
                 <span className={`fr-pill ${KIND_TONE[s.kind] || 'fr-bl'}`}>{s.action}</span>
                 <span className="fr-sugg-sev">{SEVERITY_LABEL[s.severity] || ''}</span>
               </div>
+              {s.about && <p className="fr-sugg-about"><span>What it is:</span> {s.about}</p>}
               <p className="fr-sugg-why">
                 {s.reason}
-                {s.links?.length > 0 && (
-                  <> {s.links.map((k, j) => (
-                    <React.Fragment key={k}>{j > 0 && ', '}<a href={link(k)} target="_blank" rel="noreferrer">{k}</a></React.Fragment>
-                  ))}</>
-                )}
               </p>
+              {s.links?.length > 0 && (
+                <ul className="fr-ref-list">
+                  {s.links.map((k) => <li key={k}><IssueRef issueKey={k} link={link} title={titleFor(k)} /></li>)}
+                </ul>
+              )}
               {(s.evidence || []).map((e, j) => (
                 <blockquote key={j} className="fr-sugg-quote">
                   “{e.snippet}”

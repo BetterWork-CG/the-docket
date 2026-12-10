@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { flowLinkFor } from '../../../shared/flowMetrics.mjs';
-import { BarGroup, Kpi, MonthChart, NarrativeCard, ReportHeader, TakeawaysCard, tone } from './parts.jsx';
+import { flowLinkFor, flowTitleFor } from '../../../shared/flowMetrics.mjs';
+import { BarGroup, IssueRef, Kpi, MonthChart, NarrativeCard, ReportHeader, TakeawaysCard, tone } from './parts.jsx';
 import SuggestionsPanel from './SuggestionsPanel.jsx';
 import './FlowReport.css';
 
@@ -13,7 +13,7 @@ import './FlowReport.css';
 
 const SORT_DEFAULT_DESC = new Set(['age', 'idle']);
 
-function OpenTable({ rows, link, stalledDays, showAssignee = false }) {
+function OpenTable({ rows, link, titleFor, stalledDays, showAssignee = false }) {
   const [filter, setFilter] = useState('all');
   const [sortKey, setSortKey] = useState('idle');
   const [dir, setDir] = useState(-1);
@@ -69,7 +69,7 @@ function OpenTable({ rows, link, stalledDays, showAssignee = false }) {
                   <td>{r.summary}</td>
                   <td><span className={`fr-pill ${r.status === 'In Progress' ? 'fr-ip' : 'fr-bl'}`}>{r.status}</span></td>
                   {showAssignee && <td>{r.assignee}</td>}
-                  <td>{r.parent && <a href={link(r.parent)} target="_blank" rel="noreferrer">{r.parent}</a>}</td>
+                  <td>{r.parent && <IssueRef issueKey={r.parent} link={link} title={titleFor(r.parent)} max={40} />}</td>
                   <td className="fr-n">{r.age}</td>
                   <td className="fr-n">{r.idle}</td>
                   <td><span className={`fr-pill ${stalled ? 'fr-stl' : 'fr-ok'}`}>{stalled ? 'Stalled' : 'Active'}</span></td>
@@ -88,6 +88,7 @@ function OpenTable({ rows, link, stalledDays, showAssignee = false }) {
 export default function FlowReport({ data, controls, className = '' }) {
   const d = data;
   const link = (key) => flowLinkFor(d, key);
+  const titleFor = (key) => flowTitleFor(d, key);
   const stalledDays = d.stalledDays ?? 30;
   const statusTotal = d.status.reduce((s, x) => s + x.count, 0);
   const [tab, setTab] = useState('report');
@@ -105,7 +106,7 @@ export default function FlowReport({ data, controls, className = '' }) {
 
       <div className="fr-tab-panel" data-tab="suggestions" hidden={tab !== 'suggestions'}>
         <section className="fr-grid">
-          <SuggestionsPanel suggestions={d.suggestions} link={link} />
+          <SuggestionsPanel suggestions={d.suggestions} link={link} titleFor={titleFor} />
         </section>
       </div>
 
@@ -159,7 +160,7 @@ export default function FlowReport({ data, controls, className = '' }) {
         <div className="fr-card">
           <h2>Open work: aging and stalled items</h2>
           <p className="fr-sub">"Stalled" means {d.stalledDefinition ?? `no update for ${stalledDays}+ days`}. Click a column header to sort.</p>
-          <OpenTable rows={d.open} link={link} stalledDays={stalledDays} showAssignee={Boolean(d.meta?.allAssignees || d.meta?.includeHandedOn)} />
+          <OpenTable rows={d.open} link={link} titleFor={titleFor} stalledDays={stalledDays} showAssignee={Boolean(d.meta?.allAssignees || d.meta?.includeHandedOn)} />
         </div>
       </section>
 
@@ -172,14 +173,14 @@ export default function FlowReport({ data, controls, className = '' }) {
             const t = pct === 100 ? 'green' : pct === 0 ? 'red' : 'blue';
             return (
               <div className="fr-hrow fr-hrow-parent" key={p.key}>
-                <span><a href={link(p.key)} target="_blank" rel="noreferrer">{p.key}</a> <span className="fr-note">{p.name}</span></span>
+                <span><IssueRef issueKey={p.key} link={link} title={titleFor(p.key) || p.name} max={50} /></span>
                 <div className="fr-track"><div className={`fr-fill fr-bg-${t}`} style={{ width: `${pct}%` }} /></div>
                 <span className="fr-hval">{p.done}/{p.total}</span>
               </div>
             );
           })}
         </div>
-        <TakeawaysCard takeaways={d.takeaways} link={link} />
+        <TakeawaysCard takeaways={d.takeaways} link={link} titleFor={titleFor} />
       </section>
 
       {d.footnote && <p className="fr-note fr-footnote">{d.footnote}</p>}

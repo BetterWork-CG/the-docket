@@ -141,3 +141,13 @@
 .flow-report .fr-sugg-why a { color: var(--fr-link); }
 .flow-report .fr-sugg-quote { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--fr-line); background: var(--fr-panel2); border-radius: 4px; font-size: 13px; color: var(--fr-ink); }
 .flow-report .fr-sugg-quote cite { display: block; margin-top: 2px; font-size: 12px; font-style: normal; color: var(--fr-muted); }
+
+/* Issue references: key + title, so a bare key never stands alone */
+.flow-report .fr-ref { color: var(--fr-link); text-decoration: none; }
+.flow-report a.fr-ref:hover .fr-ref-title { text-decoration: underline; }
+.flow-report .fr-ref-key { font-weight: 600; white-space: nowrap; }
+.flow-report .fr-ref-title { color: var(--fr-ink); font-weight: 400; }
+.flow-report .fr-ref-list { margin: 4px 0 0; padding-left: 18px; }
+.flow-report .fr-ref-list li { margin: 2px 0; }
+.flow-report .fr-sugg-about { margin: 6px 0 0; color: var(--fr-muted); font-size: 13px; }
+.flow-report .fr-sugg-about span { font-weight: 600; color: var(--fr-ink); }

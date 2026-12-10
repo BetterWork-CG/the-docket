@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { computeFlowSuggestions, evaluateIssue, findSignal } from "../shared/flowSuggestions.mjs";
-import { blockerLinksFrom, attachSuggestionSignals } from "../server/lib/flowReport.mjs";
-import { buildFlowReportMarkdown, computeFlowReport } from "../shared/flowMetrics.mjs";
+import { blockerLinksFrom, attachSuggestionSignals, descriptionSnippet } from "../server/lib/flowReport.mjs";
+import { buildFlowReportMarkdown, computeFlowReport, flowTitleFor } from "../shared/flowMetrics.mjs";
 
 const nowDay = "2026-12-10";
 const at = (day) => `${day}T10:00:00.000+0000`;
@@ -124,8 +124,8 @@ describe("blockerLinksFrom", () => {
       { type: { inward: "relates to", outward: "relates to" }, outwardIssue: { key: "X-3", fields: {} } },
     ]);
     assert.deepEqual(links, [
-      { relation: "blockedBy", key: "X-1", status: "Done", done: true },
-      { relation: "blocks", key: "X-2", status: "To Do", done: false },
+      { relation: "blockedBy", key: "X-1", summary: "", status: "Done", done: true },
+      { relation: "blocks", key: "X-2", summary: "", status: "To Do", done: false },
     ]);
   });
 });
@@ -173,5 +173,35 @@ describe("computeFlowReport suggestions", () => {
     const issues = [{ ...base, key: "ODI-1", status: "In Progress", statusCategory: "indeterminate" }];
     const data = computeFlowReport(issues, { now: nowDay, windowStart: "2026-01-01", windowEnd: nowDay });
     assert.equal(data.suggestions, undefined);
+  });
+});
+
+describe("titles and task summaries", () => {
+  it("descriptionSnippet keeps the first paragraph, trimmed", () => {
+    const adf = { type: "doc", content: [
+      { type: "paragraph", content: [{ type: "text", text: "Build the nightly export so finance gets a CSV each morning." }] },
+      { type: "paragraph", content: [{ type: "text", text: "Second paragraph ignored." }] },
+    ] };
+    assert.equal(descriptionSnippet(adf), "Build the nightly export so finance gets a CSV each morning.");
+    assert.ok(descriptionSnippet("word ".repeat(100)).length <= 240);
+    assert.equal(descriptionSnippet(null), "");
+  });
+
+  it("suggestions carry the issue title and description snippet", () => {
+    const out = evaluateIssue(issue({ summary: "Safari export", about: "Fix the export button.", comments: [comment("2026-12-08", "Merged")] }), row(), { nowDay });
+    assert.equal(out[0].title, "Safari export");
+    assert.equal(out[0].about, "Fix the export button.");
+  });
+
+  it("the report knows titles for issues, parents and blocking issues, and markdown shows them", () => {
+    const base = { type: "Task", priority: "Medium", created: at("2026-11-01"), updated: at("2026-12-01"), resolved: null, dueDate: null, transitions: [], comments: [], flagged: true };
+    const issues = [{ ...base, key: "ODI-1", summary: "Export fix", status: "Blocked", statusCategory: "indeterminate", parent: "ODI-9", parentSummary: "Reporting epic",
+      links: [{ relation: "blockedBy", key: "PLAT-9", summary: "Grant service account", status: "Done", done: true }] }];
+    const data = computeFlowReport(issues, { now: nowDay, windowStart: "2026-01-01", windowEnd: nowDay, baseUrl: "https://x.test/browse/" });
+    assert.equal(flowTitleFor(data, "ODI-9"), "Reporting epic");
+    assert.equal(flowTitleFor(data, "PLAT-9"), "Grant service account");
+    const md = buildFlowReportMarkdown(data);
+    assert.match(md, /\[ODI-9\]\(https:\/\/x\.test\/browse\/ODI-9\) \(Reporting epic\)/);
+    assert.match(md, /\[PLAT-9\]\([^)]+\) \(Grant service account\)/);
   });
 });

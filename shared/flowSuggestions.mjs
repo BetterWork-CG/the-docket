@@ -148,7 +148,13 @@ export const evaluateIssue = (issue, row, { nowDay, stalledDays = 30 } = {}) => 
     return null;
   };
   const evidence = (hit) => (hit ? [evidenceFor(hit.comment, nowDay)] : []);
-  const push = (s) => out.push({ key: row?.key || issue?.key || "", status, ...s });
+  const push = (s) => out.push({
+    key: row?.key || issue?.key || "",
+    title: String(issue?.summary || row?.summary || ""),
+    about: String(issue?.about || ""),
+    status,
+    ...s,
+  });
 
   // Only the newest relevant comment counts: a later "still blocked" outranks an older "done".
   const doneHit = firstWith(sinceStatus.slice(0, 1), DONE_RE) || null;
@@ -244,7 +250,7 @@ export const evaluateIssue = (issue, row, { nowDay, stalledDays = 30 } = {}) => 
       kind: "escalate",
       severity: overdueBy >= 14 || blockedFor >= 30 || escalate.length > 1 ? "high" : "medium",
       action: "Consider escalating",
-      reason: `Raise it with your lead${owners.length ? ` or the owners of ${owners.join(", ")}` : ""}: ${escalate.join("; ")}.`,
+      reason: `Raise it with your lead${owners.length ? " or the owners of the blocking issues" : ""}: ${escalate.join("; ")}.${owners.length ? " Blocking issues:" : ""}`,
       evidence: waitingHit ? evidence(waitingHit) : latest && daysSinceComment !== null ? [evidenceFor(latest, nowDay)] : [],
       links: owners,
     });

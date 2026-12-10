@@ -112,7 +112,20 @@ export function NarrativeCard({ text }) {
   );
 }
 
-export function TakeawaysCard({ takeaways, link }) {
+const shorten = (text, max) => (text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…` : text);
+
+/** An issue key with its title, linked to Jira, so a reader never sees a bare key. */
+export function IssueRef({ issueKey, link, title, max = 70 }) {
+  if (!issueKey) return null;
+  const href = link(issueKey);
+  const label = title ? shorten(String(title), max) : '';
+  const body = <><span className="fr-ref-key">{issueKey}</span>{label && <span className="fr-ref-title"> {label}</span>}</>;
+  return href
+    ? <a className="fr-ref" href={href} target="_blank" rel="noreferrer" title={title || issueKey}>{body}</a>
+    : <span className="fr-ref" title={title || issueKey}>{body}</span>;
+}
+
+export function TakeawaysCard({ takeaways, link, titleFor = () => '' }) {
   return (
     <div className="fr-card">
       <h2>Key takeaways</h2>
@@ -121,9 +134,9 @@ export function TakeawaysCard({ takeaways, link }) {
           <li key={i}>
             <b>{t.lead}:</b> {t.text}
             {t.keys?.length > 0 && (
-              <> {t.keys.map((k, j) => (
-                <React.Fragment key={k}>{j > 0 && ', '}<a href={link(k)} target="_blank" rel="noreferrer">{k}</a></React.Fragment>
-              ))}</>
+              <ul className="fr-ref-list">
+                {t.keys.map((k) => <li key={k}><IssueRef issueKey={k} link={link} title={titleFor(k)} /></li>)}
+              </ul>
             )}
           </li>
         ))}

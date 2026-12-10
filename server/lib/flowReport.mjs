@@ -95,6 +95,7 @@ export const blockerLinksFrom = (issuelinks) => {
     out.push({
       relation,
       key: String(other.key),
+      summary: String(other.fields?.summary || ""),
       status: statusName,
       done: status?.statusCategory?.key === "done" || isClosedLikeStatus(statusName),
     });
@@ -189,6 +190,35 @@ export const fetchFlaggedKeys = async ({ keys, jiraRequest }) => {
   return flagged;
 };
 
+const DESCRIPTION_SNIPPET = 240;
+/** First paragraph of a description, trimmed to a short "what is this" line. */
+export const descriptionSnippet = (body) => {
+  const text = adfToPlainText(body);
+  if (!text) return "";
+  const firstPara = text.split(/\n\s*\n/).map((p) => p.replace(/[#*_`>~-]+\s?/g, " ").replace(/\s+/g, " ").trim()).find((p) => p.length > 0) || "";
+  return firstPara.length > DESCRIPTION_SNIPPET ? `${firstPara.slice(0, DESCRIPTION_SNIPPET - 1).replace(/\s+\S*$/, "")}…` : firstPara;
+};
+
+/** Short description snippets for `keys` (one search per 100 keys); an empty map when the search fails. */
+export const fetchDescriptionSnippets = async ({ keys, jiraRequest }) => {
+  const out = new Map();
+  for (let i = 0; i < keys.length; i += FLAG_CHUNK) {
+    const chunk = keys.slice(i, i + FLAG_CHUNK).filter((k) => /^[A-Z][A-Z0-9_]*-\d+$/.test(k));
+    if (!chunk.length) continue;
+    const result = await jiraRequest({
+      method: "POST",
+      pathWithQuery: JIRA_SEARCH_JQL_PATH,
+      body: { jql: `key in (${chunk.join(",")})`, fields: ["description"], maxResults: FLAG_CHUNK },
+    });
+    if (!result?.ok) return out;
+    for (const issue of Array.isArray(result.data?.issues) ? result.data.issues : []) {
+      const snippet = descriptionSnippet(issue?.fields?.description);
+      if (snippet) out.set(String(issue.key), snippet);
+    }
+  }
+  return out;
+};
+
 /** Adds `comments` (newest first, or null when not read) and `flagged` (true/false, or null when unknown) to open issues. */
 export const attachSuggestionSignals = async ({ issues, jiraRequest, signal, now = new Date() }) => {
   const today = dayStr(now);
@@ -200,6 +230,14 @@ export const attachSuggestionSignals = async ({ issues, jiraRequest, signal, now
     flaggedKeys = null;
   }
   for (const issue of open) issue.flagged = flaggedKeys ? flaggedKeys.has(issue.key) : null;
+
+  let descriptions = new Map();
+  try {
+    descriptions = await fetchDescriptionSnippets({ keys: open.map((i) => i.key), jiraRequest });
+  } catch {
+    descriptions = new Map();
+  }
+  for (const issue of open) issue.about = descriptions.get(issue.key) || "";
 
   const queue = [...open]
     .sort((a, b) => commentPriority(a, today) - commentPriority(b, today) || String(b.updated || "").localeCompare(String(a.updated || "")))
