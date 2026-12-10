@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { flowLinkFor, flowTitleFor } from '../../../shared/flowMetrics.mjs';
 import { BarGroup, IssueRef, Kpi, MonthChart, NarrativeCard, ReportHeader, TakeawaysCard, tone } from './parts.jsx';
 import SuggestionsPanel from './SuggestionsPanel.jsx';
+import FlowReportSuggestions from './FlowReportSuggestions.jsx';
 import './FlowReport.css';
 
 /**
@@ -109,7 +110,7 @@ function SuggestionsCallout({ suggestions, link, onOpen }) {
   );
 }
 
-export default function FlowReport({ data, controls, className = '' }) {
+export default function FlowReport({ data, controls, className = '', jqlSuggestions = null }) {
   const d = data;
   const link = (key) => flowLinkFor(d, key);
   const titleFor = (key) => flowTitleFor(d, key);
@@ -139,6 +140,7 @@ export default function FlowReport({ data, controls, className = '' }) {
         <section className="fr-grid">
           <SuggestionsPanel suggestions={d.suggestions} link={link} titleFor={titleFor} />
         </section>
+        {jqlSuggestions?.length ? <FlowReportSuggestions suggestions={jqlSuggestions} /> : null}
       </div>
 
       <div className="fr-tab-panel" data-tab="report" hidden={tab !== 'report'}>

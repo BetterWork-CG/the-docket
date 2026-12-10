@@ -29,14 +29,16 @@ All screenshots on this page are [documentation mockups with synthetic data](../
 3. Click **Generate**. If you change the project selection afterwards, click **Regenerate** — the report always reflects the selection that was in place when it was generated, and a warning appears if the two differ.
 4. Open **Query used** to see the exact JQL.
 
-### Suggestions tab (My Metrics only)
+### Suggested Docket queries (My Metrics only)
 
-The **My Flow report** in Task Management has two tabs: **Report** and **Suggestions**. **Suggestions** lists ready-made JQL for The Docket card, each with a **Copy JQL** button:
+On the **My Flow report** in Task Management, the **Suggestions** tab also lists ready-made JQL for The Docket card, below the status and escalation suggestions. Each has a **Copy JQL** button:
 
 - **My Open Issues** — everything assigned to you that is not done.
 - **My Issues This Year** — issues assigned to you that changed this calendar year, plus issues you held at any point this year that are now assigned to someone else.
 
 Paste one into any of The Docket's 10 JQL slots, or click **Reset Saved Queries** on The Docket card to load both as your first two slots.
+
+These queries are left out of the downloaded `.html` report.
 
 ### What the report shows
 
