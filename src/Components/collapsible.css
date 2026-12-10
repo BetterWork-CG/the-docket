@@ -57,7 +57,7 @@
 }
 
 .app-collapsible-header:hover {
-  background: var(--color-surface-2);
+  background: var(--lm-blue-100);
 }
 
 .app-collapsible-title-wrap {
@@ -79,7 +79,7 @@
 
 .app-collapsible-icon {
   display: inline-flex;
-  color: var(--color-muted);
+  color: var(--lm-blue-700);
   font-size: 1.05em;
 }
 
@@ -115,5 +115,5 @@
 
 .app-collapsible-body {
   padding: 1.25rem;
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-band-line);
 }

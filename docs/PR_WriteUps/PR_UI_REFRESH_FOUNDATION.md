@@ -23,6 +23,11 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - Section headers sit on a tinted band (`--color-band`), and results-table headers use a darker head (`--color-thead`).
 - The Mentions banner is light blue (stronger when there are new mentions), and the due-dates banner is light amber. The nav bar has a hairline shadow.
 
+### Lumen branding pass (after review)
+- Tokens now carry the Lumen palette from the earlier styling work (`--lm-blue`, `--lm-teal`, `--lm-yellow`, `--lm-orange`, `--lm-coral`, `--lm-deep` and the blue scale). Neutrals use the teal-tinted ramp derived from Lumen deep #0F3133, so text and borders lean toward the brand.
+- The nav bar is solid Lumen deep teal with a Lumen-blue bottom edge, white links, and a yellow underline on the active page. It has no gradient or glow.
+- Section headers sit on a Lumen light-blue band with blue icons. Mentions is Lumen light blue, and the due-dates banner is a soft Lumen yellow. Primary buttons use Lumen blue 700 (#076ea4) for AA contrast.
+
 ### Semantic UI theme (`src/styles/semantic-theme.css`)
 - Loaded after `semantic.min.css`. It sets Inter on Semantic components, uses the AA-contrast brand shade for primary buttons, and applies token borders, radius and focus rings. Markup and behavior are unchanged.
 

@@ -8,29 +8,43 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Brand (Lumen) */
-  --color-brand: #0c93d9;          /* fills, focus rings, active markers */
-  --color-brand-strong: #0a6fa8;   /* text, links and buttons on white (passes AA) */
-  --color-brand-deep: #054d78;
-  --color-brand-soft: #e8f5fd;     /* tinted backgrounds */
-  --color-accent: #fdd219;         /* small highlights only */
+  /* Brand (Lumen) — same palette as the earlier Lumen styling pass */
+  --lm-blue: #0c93d9;
+  --lm-teal: #2aede5;
+  --lm-yellow: #fdd219;
+  --lm-orange: #fb9429;
+  --lm-coral: #f95e4a;
+  --lm-deep: #0f3133;
+  --lm-blue-50: #e4f6fb;
+  --lm-blue-100: #bce6f3;
+  --lm-blue-300: #6bc2ec;
+  --lm-blue-700: #076ea4;
+  --lm-blue-900: #06627a;
 
-  /* Neutrals */
-  --color-ink: #0f172a;            /* primary text */
-  --color-ink-2: #1e293b;
-  --color-text-2: #334155;         /* body text on cards */
-  --color-muted: #475569;          /* secondary text */
-  --color-muted-2: #5b6b80;        /* helper text (large or bold only for AA) */
-  --color-subtle: #94a3b8;         /* placeholders, disabled */
-  --color-line-strong: #b6c2cf;
-  --color-line: #d5dde6;           /* borders */
-  --color-surface-2: #e9eef4;      /* table heads, chips, section header bands */
-  --color-canvas: #e8edf3;         /* page background (cards sit on it in white) */
+  --color-brand: var(--lm-blue);          /* fills, focus rings, active markers */
+  --color-brand-strong: var(--lm-blue-700); /* text, links and buttons on white (passes AA) */
+  --color-brand-deep: #054d78;
+  --color-brand-soft: var(--lm-blue-50);  /* tinted backgrounds */
+  --color-accent: var(--lm-yellow);       /* active tab, small highlights */
+  --color-accent-2: var(--lm-teal);
+
+  /* Neutrals: teal-tinted ramp derived from Lumen deep #0F3133 */
+  --color-ink: var(--lm-deep);     /* primary text */
+  --color-ink-2: #1f3e41;
+  --color-text-2: #2f4a4e;         /* body text on cards */
+  --color-muted: #42595d;          /* secondary text */
+  --color-muted-2: #556c70;        /* helper text */
+  --color-subtle: #94a8ac;         /* placeholders, disabled */
+  --color-line-strong: #b3c4c8;
+  --color-line: #d3dfe2;           /* borders */
+  --color-surface-2: #e3ecee;      /* chips, hover */
+  --color-canvas: #e6eef0;         /* page background (cards sit on it in white) */
   --color-surface: #ffffff;        /* cards */
 
   /* Section header bands and table heads */
-  --color-band: #edf2f7;
-  --color-thead: #dde5ee;
+  --color-band: var(--lm-blue-50);
+  --color-band-line: var(--lm-blue-100);
+  --color-thead: #d4eef8;
 
   /* Status */
   --color-danger: #b91c1c;
@@ -68,6 +82,7 @@
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(15, 23, 42, 0.08);
   --focus-ring: 0 0 0 3px rgba(12, 147, 217, 0.35);
+  --shadow-brand: 0 1px 3px rgba(15, 49, 51, 0.10);
 
   /* App shell */
   --nav-height: 52px;

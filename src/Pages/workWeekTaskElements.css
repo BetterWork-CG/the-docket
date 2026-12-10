@@ -113,8 +113,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
-  background: #fff8e6;
-  border-color: #efd9a1;
+  background: #fff8d6;
+  border-color: #f3dc6b;
 }
 
 .work-week-page .ww-header-banner-prefix {
@@ -3115,13 +3115,13 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
-  background: #f1f8fd;
-  border-color: #c9e3f3;
+  background: var(--lm-blue-50);
+  border-color: var(--lm-blue-100);
 }
 
 .work-week-page .ww-header-banner--mentions-new {
-  background: #dff0fb;
-  border-color: #8fcdee;
+  background: #cdeefa;
+  border-color: var(--lm-blue-300);
 }
 
 .work-week-page .ww-mentions-toggle {
