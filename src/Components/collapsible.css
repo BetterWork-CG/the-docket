@@ -51,13 +51,14 @@
   padding: 0.85rem 1.1rem;
   background: var(--color-band);
   border: none;
+  box-shadow: inset 4px 0 0 var(--color-band-marker);
   cursor: pointer;
   text-align: left;
   transition: background 0.15s;
 }
 
 .app-collapsible-header:hover {
-  background: var(--lm-blue-100);
+  background: var(--lm-platinum);
 }
 
 .app-collapsible-title-wrap {
@@ -79,7 +80,7 @@
 
 .app-collapsible-icon {
   display: inline-flex;
-  color: var(--lm-blue-700);
+  color: var(--lm-link-teal);
   font-size: 1.05em;
 }
 

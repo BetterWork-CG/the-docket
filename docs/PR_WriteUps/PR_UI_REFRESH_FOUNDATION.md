@@ -23,10 +23,14 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - Section headers sit on a tinted band (`--color-band`), and results-table headers use a darker head (`--color-thead`).
 - The Mentions banner is light blue (stronger when there are new mentions), and the due-dates banner is light amber. The nav bar has a hairline shadow.
 
-### Lumen branding pass (after review)
-- Tokens now carry the Lumen palette from the earlier styling work (`--lm-blue`, `--lm-teal`, `--lm-yellow`, `--lm-orange`, `--lm-coral`, `--lm-deep` and the blue scale). Neutrals use the teal-tinted ramp derived from Lumen deep #0F3133, so text and borders lean toward the brand.
-- The nav bar is solid Lumen deep teal with a Lumen-blue bottom edge, white links, and a yellow underline on the active page. It has no gradient or glow.
-- Section headers sit on a Lumen light-blue band with blue icons. Mentions is Lumen light blue, and the due-dates banner is a soft Lumen yellow. Primary buttons use Lumen blue 700 (#076ea4) for AA contrast.
+### Lumen brand guide pass (after review)
+- Colors now follow the Lumen brand guide. Tokens carry its primaries (Lumen Orange #FB8429, Deep Orange #F95E4A, Deep Yellow #FDD219, Dark Teal #0F3133), secondaries (Bright Teal, Seafoam, Pale Yellow), neutrals (Light Grey, Platinum, Silver, Nickel, Iron) and Web Links Teal. Lumen Orange was #FB9429 in a few places and is corrected to #FB8429.
+- Lumen blue is kept for the logo only. The guide says never to use it as a background or the dominant color, so links, active states, focus rings and tinted panels use Web Links Teal and seafoam tints, including the leftover page-level blues.
+- Warm colors lead: primary buttons are Lumen Orange with dark teal text (white on orange fails AA), section headers have an orange marker, and today's date is orange. The nav bar is Dark Teal with an orange bottom edge and a yellow active marker.
+- The page background is Platinum, with white cards and Silver borders. Mentions uses seafoam, and the due-dates banner uses pale yellow.
+- The joke ticker uses the guide's yellow-to-orange gradient instead of a new three-color one.
+- Every text pair was checked against WCAG AA. Two greys between Iron and Nickel are added for small helper text, because Nickel passes only for large text.
+- Not changed: the 1 to 20 priority colors, the status and workload data colors, and the Flow Report's blue links (the guide allows blue for select links).
 
 ### Semantic UI theme (`src/styles/semantic-theme.css`)
 - Loaded after `semantic.min.css`. It sets Inter on Semantic components, uses the AA-contrast brand shade for primary buttons, and applies token borders, radius and focus rings. Markup and behavior are unchanged.

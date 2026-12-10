@@ -98,7 +98,7 @@
 }
 
 .chat-page .chat-bubble-user .chat-bubble-note {
-  color: #dbeafe;
+  color: var(--lm-platinum);
 }
 
 .chat-page .chat-bubble-actions {
@@ -181,7 +181,7 @@
 
 .chat-page .chat-input-form textarea:focus {
   border-color: var(--color-brand) !important;
-  box-shadow: 0 0 0 2px rgba(12, 147, 217, 0.15) !important;
+  box-shadow: 0 0 0 2px rgba(61, 109, 111, 0.15) !important;
 }
 
 .chat-page .chat-input-form button {

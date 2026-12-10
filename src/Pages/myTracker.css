@@ -184,7 +184,7 @@
 
 .mt-bar-good { background: #16a34a; }
 .mt-bar-warn { background: #dc2626; }
-.mt-bar-caution { background: #FB9429; }
+.mt-bar-caution { background: #FB8429; }
 .mt-bar-neutral { background: var(--color-muted-2); }
 
 .my-tracker-page .mt-bar-pace {

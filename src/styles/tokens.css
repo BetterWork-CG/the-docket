@@ -8,43 +8,53 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Brand (Lumen) — same palette as the earlier Lumen styling pass */
-  --lm-blue: #0c93d9;
-  --lm-teal: #2aede5;
-  --lm-yellow: #fdd219;
-  --lm-orange: #fb9429;
-  --lm-coral: #f95e4a;
-  --lm-deep: #0f3133;
-  --lm-blue-50: #e4f6fb;
-  --lm-blue-100: #bce6f3;
-  --lm-blue-300: #6bc2ec;
-  --lm-blue-700: #076ea4;
-  --lm-blue-900: #06627a;
+  /* Lumen brand guide colors. Lead with the warm primaries; use the cool,
+     neutral palette for clarity. Lumen blue is for the logo and select links
+     only, never a background or the dominant color. Text pairs must pass
+     WCAG AA (the guide's 508 chart). */
+  --lm-orange: #fb8429;            /* Lumen Orange: dark teal or black text only */
+  --lm-deep-orange: #f95e4a;       /* Deep Orange */
+  --lm-yellow: #fdd219;            /* Deep Yellow */
+  --lm-dark-teal: #0f3133;         /* Dark Teal */
+  --lm-bright-teal: #2aede5;       /* Bright Teal (secondary) */
+  --lm-seafoam: #b2fff6;           /* Seafoam (secondary) */
+  --lm-pale-yellow: #fff8b3;       /* Pale Yellow (secondary) */
+  --lm-link-teal: #3d6d6f;         /* Web Links Teal: AA on white, light grey, platinum */
+  --lm-blue: #0c93d9;              /* Lumen blue: logo and select links only */
+  --lm-light-grey: #fafafa;
+  --lm-platinum: #f2f0f1;
+  --lm-silver: #d0d4d9;
+  --lm-nickel: #8e9399;            /* AA for large text only on white */
+  --lm-iron: #3f4145;
 
-  --color-brand: var(--lm-blue);          /* fills, focus rings, active markers */
-  --color-brand-strong: var(--lm-blue-700); /* text, links and buttons on white (passes AA) */
-  --color-brand-deep: #054d78;
-  --color-brand-soft: var(--lm-blue-50);  /* tinted backgrounds */
-  --color-accent: var(--lm-yellow);       /* active tab, small highlights */
-  --color-accent-2: var(--lm-teal);
+  --color-brand: var(--lm-link-teal);     /* links, active markers, outlines */
+  --color-brand-strong: #2f5557;          /* filled controls with white text (8:1) */
+  --color-brand-deep: var(--lm-dark-teal);
+  --color-brand-soft: #ebfffc;            /* light seafoam tint for selected states */
+  --color-accent: var(--lm-yellow);       /* active nav marker, small highlights */
+  --color-accent-2: var(--lm-bright-teal);
+  --color-action: var(--lm-orange);       /* primary buttons (dark teal text) */
+  --color-action-hover: #fd9a4f;
 
-  /* Neutrals: teal-tinted ramp derived from Lumen deep #0F3133 */
-  --color-ink: var(--lm-deep);     /* primary text */
-  --color-ink-2: #1f3e41;
-  --color-text-2: #2f4a4e;         /* body text on cards */
-  --color-muted: #42595d;          /* secondary text */
-  --color-muted-2: #556c70;        /* helper text */
-  --color-subtle: #94a8ac;         /* placeholders, disabled */
-  --color-line-strong: #b3c4c8;
-  --color-line: #d3dfe2;           /* borders */
-  --color-surface-2: #e3ecee;      /* chips, hover */
-  --color-canvas: #e6eef0;         /* page background (cards sit on it in white) */
-  --color-surface: #ffffff;        /* cards */
+  /* Neutrals: the guide's neutral palette, plus two greys between Iron and
+     Nickel so small helper text still passes AA. */
+  --color-ink: var(--lm-dark-teal);  /* primary text */
+  --color-ink-2: #1f2a2c;
+  --color-text-2: var(--lm-iron);    /* body text on cards */
+  --color-muted: #5c6066;            /* secondary text (AA on white and platinum) */
+  --color-muted-2: #63676d;          /* helper text (AA on white and platinum) */
+  --color-subtle: var(--lm-nickel);  /* placeholders, disabled */
+  --color-line-strong: #b4b9bf;
+  --color-line: var(--lm-silver);    /* borders */
+  --color-surface-2: #e8e6e7;        /* chips, hover */
+  --color-canvas: var(--lm-platinum); /* page background (cards sit on it in white) */
+  --color-surface: #ffffff;          /* cards */
 
   /* Section header bands and table heads */
-  --color-band: var(--lm-blue-50);
-  --color-band-line: var(--lm-blue-100);
-  --color-thead: #d4eef8;
+  --color-band: var(--lm-light-grey);
+  --color-band-line: var(--color-line);
+  --color-band-marker: var(--lm-orange);
+  --color-thead: #e6e4e5;
 
   /* Status */
   --color-danger: #b91c1c;
@@ -81,7 +91,7 @@
   --radius-pill: 999px;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(15, 23, 42, 0.08);
-  --focus-ring: 0 0 0 3px rgba(12, 147, 217, 0.35);
+  --focus-ring: 0 0 0 3px rgba(61, 109, 111, 0.45);
   --shadow-brand: 0 1px 3px rgba(15, 49, 51, 0.10);
 
   /* App shell */

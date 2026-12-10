@@ -46,12 +46,12 @@
   padding: 0.85rem 1rem;
   background: linear-gradient(135deg, #ffffff 0%, #f6fbfd 100%);
   text-align: left;
-  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.06), 0 6px 16px rgba(12, 147, 217, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.06), 0 6px 16px rgba(61, 109, 111, 0.08);
   transition: box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .dashboard-page .dashboard-stat-card:hover {
-  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.08), 0 10px 22px rgba(12, 147, 217, 0.14);
+  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.08), 0 10px 22px rgba(61, 109, 111, 0.14);
   transform: translateY(-2px);
 }
 
@@ -60,7 +60,7 @@
 }
 
 .dashboard-page .dashboard-stat-card--orange {
-  border-left-color: #FB9429;
+  border-left-color: #FB8429;
   background: linear-gradient(135deg, #ffffff 0%, #fffaf3 100%);
   box-shadow: 0 1px 2px rgba(15, 49, 51, 0.06), 0 6px 16px rgba(251, 148, 41, 0.1);
 }
@@ -119,17 +119,17 @@
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #2AEDE5, var(--color-brand));
-  box-shadow: 0 0 6px rgba(12, 147, 217, 0.5);
+  box-shadow: 0 0 6px rgba(61, 109, 111, 0.5);
   transition: width 0.4s ease;
 }
 
 .dashboard-page .dashboard-overall-progress-fill--blue {
   background: linear-gradient(90deg, #2AEDE5, var(--color-brand));
-  box-shadow: 0 0 6px rgba(12, 147, 217, 0.5);
+  box-shadow: 0 0 6px rgba(61, 109, 111, 0.5);
 }
 
 .dashboard-page .dashboard-overall-progress-fill--orange {
-  background: linear-gradient(90deg, var(--color-accent), #FB9429);
+  background: linear-gradient(90deg, var(--color-accent), #FB8429);
   box-shadow: 0 0 6px rgba(251, 148, 41, 0.5);
 }
 
@@ -144,7 +144,7 @@
 }
 
 .dashboard-page .dashboard-overall-progress-fill--warning {
-  background: linear-gradient(90deg, #FB9429, #F95E4A);
+  background: linear-gradient(90deg, #FB8429, #F95E4A);
   box-shadow: 0 0 6px rgba(249, 94, 74, 0.5);
 }
 
@@ -475,7 +475,7 @@
 
 .dashboard-page .dashboard-epic-contributor-overdue-due--upcoming {
   color: #1e40af;
-  background: #dbeafe;
+  background: var(--color-brand-soft);
 }
 
 .dashboard-page .dashboard-epic-contributor-overdue-due {
@@ -604,7 +604,7 @@
 }
 
 .dashboard-page .dashboard-epic-breakdown-name a:hover {
-  color: #2563eb;
+  color: var(--color-brand);
 }
 
 .dashboard-page .dashboard-epic-breakdown-key {
@@ -1292,8 +1292,8 @@
   gap: 0.3rem;
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--color-brand-soft);
+  border: 1px solid #8ff0e4;
   color: #1e40af;
   font-size: var(--text-xs);
 }
@@ -1306,8 +1306,8 @@
 }
 
 .dashboard-page .dashboard-period-chip--upcoming {
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background: var(--color-brand-soft);
+  border-color: #8ff0e4;
   color: #1e40af;
 }
 
@@ -1542,8 +1542,8 @@
 }
 
 .dashboard-page .dashboard-due-by-timing-badge--upcoming {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
 }
 
 .dashboard-page .dashboard-due-by-overdue-badge {
@@ -1597,7 +1597,7 @@
 
 .dashboard-page .dashboard-project-tab:hover {
   border-color: #93c5fd;
-  background: #eff6ff;
+  background: var(--color-brand-soft);
 }
 
 .dashboard-page .dashboard-project-tab.is-active {
@@ -1623,7 +1623,7 @@
 }
 
 .dashboard-page .dashboard-project-tab.is-active .dashboard-project-tab-name {
-  color: #0369a1;
+  color: var(--color-brand);
 }
 
 .dashboard-page .dashboard-project-tab-stat {

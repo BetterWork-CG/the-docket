@@ -113,8 +113,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
-  background: #fff8d6;
-  border-color: #f3dc6b;
+  background: #fffbdb;             /* Pale Yellow, lightened */
+  border-color: var(--lm-yellow);
 }
 
 .work-week-page .ww-header-banner-prefix {
@@ -225,7 +225,7 @@
   margin-bottom: 1rem;
   padding: 0.7rem 0.95rem;
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--color-accent) 0%, #FB9429 55%, #F95E4A 100%);
+  background: linear-gradient(90deg, var(--lm-yellow) 0%, var(--lm-orange) 100%);
   border: 1px solid rgba(15, 49, 51, 0.15);
   box-shadow: 0 8px 20px rgba(15, 49, 51, 0.12);
 }
@@ -362,7 +362,7 @@
 }
 
 .work-week-page .ww-calendar-today {
-  background: #FB9429;
+  background: var(--lm-orange);
   color: #0F3133;
   font-weight: 700;
 }
@@ -795,7 +795,7 @@
 }
 
 .work-week-page .ww-progress-inprogress {
-  background: linear-gradient(90deg, var(--color-accent), #FB9429);
+  background: linear-gradient(90deg, var(--color-accent), #FB8429);
 }
 
 .work-week-page .ww-progress-overdue {
@@ -966,9 +966,9 @@
 .work-week-page .ww-restored-banner {
   margin-top: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #8ff0e4;
   border-radius: 10px;
-  background: #eff6ff;
+  background: var(--color-brand-soft);
 }
 
 .work-week-page .ww-restored-banner-content {
@@ -1206,7 +1206,7 @@
   border-color: var(--color-brand);
   color: var(--color-brand);
   background: var(--color-brand-soft);
-  box-shadow: 0 2px 6px rgba(12, 147, 217, 0.25);
+  box-shadow: 0 2px 6px rgba(61, 109, 111, 0.25);
   transform: translateY(-1px);
 }
 
@@ -1914,7 +1914,7 @@
 }
 
 .ww-note-formatted-body a {
-  color: #0369a1;
+  color: var(--color-brand);
 }
 
 .ww-note-formatted-body hr {
@@ -2242,8 +2242,8 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #0369a1;
-  background: #e0f2fe;
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
   border: 1px solid #7dd3fc;
   border-radius: 999px;
   padding: 0.1rem 0.35rem;
@@ -2266,9 +2266,9 @@
 
 /* ── planning panel ── */
 .work-week-page .ww-page-btn--active {
-  background: #2563eb;
+  background: var(--color-brand-strong);
   color: #fff;
-  border-color: #1d4ed8;
+  border-color: var(--color-brand-strong);
 }
 
 .work-week-page .ww-open-decision-chip {
@@ -2314,7 +2314,7 @@
 }
 
 .work-week-page .ww-row-expand-btn--open {
-  color: #2563eb;
+  color: var(--color-brand);
 }
 
 .work-week-page .ww-summary-clamp {
@@ -2335,7 +2335,7 @@
 }
 
 .work-week-page .ww-issue-links a {
-  color: #2563eb;
+  color: var(--color-brand);
   text-decoration: none;
 }
 
@@ -2679,7 +2679,7 @@
 }
 
 .work-week-page .ww-planning-expand-btn--open {
-  color: #2563eb;
+  color: var(--color-brand);
 }
 
 .work-week-page .ww-planning-panel-cell {
@@ -2854,7 +2854,7 @@
 .ww-cap-input::-webkit-outer-spin-button { opacity: 0.4; }
 .ww-cap-input:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--color-brand);
 }
 
 .ww-cap-track {
@@ -3115,13 +3115,13 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
-  background: var(--lm-blue-50);
-  border-color: var(--lm-blue-100);
+  background: var(--color-brand-soft);  /* Seafoam, lightened */
+  border-color: #8ff0e4;
 }
 
 .work-week-page .ww-header-banner--mentions-new {
-  background: #cdeefa;
-  border-color: var(--lm-blue-300);
+  background: var(--lm-seafoam);
+  border-color: var(--lm-bright-teal);
 }
 
 .work-week-page .ww-mentions-toggle {

@@ -11,8 +11,8 @@
   gap: var(--space-4);
   height: var(--nav-height);
   padding: 0 var(--space-6);
-  background: var(--lm-deep);
-  border-bottom: 3px solid var(--lm-blue);
+  background: var(--lm-dark-teal);
+  border-bottom: 3px solid var(--lm-orange);
   box-shadow: 0 1px 4px rgba(15, 49, 51, 0.25);
 }
 
@@ -54,7 +54,7 @@
   padding: 0 0.85rem;
   font-size: var(--text-md);
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--lm-platinum);
   text-decoration: none;
   border-bottom: 3px solid transparent;
   transition: color 0.15s, border-color 0.15s;
@@ -63,7 +63,7 @@
 .app-nav-link:hover {
   color: #fff;
   background: rgba(255, 255, 255, 0.06);
-  border-bottom-color: var(--lm-blue-300);
+  border-bottom-color: var(--lm-bright-teal);
 }
 
 .app-nav-link.is-active {
@@ -102,7 +102,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--lm-silver);
   white-space: nowrap;
 }
 

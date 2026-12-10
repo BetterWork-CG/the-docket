@@ -2,7 +2,7 @@
 
 export const STATUS_TERMINAL = "#0c93d9";
 export const STATUS_VERIFYING = "#2AEDE5";
-export const STATUS_IN_PROGRESS = "#FB9429";
+export const STATUS_IN_PROGRESS = "#FB8429";
 export const STATUS_ANALYZING = "#fdb95e";
 export const STATUS_READY = "#FDD219";
 export const STATUS_BACKLOG = "#b0b0b0";
