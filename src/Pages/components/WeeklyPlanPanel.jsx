@@ -28,8 +28,6 @@ import { useApiConnection, OFFLINE_REASON } from "../../hooks/useApiConnection.j
 import { isConfiguredJqlRun } from "../../utils/workWeekStorage.js";
 import { buildWeekPlanProjects, describePlanScope, pickPlanPriorities } from "../../utils/weekPlanProjects.js";
 
-const WEEKLY_PLAN_KEY = "ww-weekly-plan-open";
-
 const FOCUS_OPTIONS = [
   { value: "balance", label: "Balance across projects" },
   { value: "overdue", label: "Clear overdue first" },
@@ -239,7 +237,7 @@ const WeeklyPlanPanel = ({ jqlRuns, jiraRowPriorities, localRowPriorities, teamE
   };
 
   return (
-    <CollapsibleSection title="Help me plan my week" icon={<FiCalendar />} storageKey={WEEKLY_PLAN_KEY}>
+    <CollapsibleSection title="Help me plan my week" icon={<FiCalendar />} defaultOpen={false}>
       <div className="ww-weekly-plan-body">
         {!hasRuns ? (
           <p className="ww-plan-intro">Run JQL queries first to load your tasks, then generate a week plan.</p>

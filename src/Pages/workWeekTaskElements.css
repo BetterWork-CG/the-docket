@@ -18,7 +18,7 @@
 .work-week-page .ww-header-banner-options {
   display: flex;
   justify-content: flex-end;
-  margin: 0 calc(-1 * var(--space-4)) var(--space-3);
+  margin: 0 calc(-1 * var(--space-4)) var(--space-2);
   padding: 0 var(--space-4) var(--space-2);
   border-bottom: 1px solid var(--color-line);
 }
@@ -89,7 +89,7 @@
 .work-week-page .ww-header-banners {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .work-week-page .ww-header-banner {
@@ -1181,8 +1181,25 @@
 }
 
 /* ── full-width results section below the three-column grid ── */
+/* Results: its own framed panel so it stands apart from the controls above. */
 .work-week-page .ww-results-section {
-  margin-top: 2rem;
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-top: 4px solid var(--color-brand-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* The Combined Open Work managed table nests a second results section: no second frame. */
+.work-week-page .ww-results-section .ww-results-section {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .work-week-page .ww-jql-result-header {

@@ -130,7 +130,7 @@ const WorkWeekTasks = () => {
     getPriorityRowClass, formatDate, filtersLoading,
     setJqlCount, setJqlMaxResults, setPullLatestComment,
     handleJqlChange, handleJqlLabelChange, handleJqlSharedProgramChange,
-    handleResetSavedQueries, handleRunJql, handleLoadRemainingJql, handleDrillDownToKey, handleDrillDownToAssignee, handleDrillDownToJql, clearDrillDownRun, handlePushSelected,
+    handleResetSavedQueries, handleRunJql: runJqlQueries, handleLoadRemainingJql, handleDrillDownToKey, handleDrillDownToAssignee, handleDrillDownToJql, clearDrillDownRun, handlePushSelected,
     handleSaveMetadata, handleSelectAll, handleStatusDraftChange,
     handleStatusUpdate, handleIddDraftChange, handleIddUpdate,
     handleDueDateDraftChange, handleDueDateUpdate,
@@ -331,6 +331,13 @@ const WorkWeekTasks = () => {
     )) return;
     handleResetSavedQueries();
   }, [handleResetSavedQueries]);
+
+  // Running a query (button, Ctrl+Enter, quick pick, shared program) shows its
+  // results, so leave the Combined Open Work tab if it is the one showing.
+  const handleRunJql = React.useCallback((...args) => {
+    if (combinedOpenWorkActive) handleCombinedOpenWorkChange(false);
+    return runJqlQueries(...args);
+  }, [combinedOpenWorkActive, handleCombinedOpenWorkChange, runJqlQueries]);
 
   const handleRunJqlRef = React.useRef(handleRunJql);
   React.useEffect(() => { handleRunJqlRef.current = handleRunJql; }, [handleRunJql]);
