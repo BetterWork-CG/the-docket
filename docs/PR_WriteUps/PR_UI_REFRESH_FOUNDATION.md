@@ -32,6 +32,21 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - Every text pair was checked against WCAG AA. Two greys between Iron and Nickel are added for small helper text, because Nickel passes only for large text.
 - Not changed: the 1 to 20 priority colors, the status and workload data colors, and the Flow Report's blue links (the guide allows blue for select links).
 
+### More separation (after review)
+- These colors are our own, not from the Lumen guide. The page background is a warm grey (#E7E3E0), a step darker than Platinum, so white cards stand out. Section headers sit on a faint Lumen Orange band (#FFF4EA) with the orange marker.
+
+### Appearance: light, dark, match system, and color-blind friendly
+- **Settings > Appearance** (open by default) has three theme choices: Light, Dark and Match system. A separate **Color-blind-friendly colors** switch works with either theme. The nav bar also has a sun/moon button that switches between light and dark.
+- The choice is saved in localStorage (`docket.appearance.theme`, `docket.appearance.colorblind`). `initAppearance()` in `main.jsx` sets `data-theme` and `data-cvd` on `<html>` before the first render, so the page doesn't flash the wrong theme. Match system follows the OS setting live.
+- `src/styles/themes.css` redefines the tokens for dark mode. It also styles Semantic UI segments, tables, forms, inputs, dropdowns, modals, menus, messages and labels for dark mode.
+- To make dark mode work, the remaining hard-coded neutrals, whites, status reds, greens and ambers in page stylesheets and inline JSX styles are now tokens (`--color-surface`, `--color-surface-alt`, `--color-*-soft`, `--color-fill-ok/near/over`, …).
+- **Priority colors:** in light mode, the 1–20 colors in `priorityScale.css` are unchanged. Dark mode keeps the same hues, darkens the row tints and uses light text. Priority selects stay light chips with dark text.
+- **Color-blind mode:**
+  - Priority rows and badges use a single Lumen Orange lightness scale, from strong at P1 to light at P20. The P number on each badge still shows the exact value.
+  - Good, near-limit and over-limit (text and bars) use the Okabe-Ito colors blue, orange and vermillion.
+  - Status charts switch to Okabe-Ito through `statusScale.js`.
+- **Contrast:** an automated check of every visible text element on all 7 pages, in all four combinations, found no text below WCAG AA. That run was local, without Jira. Fixing it also cleared older failures: Semantic's default blue links (now Web Links Teal), Semantic's green "Active" label, and light grey helper text.
+
 ### Semantic UI theme (`src/styles/semantic-theme.css`)
 - Loaded after `semantic.min.css`. It sets Inter on Semantic components, uses the AA-contrast brand shade for primary buttons, and applies token borders, radius and focus rings. Markup and behavior are unchanged.
 
@@ -51,6 +66,9 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - [x] `npm test`: 1076 pass, 4 fail. All 4 are the known combinedWorkReportsClient failures on pilot.
 - [x] `npx vite build`
 - [x] Screenshots of every tab before and after (local, no Jira)
+- [x] Automated WCAG AA text-contrast check of all 7 pages in Light, Dark, Light + color-blind and Dark + color-blind (local, no Jira)
+- [x] Screenshots of Task Management and Settings in each mode (local, no Jira)
+- [ ] With Jira: check the results table, priority rows, status charts and capacity bars in each mode
 - [ ] With Jira: open Mentions, mark seen, Show seen, Refresh; toggle each banner from Header options and from Settings; check the results table priority row colors
 
 ## Files touched
@@ -61,4 +79,5 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 | Banners | `src/Pages/components/WorkWeekHeaderBanners.jsx`, `src/Pages/workWeekTaskElements.css` |
 | Section headings | `src/Components/CollapsibleSection.jsx`, `src/Components/collapsible.css`, pages using it |
 | Token migration | all page stylesheets except `priorityScale.css` |
+| Appearance modes | `src/styles/themes.css`, `src/utils/themePreference.js`, `src/hooks/useAppearance.js`, `src/Pages/Settings/components/AppearanceSection.jsx`, `src/utils/statusScale.js` |
 | Dependency | `package.json`, `package-lock.json` (`@fontsource-variable/inter`) |

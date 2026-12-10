@@ -38,7 +38,7 @@
   min-height: 320px;
   max-height: 520px;
   overflow-y: auto;
-  background: #fafbfc;
+  background: var(--color-surface-alt);
 }
 
 .chat-page .chat-bubble-row {
@@ -79,7 +79,7 @@
 }
 
 .chat-page .chat-bubble-assistant {
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   color: var(--color-ink);
   border-bottom-left-radius: 4px;
@@ -144,7 +144,7 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.65rem 0.85rem;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1.5px solid var(--color-line);
   border-radius: 10px;
   text-align: left;
@@ -156,7 +156,7 @@
 
 .chat-page .chat-idea-prompt:hover:not(:disabled) {
   border-color: #93c5fd;
-  background: #eaf6fd;
+  background: var(--color-brand-soft);
   transform: translateY(-1px);
 }
 
@@ -209,7 +209,7 @@
   right: 0;
   z-index: 20;
   margin-top: 0.25rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: 8px;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
@@ -262,7 +262,7 @@
 .epic-eval-suggestion-error {
   padding: 0.5rem 0.75rem;
   font-size: var(--text-xs);
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 
@@ -300,7 +300,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--color-muted);
-  background: #eef2f7;
+  background: var(--color-surface-2);
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
 }
@@ -345,7 +345,7 @@
 }
 
 .epic-eval-all-clear {
-  color: #0c8a5f;
+  color: var(--color-success);
 }
 
 .epic-eval-workload {
@@ -378,17 +378,17 @@
 }
 
 .epic-eval-headline-chip--open {
-  background: #eaf6fd;
+  background: var(--color-brand-soft);
   border-color: #bfe6f7;
 }
 
 .epic-eval-headline-chip--alarm {
-  background: #fdeeec;
+  background: var(--color-danger-soft);
   border-color: #f6c6bd;
 }
 
 .epic-eval-headline-chip--alarm .epic-eval-headline-value {
-  color: #d1442d;
+  color: var(--color-danger);
 }
 
 .epic-eval-headline-value {
@@ -499,7 +499,7 @@
 
 .epic-eval-blocker-card {
   border-left: 3px solid #f6c6bd;
-  background: #fdf7f6;
+  background: var(--color-danger-soft);
   border-radius: 0 8px 8px 0;
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.5rem;
@@ -524,7 +524,7 @@
   flex-direction: column;
   gap: 0.15rem;
   font-size: var(--text-xs);
-  color: #7c2d12;
+  color: var(--color-danger);
 }
 
 

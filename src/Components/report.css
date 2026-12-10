@@ -103,7 +103,7 @@
 .app-report-chart-wrap {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-line);
-  background: #fafafa;
+  background: var(--color-surface-alt);
 }
 
 .app-report-chart-label {
@@ -333,7 +333,7 @@
 
 .app-report-contributor-row {
   padding: 0.5rem 0;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--color-line);
 }
 
 .app-report-contributor-row:first-of-type {

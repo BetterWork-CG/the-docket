@@ -21,7 +21,7 @@
   gap: 0.5rem;
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   padding: 0.55rem 0.7rem;
   cursor: pointer;
@@ -47,7 +47,7 @@
   right: 0;
   border: 1px solid #dbe2ea;
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
   max-height: 240px;
   overflow: auto;
@@ -72,7 +72,7 @@
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown-option.is-selected {
-  background: #eef6ff;
+  background: var(--color-brand-soft);
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown-option input {

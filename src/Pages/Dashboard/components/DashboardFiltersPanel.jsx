@@ -298,11 +298,11 @@ const DashboardFiltersPanel = ({
                 fontSize: "0.72rem",
                 fontWeight: 400,
                 textTransform: "none",
-                border: "1px solid #cbd5e1",
+                border: "1px solid var(--color-line-strong)",
                 borderRadius: "999px",
                 padding: "0.1rem 0.5rem",
-                background: "#f1f5f9",
-                color: "#64748b",
+                background: "var(--color-surface-2)",
+                color: "var(--color-muted)",
                 cursor: "pointer",
               }}
             >
@@ -310,7 +310,7 @@ const DashboardFiltersPanel = ({
             </button>
           ) : null}
         </p>
-        <p style={{ fontSize: "0.78rem", color: "#64748b", margin: "0 0 0.5rem" }}>
+        <p style={{ fontSize: "0.78rem", color: "var(--color-muted)", margin: "0 0 0.5rem" }}>
           Optional — choose <strong>My Direct Reports</strong> queries, people, or custom JQL for
           the <strong>Individual Contributor Metrics</strong> section. Direct reports and person
           watches use full assignee workload; JQL watches render as a project contributor card. The{" "}

@@ -113,8 +113,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
-  background: #fffbdb;             /* Pale Yellow, lightened */
-  border-color: var(--lm-yellow);
+  background: var(--color-notice-soft);
+  border-color: var(--color-notice-line);
 }
 
 .work-week-page .ww-header-banner-prefix {
@@ -166,7 +166,7 @@
   margin: 0;
   font: inherit;
   font-weight: 500;
-  color: var(--color-brand-strong);
+  color: var(--color-brand);
   cursor: pointer;
 }
 
@@ -197,7 +197,7 @@
 
 .work-week-page .ww-header-banner-due-key {
   font-weight: 600;
-  color: var(--color-brand-strong);
+  color: var(--color-brand);
   text-decoration: none;
 }
 
@@ -235,12 +235,12 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #0F3133;
+  color: var(--lm-dark-teal);
   white-space: nowrap;
 }
 
 .work-week-page .ww-joke-text {
-  color: #0F3133;
+  color: var(--lm-dark-teal);
   font-weight: 600;
 }
 
@@ -303,7 +303,7 @@
 }
 
 .work-week-page .ww-date-toggle:hover {
-  color: #076ea4;
+  color: var(--color-brand);
   text-decoration: underline;
 }
 
@@ -363,7 +363,7 @@
 
 .work-week-page .ww-calendar-today {
   background: var(--lm-orange);
-  color: #0F3133;
+  color: var(--lm-dark-teal);
   font-weight: 700;
 }
 
@@ -421,7 +421,7 @@
   padding: 0.35rem 0.5rem;
   font-size: var(--text-xs);
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .work-week-page .ww-reminder-row-done .ww-reminder-input {
@@ -455,7 +455,7 @@
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   padding: 0.3rem 0.4rem;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
 }
 
@@ -466,7 +466,7 @@
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   padding: 0.3rem 0.4rem;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
 }
 
@@ -488,8 +488,8 @@
 }
 
 .work-week-page .ww-todo-delete:hover {
-  background: #fee2e2;
-  color: #ef4444;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .work-week-page .ww-reminder-row-done .ww-todo-priority,
@@ -518,7 +518,7 @@
 
 .work-week-page .ww-todo-error {
   font-size: var(--text-xs);
-  color: #dc2626;
+  color: var(--color-danger);
   margin: 0 0 0.4rem;
 }
 
@@ -547,7 +547,7 @@
 
 .work-week-page .ww-todo-clear-completed:hover {
   border-color: #dc2626;
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 @media (max-width: 900px) {
@@ -691,7 +691,7 @@
   padding: 0.3rem 0.55rem;
   font-size: var(--text-xs);
   color: var(--color-text-2);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .work-week-page .ww-quick-pick-select:disabled {
@@ -705,7 +705,7 @@
   margin-top: 0.75rem;
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 1px solid #dde7e9;
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: linear-gradient(135deg, #ffffff 0%, #f6fbfd 100%);
   box-shadow: 0 1px 2px rgba(15, 49, 51, 0.05), 0 6px 16px rgba(15, 49, 51, 0.06);
@@ -738,18 +738,18 @@
 }
 
 .work-week-page .ww-chip-overdue {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .work-week-page .ww-chip-resolved {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .work-week-page .ww-chip-verify {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
 }
 
 .work-week-page .ww-run-metrics {
@@ -890,7 +890,7 @@
   transition: border-color 0.12s, background 0.12s;
 }
 
-.work-week-page .ww-plan-focus-btn:hover { border-color: #93c5fd; background: var(--color-brand-soft); }
+.work-week-page .ww-plan-focus-btn:hover { border-color: var(--color-info-line); background: var(--color-brand-soft); }
 .work-week-page .ww-plan-focus-btn--active { border-color: var(--color-brand); background: var(--color-brand-soft); color: var(--color-brand); font-weight: 600; }
 
 .work-week-page .ww-plan-capacity-row {
@@ -905,7 +905,7 @@
   padding: 0.35rem 0.5rem;
   font-size: var(--text-xs);
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
   width: 72px;
 }
 
@@ -915,7 +915,7 @@
   padding: 0.35rem 0.5rem;
   font-size: var(--text-xs);
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
   width: 100%;
 }
 
@@ -925,7 +925,7 @@
   padding: 0.4rem 0.55rem;
   font-size: var(--text-xs);
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
   width: 100%;
   resize: vertical;
   min-height: 60px;
@@ -966,7 +966,7 @@
 .work-week-page .ww-restored-banner {
   margin-top: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #8ff0e4;
+  border: 1px solid var(--color-info-line);
   border-radius: 10px;
   background: var(--color-brand-soft);
 }
@@ -990,7 +990,7 @@
   padding: 0.75rem 1rem;
   border: 1px solid #a7f3d0;
   border-radius: 10px;
-  background: #ecfdf5;
+  background: var(--color-success-soft);
   scroll-margin-top: 72px;
 }
 
@@ -1007,7 +1007,7 @@
   padding: 0;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: #047857;
+  color: var(--color-success);
   text-decoration: none;
   cursor: pointer;
   font-family: inherit;
@@ -1054,7 +1054,7 @@
 }
 
 .work-week-page .ww-jira-error {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .work-week-page .ww-jira-meta {
@@ -1134,18 +1134,18 @@
 
 /* Warm stone + left bar so closed rows do not collide with blue P11–P12 tints. */
 .work-week-page .ww-results-table tbody .ww-row-closed {
-  background-color: #f3eee6;
+  background-color: var(--color-surface-2);
   box-shadow: inset 4px 0 0 #78716c;
 }
 
 .work-week-page .ww-results-table tbody .ww-row-closed td {
-  color: #57534e;
+  color: var(--color-muted);
 }
 
 /* Unprioritised rows only — higher specificity than priorityScale.css regardless of import order. */
 .work-week-page .ww-results-table tbody tr.ww-row-priority-0:nth-child(even),
 .work-week-page .ww-results-table tbody tr.ww-row-priority-neutral:nth-child(even) {
-  background-color: #fbfdfd;
+  background-color: var(--color-surface-alt);
 }
 
 .work-week-page .ww-results-table tbody a:hover {
@@ -1212,14 +1212,14 @@
 
 .work-week-page .ww-jql-tab-btn.is-drill-down {
   border-color: #6ee7b7;
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .work-week-page .ww-jql-tab-btn.is-drill-down.is-active {
   border-color: #059669;
-  color: #065f46;
-  background: #d1fae5;
+  color: var(--color-success);
+  background: var(--color-success-soft);
 }
 
 .work-week-page .ww-jql-tab-clear-btn {
@@ -1227,8 +1227,8 @@
   height: 1.35rem;
   border: 1px solid #a7f3d0;
   border-radius: 999px;
-  background: #f0fdf4;
-  color: #047857;
+  background: var(--color-success-soft);
+  color: var(--color-success);
   font-size: var(--text-xs);
   font-weight: 700;
   line-height: 1;
@@ -1237,8 +1237,8 @@
 
 .work-week-page .ww-jql-tab-clear-btn:hover {
   border-color: #059669;
-  background: #dcfce7;
-  color: #065f46;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .work-week-page .ww-key-filter-row {
@@ -1265,7 +1265,7 @@
   padding: 0.3rem 0.55rem;
   font-size: var(--text-xs);
   color: var(--color-text-2);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .work-week-page .ww-key-filter-input::placeholder {
@@ -1340,7 +1340,7 @@
   padding: 0.25rem 0.45rem;
   font-size: var(--text-xs);
   color: var(--color-text-2);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .work-week-page .ww-sort-controls select:disabled {
@@ -1351,7 +1351,7 @@
 .work-week-page .ww-sort-header-btn {
   border: none;
   background: transparent;
-  color: #1f2937;
+  color: var(--color-ink);
   font-weight: 700;
   padding: 0;
   cursor: pointer;
@@ -1376,7 +1376,7 @@
   border-radius: 8px;
   padding: 0.25rem 0.5rem;
   font-size: var(--text-xs);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text-2);
   cursor: pointer;
 }
@@ -1395,7 +1395,7 @@
 
 .work-week-page .ww-reset-btn {
   margin-left: 0;
-  color: #100f0f;
+  color: var(--color-ink);
 }
 
 .work-week-page .ww-reset-btn i.icon {
@@ -1483,7 +1483,7 @@
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   padding: 0.45rem 0.4rem;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .work-week-page .ww-jql-result {
@@ -1513,9 +1513,9 @@
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   padding: 0.35rem 0.45rem;
-  background: #fff;
+  background: var(--color-surface);
   min-width: 72px;
-  color: #1f2937;
+  color: var(--color-ink);
   font-weight: 300;
 }
 
@@ -1543,7 +1543,7 @@
   overflow-y: auto;
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
 }
 
@@ -1595,7 +1595,7 @@
   border-radius: 8px;
   padding: 0.3rem 0.4rem;
   font-size: var(--text-xs);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .work-week-page .ww-inline-action-btn {
@@ -1659,13 +1659,13 @@
   background: none;
   padding: 0;
   font-size: var(--text-xs);
-  color: #b91c1c;
+  color: var(--color-danger);
   cursor: pointer;
   text-decoration: underline;
 }
 
 .work-week-page .ww-date-clear-btn:hover {
-  color: #7f1d1d;
+  color: var(--color-danger);
 }
 
 .work-week-page .ww-date-clear-btn:disabled {
@@ -1686,7 +1686,7 @@
   border-collapse: separate;
   border-spacing: 0;
   min-width: 720px;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid #dbe4f0;
   box-shadow: 0 1px 2px rgba(15, 49, 51, 0.05), 0 6px 16px rgba(15, 49, 51, 0.06);
 }
@@ -1798,7 +1798,7 @@
   line-height: 1.5;
   font-family: inherit;
   box-sizing: border-box;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   cursor: text;
   overflow: auto;
@@ -1950,7 +1950,7 @@
   justify-content: center;
   border: 1px solid var(--color-line-strong);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--color-surface);
   color: var(--color-muted-2);
   font-size: var(--text-sm);
   line-height: 1;
@@ -2077,7 +2077,7 @@
   padding: 0.22rem 0.4rem;
   border: 1px solid var(--color-subtle);
   border-radius: 5px;
-  background: white;
+  background: var(--color-surface);
   color: var(--color-text-2);
   font-size: var(--text-xs);
   cursor: pointer;
@@ -2189,8 +2189,8 @@
 
 .work-week-page .ww-push-btn {
   border: 1px solid #0f766e;
-  color: #0f766e;
-  background: #f0fdfa;
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
 }
 
 .work-week-page .ww-push-btn:disabled {
@@ -2200,8 +2200,8 @@
 
 .work-week-page .ww-save-btn {
   border: 1px solid #4338ca;
-  color: #4338ca;
-  background: #eef2ff;
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
   margin-left: 0;
 }
 
@@ -2224,11 +2224,11 @@
 }
 
 .work-week-page .ww-inline-error {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .work-week-page .ww-inline-success {
-  color: #047857;
+  color: var(--color-success);
 }
 
 .work-week-page .ww-priority-cell-wrap {
@@ -2276,8 +2276,8 @@
   align-items: center;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: #fef08a;
-  color: #713f12;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
   border: 1px solid #fde047;
   font-size: var(--text-xs);
   font-weight: 600;
@@ -2685,7 +2685,7 @@
 .work-week-page .ww-planning-panel-cell {
   padding: 0.6rem 1rem;
   background: var(--color-surface-alt, var(--color-canvas));
-  border-top: 1px solid var(--color-border, #e5e7eb);
+  border-top: 1px solid var(--color-border, var(--color-line));
 }
 
 .work-week-page .ww-planning-panel {
@@ -2763,11 +2763,11 @@
 }
 
 .work-week-page .ww-planning-save-indicator--ok {
-  color: #16a34a;
+  color: var(--color-success);
 }
 
 .work-week-page .ww-planning-save-indicator--err {
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 .work-week-page .ww-planning-readonly {
@@ -2828,9 +2828,9 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.ww-cap-count--ok   { color: #16a34a; }
-.ww-cap-count--warn { color: #d97706; }
-.ww-cap-count--over { color: #dc2626; }
+.ww-cap-count--ok   { color: var(--color-success); }
+.ww-cap-count--warn { color: var(--color-warning); }
+.ww-cap-count--over { color: var(--color-danger); }
 
 .ww-cap-sep {
   color: var(--color-subtle);
@@ -2870,9 +2870,9 @@
   border-radius: 99px;
   transition: width 0.2s ease;
 }
-.ww-cap-fill--ok   { background: #22c55e; }
-.ww-cap-fill--warn { background: #f59e0b; }
-.ww-cap-fill--over { background: #ef4444; }
+.ww-cap-fill--ok   { background: var(--color-fill-ok); }
+.ww-cap-fill--warn { background: var(--color-fill-near); }
+.ww-cap-fill--over { background: var(--color-fill-over); }
 
 .ww-cap-pct {
   font-size: var(--text-xs);
@@ -2881,9 +2881,9 @@
   min-width: 3.2rem;
   text-align: right;
 }
-.ww-cap-pct--ok   { color: #16a34a; }
-.ww-cap-pct--warn { color: #d97706; }
-.ww-cap-pct--over { color: #dc2626; }
+.ww-cap-pct--ok   { color: var(--color-success); }
+.ww-cap-pct--warn { color: var(--color-warning); }
+.ww-cap-pct--over { color: var(--color-danger); }
 
 .ww-capacity-benchmark {
   font-size: var(--text-xs);
@@ -2968,15 +2968,15 @@
   border: 1px solid var(--color-brand-deep);
   border-radius: 6px;
   color: var(--color-brand-deep);
-  background: #fff;
+  background: var(--color-surface);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
-.work-week-page .ww-download-tasks-btn:hover { background: #eef7fc; }
+.work-week-page .ww-download-tasks-btn:hover { background: var(--color-brand-soft); }
 .work-week-page .ww-download-tasks-btn:focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 3px; }
-.ww-note-save-status { min-height: 1.5em; margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; color: #526277; }
-.ww-note-save-status--error { color: #9f3a38; }
+.ww-note-save-status { min-height: 1.5em; margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; color: var(--color-muted); }
+.ww-note-save-status--error { color: var(--color-danger); }
 .ww-task-export-modal .ww-export-entry { border: 1px solid #c8d3df; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
 .ww-task-export-modal .ww-export-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
 .ww-task-export-modal .ww-export-controls label { display: flex; flex-direction: column; gap: .4rem; }
@@ -3006,7 +3006,7 @@
   padding: 0 6px;
   border: 1px solid var(--color-line-strong);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--text-xs);
   line-height: 1;
@@ -3045,7 +3045,7 @@
   z-index: 20;
   width: 300px;
   padding: 0.6rem 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
@@ -3082,7 +3082,7 @@
 
 .work-week-page .ww-tracker-oneliner a {
   font-weight: 600;
-  color: #0F3133;
+  color: var(--color-ink);
   text-decoration: underline;
 }
 
@@ -3115,13 +3115,13 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
-  background: var(--color-brand-soft);  /* Seafoam, lightened */
-  border-color: #8ff0e4;
+  background: var(--color-info-soft);
+  border-color: var(--color-info-line);
 }
 
 .work-week-page .ww-header-banner--mentions-new {
-  background: var(--lm-seafoam);
-  border-color: var(--lm-bright-teal);
+  background: var(--color-info-strong);
+  border-color: var(--color-info-strong-line);
 }
 
 .work-week-page .ww-mentions-toggle {

@@ -1030,7 +1030,7 @@ const JiraResultsTable = ({
                                             );
                                           })()
                                         : (
-                                          <span style={{ color: "#94a3b8" }}>—</span>
+                                          <span style={{ color: "var(--color-muted-2)" }}>—</span>
                                         )}
                                     </td>
                                     <td>{issue.fields?.issuetype?.name || "-"}</td>

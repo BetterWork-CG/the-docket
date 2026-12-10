@@ -490,7 +490,7 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           Generate Report
         </Button>
         {chatStatus?.displayLabel ? (
-          <span style={{ fontSize: "0.82rem", color: "#64748b", marginLeft: "0.75rem" }}>
+          <span style={{ fontSize: "0.82rem", color: "var(--color-muted)", marginLeft: "0.75rem" }}>
             Using {chatStatus.displayLabel} · <Link to="/settings">Settings</Link>
           </span>
         ) : null}

@@ -10,12 +10,12 @@ const WorkWeekHeaderSection = ({ headerPrefs, setHeaderPrefs }) => (
     title="Work Week header"
     description="Optional joke ticker, upcoming due-date banner and @-mention call-out at the top of Work Week."
   >
-    <p style={{ fontSize: "0.85rem", color: "#475569", marginTop: 0 }}>
+    <p style={{ fontSize: "0.85rem", color: "var(--color-muted)", marginTop: 0 }}>
       The due-date banner uses the latest Dashboard snapshot, filtered to issues assigned to you
       (same upcoming-due window as Dashboard → Upcoming due). Refresh Dashboard after changing
       due-date filters.
     </p>
-    <p style={{ fontSize: "0.85rem", color: "#475569" }}>
+    <p style={{ fontSize: "0.85rem", color: "var(--color-muted)" }}>
       The mentions call-out lists Jira comments and issue descriptions where someone else @-tagged you,
       on issues that are not Done. Items you mark seen are remembered for this Jira site.
     </p>

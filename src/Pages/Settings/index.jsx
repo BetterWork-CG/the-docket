@@ -20,6 +20,7 @@ import ChatAssistantSection from "./components/ChatAssistantSection";
 import JiraInstancesSection from "./components/JiraInstancesSection";
 import TeamPriorityImportSection from "./components/TeamPriorityImportSection";
 import TeamPriorityDemoSection from "./components/TeamPriorityDemoSection";
+import AppearanceSection from "./components/AppearanceSection";
 
 const Settings = () => {
   const { presets: epicPresets, reloadPresets } = useEpicFilters();
@@ -93,6 +94,8 @@ const Settings = () => {
       <p>Manage epic presets, Jira date field mappings, past-due rules, contributor metrics, and direct reports queries.</p>
 
       {error ? <Message negative content={error} /> : null}
+
+      <AppearanceSection />
 
       <Segment>
         <Header as="h2">Jira connection</Header>

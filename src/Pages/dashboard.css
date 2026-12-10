@@ -40,7 +40,7 @@
 }
 
 .dashboard-page .dashboard-stat-card {
-  border: 1px solid #dde7e9;
+  border: 1px solid var(--color-line);
   border-left: 3px solid var(--color-brand);
   border-radius: 0;
   padding: 0.85rem 1rem;
@@ -93,7 +93,7 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #5f767a;
+  color: var(--color-muted);
   margin-bottom: 0.35rem;
 }
 
@@ -102,14 +102,14 @@
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
-  color: #0F3133;
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .dashboard-page .dashboard-overall-progress {
   height: 6px;
   border-radius: 999px;
-  background: #eaf0f2;
+  background: var(--color-surface-2);
   overflow: hidden;
   margin: 0.6rem 0 0.4rem;
   box-shadow: inset 0 1px 2px rgba(15, 49, 51, 0.08);
@@ -150,7 +150,7 @@
 
 .dashboard-page .dashboard-stat-description {
   font-size: var(--text-xs);
-  color: #5f767a;
+  color: var(--color-muted);
   margin-top: 0.25rem;
   line-height: 1.4;
 }
@@ -158,22 +158,22 @@
 .dashboard-page .dashboard-stat-detail {
   font-size: var(--text-xs);
   font-weight: 600;
-  color: #42595d;
+  color: var(--color-text-2);
   margin-top: 0.3rem;
 }
 
 .dashboard-page .dashboard-stat-card--warning {
   border-color: #f6cfc9;
   border-left-color: #F95E4A;
-  background: #fef7f5;
+  background: var(--color-danger-soft);
 }
 
 .dashboard-page .dashboard-stat-card--warning .dashboard-stat-value {
-  color: #8c2f23;
+  color: var(--color-danger);
 }
 
 .dashboard-page .dashboard-stat-card--warning .dashboard-stat-detail {
-  color: #8c2f23;
+  color: var(--color-danger);
 }
 
 /* ── Overall status summary chips ── */
@@ -192,14 +192,14 @@
   gap: 0.1rem;
   padding: 0.5rem 0.9rem;
   border-radius: 10px;
-  background: #eaf0f2;
+  background: var(--color-surface-2);
 }
 
 .dashboard-page .dashboard-summary-chip-value {
   font-size: var(--text-lg);
   font-weight: 700;
   line-height: 1.1;
-  color: #2f4a4e;
+  color: var(--color-text-2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -207,34 +207,34 @@
   font-size: var(--text-xs);
   font-weight: 700;
   line-height: 1.1;
-  color: #2f4a4e;
+  color: var(--color-text-2);
 }
 
 .dashboard-page .dashboard-summary-chip--overdue {
-  background: #fdecea;
+  background: var(--color-danger-soft);
 }
 
 .dashboard-page .dashboard-summary-chip--overdue .dashboard-summary-chip-value,
 .dashboard-page .dashboard-summary-chip--overdue .dashboard-summary-chip-label {
-  color: #8c2f23;
+  color: var(--color-danger);
 }
 
 .dashboard-page .dashboard-summary-chip--resolved {
-  background: #e4f6fb;
+  background: var(--color-brand-soft);
 }
 
 .dashboard-page .dashboard-summary-chip--resolved .dashboard-summary-chip-value,
 .dashboard-page .dashboard-summary-chip--resolved .dashboard-summary-chip-label {
-  color: #06627a;
+  color: var(--color-brand);
 }
 
 .dashboard-page .dashboard-summary-chip--backlog {
-  background: #eaeeee;
+  background: var(--color-surface-2);
 }
 
 .dashboard-page .dashboard-summary-chip--backlog .dashboard-summary-chip-value,
 .dashboard-page .dashboard-summary-chip--backlog .dashboard-summary-chip-label {
-  color: #42595d;
+  color: var(--color-text-2);
 }
 
 /* ── Epic project grid: stacked with clear card separation ── */
@@ -247,10 +247,10 @@
 }
 
 .dashboard-page .dashboard-epic-card {
-  border: 1px solid #dde7e9;
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   padding: 1rem;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 4px 14px rgba(15, 49, 51, 0.06);
 }
 
@@ -283,8 +283,8 @@
   font-weight: 600;
   padding: 0.2rem 0.45rem;
   border-radius: 999px;
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   white-space: nowrap;
 }
 
@@ -451,7 +451,7 @@
 
 .dashboard-page .dashboard-epic-contributor-overdue-key {
   font-weight: 700;
-  color: #b91c1c;
+  color: var(--color-danger);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -474,13 +474,13 @@
 }
 
 .dashboard-page .dashboard-epic-contributor-overdue-due--upcoming {
-  color: #1e40af;
+  color: var(--color-brand);
   background: var(--color-brand-soft);
 }
 
 .dashboard-page .dashboard-epic-contributor-overdue-due {
-  color: #92400e;
-  background: #fef3c7;
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
   border-radius: 999px;
   padding: 0.05rem 0.45rem;
   font-size: var(--text-xs);
@@ -511,9 +511,9 @@
   justify-content: center;
   margin: 0.75rem 0 1rem;
   padding: 1rem 1.1rem;
-  border: 1px solid #dde7e9;
+  border: 1px solid var(--color-line);
   border-radius: 12px;
-  background: #eaf0f2;
+  background: var(--color-surface-2);
 }
 
 .dashboard-page .dashboard-epic-breakdown {
@@ -645,7 +645,7 @@
 
 .dashboard-page .dashboard-pie-chart--empty {
   font-size: var(--text-xs);
-  color: #5f767a;
+  color: var(--color-muted);
 }
 
 .dashboard-page .dashboard-pie-chart--compact {
@@ -674,7 +674,7 @@
   align-items: start;
   margin-bottom: 0.35rem;
   font-size: var(--text-xs);
-  color: #2f4a4e;
+  color: var(--color-text-2);
 }
 
 .dashboard-page .dashboard-pie-legend-total {
@@ -685,7 +685,7 @@
   margin-top: 0.5rem;
   padding: 0.4rem 0.6rem;
   border-radius: 8px;
-  background: #eaf0f2;
+  background: var(--color-surface-2);
   font-weight: 700;
 }
 
@@ -715,7 +715,7 @@
 
 .dashboard-page .dashboard-pie-legend-value {
   font-variant-numeric: tabular-nums;
-  color: #0F3133;
+  color: var(--color-ink);
   white-space: nowrap;
   text-align: right;
   padding-left: 0.25rem;
@@ -792,8 +792,8 @@
 
 .dashboard-page .dashboard-badge-jql {
   margin-left: 0.4rem;
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
 }
 
 .dashboard-page .dashboard-assignee-jql {
@@ -891,7 +891,7 @@
   border: 1px solid var(--color-line);
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .dashboard-page .dashboard-contributor-due-header {
@@ -905,7 +905,7 @@
 }
 
 .dashboard-page .dashboard-contributor-due-group--overdue .dashboard-contributor-due-header {
-  background: #fff7f7;
+  background: var(--color-danger-soft);
 }
 
 .dashboard-page .dashboard-contributor-due-title {
@@ -953,7 +953,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #991b1b;
+  color: var(--color-danger);
   margin: 0 0 0.5rem;
 }
 
@@ -1059,7 +1059,7 @@
   padding: 0.5rem 0.65rem;
   font-size: var(--text-xs);
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
   font-family: inherit;
   line-height: 1.45;
   resize: vertical;
@@ -1118,7 +1118,7 @@
   padding: 0.4rem 0.6rem;
   font-size: var(--text-xs);
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .dashboard-page .dashboard-due-by-input--inline {
@@ -1294,21 +1294,21 @@
   border-radius: 999px;
   background: var(--color-brand-soft);
   border: 1px solid #8ff0e4;
-  color: #1e40af;
+  color: var(--color-brand);
   font-size: var(--text-xs);
 }
 
 .dashboard-page .dashboard-period-chip--past-due,
 .dashboard-page .dashboard-period-chip--overdue {
-  background: #fff1f2;
+  background: var(--color-danger-soft);
   border-color: #fecdd3;
-  color: #9f1239;
+  color: var(--color-danger);
 }
 
 .dashboard-page .dashboard-period-chip--upcoming {
   background: var(--color-brand-soft);
   border-color: #8ff0e4;
-  color: #1e40af;
+  color: var(--color-brand);
 }
 
 /* ── Hierarchical due-by list ── */
@@ -1324,7 +1324,7 @@
   border: 1px solid var(--color-line);
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .dashboard-page .dashboard-due-by-epic-header {
@@ -1372,7 +1372,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.45rem 0.9rem 0.45rem 1.25rem;
-  background: #fafafa;
+  background: var(--color-surface-alt);
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-text-2);
@@ -1407,7 +1407,7 @@
 
 .dashboard-page .dashboard-due-by-task-row--past-due,
 .dashboard-page .dashboard-due-by-task-row--overdue {
-  background: #fff7f7;
+  background: var(--color-danger-soft);
 }
 
 .dashboard-page .dashboard-due-by-task-row--upcoming {
@@ -1444,8 +1444,8 @@
 }
 
 .dashboard-page .dashboard-due-by-type-badge--epic {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
 }
 
 .dashboard-page .dashboard-epic-contributor-type-badge {
@@ -1481,7 +1481,7 @@
   width: 100%;
   border-collapse: collapse;
   min-width: 680px;
-  background: #fff;
+  background: var(--color-surface);
   font-size: var(--text-xs);
 }
 
@@ -1507,7 +1507,7 @@
 }
 
 .dashboard-page .dashboard-due-by-row--overdue {
-  background: #fff7f7;
+  background: var(--color-danger-soft);
 }
 
 .dashboard-page .dashboard-due-by-key {
@@ -1537,8 +1537,8 @@
 }
 
 .dashboard-page .dashboard-due-by-timing-badge--past-due {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .dashboard-page .dashboard-due-by-timing-badge--upcoming {
@@ -1553,8 +1553,8 @@
   font-weight: 700;
   padding: 0.1rem 0.35rem;
   border-radius: 999px;
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   vertical-align: middle;
   font-family: inherit;
 }
@@ -1607,12 +1607,12 @@
 
 .dashboard-page .dashboard-project-tab.is-pastdue {
   border-color: #fca5a5;
-  background: #fff5f5;
+  background: var(--color-danger-soft);
 }
 
 .dashboard-page .dashboard-project-tab.is-pastdue.is-active {
   border-color: #ef4444;
-  background: #fee2e2;
+  background: var(--color-danger-soft);
 }
 
 .dashboard-page .dashboard-project-tab-name {
@@ -1701,7 +1701,7 @@
 
 .dashboard-page .dashboard-tab-btn--active {
   border-color: var(--color-line);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-brand);
 }
 
@@ -1730,8 +1730,8 @@
 }
 
 .dashboard-page .dashboard-contributors-block {
-  background: #fff;
-  border: 1px solid #dde7e9;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   padding: 1.1rem 1.25rem;
   box-shadow: 0 1px 2px rgba(15, 49, 51, 0.05), 0 6px 16px rgba(15, 49, 51, 0.06);

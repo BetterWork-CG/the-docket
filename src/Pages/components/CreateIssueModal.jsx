@@ -157,7 +157,7 @@ const ComboDropdownField = ({
         onChange={(_e, { value: nextValue }) => onChange(String(nextValue || ""))}
       />
       {hint ? (
-        <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>{hint}</p>
+        <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>{hint}</p>
       ) : null}
     </Form.Field>
   );
@@ -1287,7 +1287,7 @@ const CreateIssueModal = ({
               </p>
             ) : null}
             {blankOptionalIntakeFields.length > 0 ? (
-              <p style={{ margin: "0.4rem 0", fontSize: "0.82rem", color: "#475569" }}>
+              <p style={{ margin: "0.4rem 0", fontSize: "0.82rem", color: "var(--color-muted)" }}>
                 Finish these on the issue in Jira:{" "}
                 {blankOptionalIntakeFields.map((field) => field.label).join(", ")}.
               </p>
@@ -1302,12 +1302,12 @@ const CreateIssueModal = ({
                 ) : null}
                 {attachmentResult.failed.length > 0 ? (
                   <>
-                    <ul style={{ margin: "0.2rem 0 0", paddingLeft: "1.2rem", color: "#991b1b", fontSize: "0.82rem" }}>
+                    <ul style={{ margin: "0.2rem 0 0", paddingLeft: "1.2rem", color: "var(--color-danger)", fontSize: "0.82rem" }}>
                       {attachmentResult.failed.map((item, i) => (
                         <li key={i}>{item.error}</li>
                       ))}
                     </ul>
-                    <p style={{ margin: "0.2rem 0 0", fontSize: "0.8rem", color: "#475569" }}>
+                    <p style={{ margin: "0.2rem 0 0", fontSize: "0.8rem", color: "var(--color-muted)" }}>
                       The issue was created. Retry with Attach files on its row in Task Management.
                     </p>
                   </>
@@ -1368,17 +1368,17 @@ const CreateIssueModal = ({
                   setManualEpicInput(e.target.value);
                   resetParentState();
                 }}
-                style={{ marginTop: "0.4rem", width: "100%", padding: "0.5em 0.8em", border: "1px solid #e2e8f0", borderRadius: "6px" }}
+                style={{ marginTop: "0.4rem", width: "100%", padding: "0.5em 0.8em", border: "1px solid var(--color-line)", borderRadius: "6px" }}
                 autoFocus />
             ) : null}
             {isManualEpic && manualIssueCheck.loading ? (
-              <p style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.3rem" }}>Validating issue key…</p>
+              <p style={{ fontSize: "0.8rem", color: "var(--color-muted)", marginTop: "0.3rem" }}>Validating issue key…</p>
             ) : null}
             {isManualEpic && manualIssueCheck.error ? (
-              <p style={{ fontSize: "0.8rem", color: "#991b1b", marginTop: "0.3rem" }}>{manualIssueCheck.error}</p>
+              <p style={{ fontSize: "0.8rem", color: "var(--color-danger)", marginTop: "0.3rem" }}>{manualIssueCheck.error}</p>
             ) : null}
             {isManualEpic && manualIssueCheck.valid && manualIssueCheck.issue ? (
-              <p style={{ fontSize: "0.8rem", color: "#166534", marginTop: "0.3rem" }}>
+              <p style={{ fontSize: "0.8rem", color: "var(--color-success)", marginTop: "0.3rem" }}>
                 Found {manualIssueCheck.issue.issueKey}: {manualIssueCheck.issue.summary}
               </p>
             ) : null}
@@ -1397,11 +1397,11 @@ const CreateIssueModal = ({
                 value={selectedQueryIssueKey || null}
                 onChange={handleQueryIssueSelect}
               />
-              <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+              <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
                 Pick an issue from the query to auto-fill the parent from its chain.
               </p>
               {jqlChainPreview?.chainLabel ? (
-                <p style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "0.25rem" }}>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted)", marginTop: "0.25rem" }}>
                   Chain: {jqlChainPreview.chainLabel}
                 </p>
               ) : null}
@@ -1419,17 +1419,17 @@ const CreateIssueModal = ({
                 value={parentSelectValue || null}
                 onChange={handleParentSelect} />
               {jqlParentCandidates ? (
-                <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
                   Parents are derived from issues returned by the saved JQL query.
                 </p>
               ) : null}
               {issueType === "Bug" ? (
-                <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
                   Bugs are created under the Epic only. Stories are listed for context.
                 </p>
               ) : null}
               {issueType === "Task" ? (
-                <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
                   Tasks require a Story parent. Select one from this epic, or enter a Story key manually above.
                 </p>
               ) : null}
@@ -1459,22 +1459,22 @@ const CreateIssueModal = ({
                 style={{
                   width: "100%",
                   padding: "0.5em 0.8em",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--color-line)",
                   borderRadius: "6px",
                 }}
               />
               {manualParentCheck.loading ? (
-                <p style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.3rem" }}>
+                <p style={{ fontSize: "0.8rem", color: "var(--color-muted)", marginTop: "0.3rem" }}>
                   Validating parent key…
                 </p>
               ) : null}
               {manualParentCheck.error ? (
-                <p style={{ fontSize: "0.8rem", color: "#991b1b", marginTop: "0.3rem" }}>
+                <p style={{ fontSize: "0.8rem", color: "var(--color-danger)", marginTop: "0.3rem" }}>
                   {manualParentCheck.error}
                 </p>
               ) : null}
               {manualParentCheck.valid && manualParentCheck.issue ? (
-                <p style={{ fontSize: "0.8rem", color: "#166534", marginTop: "0.3rem" }}>
+                <p style={{ fontSize: "0.8rem", color: "var(--color-success)", marginTop: "0.3rem" }}>
                   Parent {manualParentCheck.issue.issueKey}: {manualParentCheck.issue.summary}
                 </p>
               ) : null}
@@ -1524,7 +1524,7 @@ const CreateIssueModal = ({
               />
               <span>
                 Use AI helper
-                <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "#64748b" }}>
+                <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "var(--color-muted)" }}>
                   {" — answer a few guided questions and let AI Draft write the title and description"}
                 </span>
               </span>
@@ -1558,11 +1558,11 @@ const CreateIssueModal = ({
                 ? "When <situation>, I want <motivation>, so I can <outcome>."
                 : "Short, specific title"} />
             {useAiHelper ? (
-              <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+              <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
                 Leave blank and run AI Draft, or type your own — anything you write here is kept and used as context.
               </p>
             ) : issueType === "Story" ? (
-              <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+              <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
                 ODI standard: Job Story with a clear ask and goal outcome. AI Draft asks 2–3 questions if those are not defined.
               </p>
             ) : null}
@@ -1611,7 +1611,7 @@ const CreateIssueModal = ({
                   disabled={!canGenerate}
                   onClick={handleGenerateDescription}
                   style={{
-                    backgroundColor: "#0c93d9",
+                    backgroundColor: "var(--color-brand)",
                     color: "#fff",
                     border: "none",
                     borderRadius: "6px",
@@ -1645,7 +1645,7 @@ const CreateIssueModal = ({
                 : issueType === "Bug"
                 ? "Short overview, then bulleted steps to reproduce, troubleshooting, and fix approach."
                 : `Short overview, then bulleted work items for this ${issueType.toLowerCase()}…`}
-              style={{ width: "100%", padding: "0.5em 0.8em", border: "1px solid #e2e8f0", borderRadius: "6px", resize: "vertical", fontFamily: "inherit", fontSize: "0.9rem", lineHeight: 1.45, whiteSpace: "pre-wrap" }} />
+              style={{ width: "100%", padding: "0.5em 0.8em", border: "1px solid var(--color-line)", borderRadius: "6px", resize: "vertical", fontFamily: "inherit", fontSize: "0.9rem", lineHeight: 1.45, whiteSpace: "pre-wrap" }} />
             {description.trim() ? (
               <div className="create-issue-writeup-preview" aria-live="polite">
                 <div className="create-issue-writeup-preview-label">Write-up preview</div>
@@ -1689,7 +1689,7 @@ const CreateIssueModal = ({
                 placeholder="Select priority"
                 onChange={(_e, { value }) => setBugPriority(String(value || ""))} />
               {suggestedPriority && suggestedPriority !== bugPriority ? (
-                <p style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "0.25rem" }}>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted)", marginTop: "0.25rem" }}>
                   AI suggested: {suggestedPriority}
                 </p>
               ) : null}
@@ -1704,7 +1704,7 @@ const CreateIssueModal = ({
                   <li key={question}>{question}</li>
                 ))}
               </ul>
-              <p style={{ margin: "0.45rem 0 0", color: "#475569", fontSize: "0.82rem" }}>
+              <p style={{ margin: "0.45rem 0 0", color: "var(--color-muted)", fontSize: "0.82rem" }}>
                 {useAiHelper
                   ? "Answer these in the guided questions above, then click AI Draft again."
                   : issueType === "Story"
@@ -1717,7 +1717,7 @@ const CreateIssueModal = ({
           {issueType === "Bug" && suggestedPriority ? (
             <Message info size="small" style={{ marginTop: "-0.5rem" }}>
               <strong>AI severity guidance: {suggestedPriority}</strong>
-              <span style={{ color: "#475569", fontWeight: 400 }}>
+              <span style={{ color: "var(--color-muted)", fontWeight: 400 }}>
                 {" — "}
                 {suggestedPriority === "Low" && "No noticeable breakdown of the system."}
                 {suggestedPriority === "Medium" && "Unexpected behavior, but system still functional."}
@@ -1731,7 +1731,7 @@ const CreateIssueModal = ({
             <Form.Field>
               <label style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
                 Suggested subtasks
-                <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "#64748b" }}>
+                <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "var(--color-muted)" }}>
                   — checked ones will be created under this story
                 </span>
               </label>
@@ -1746,7 +1746,7 @@ const CreateIssueModal = ({
                       onChange={(e) => setSuggestedSubtasks((prev) =>
                         prev.map((s, i) => i === idx ? { ...s, title: e.target.value } : s)
                       )}
-                      style={{ flex: 1, padding: "0.3em 0.6em", border: "1px solid #e2e8f0", borderRadius: "4px", fontSize: "0.88rem" }} />
+                      style={{ flex: 1, padding: "0.3em 0.6em", border: "1px solid var(--color-line)", borderRadius: "4px", fontSize: "0.88rem" }} />
                   </label>
                 ))}
               </div>
@@ -1762,12 +1762,12 @@ const CreateIssueModal = ({
               <Form.Input label="Subtask assignee" placeholder="Display name or email (optional)"
                 disabled={!canEditIssueFields}
                 value={assignee} onChange={(_e, { value }) => setAssignee(value)} />
-              <p style={{ fontSize: "0.78rem", color: "#94a3b8", margin: "0.25rem 0 0" }}>
+              <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", margin: "0.25rem 0 0" }}>
                 Applied to all checked subtasks. The story itself stays unassigned per ODI standards.
               </p>
             </>
           ) : (
-            <p style={{ fontSize: "0.78rem", color: "#94a3b8", margin: 0 }}>
+            <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", margin: 0 }}>
               Stories stay unassigned per ODI standards. Run AI Draft to add subtasks, then assign them here.
             </p>
           )}
@@ -1787,7 +1787,7 @@ const CreateIssueModal = ({
                   onChange={() => setAttachmentPreference("attachmentsOnly")}
                 />
               </Form.Group>
-              <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+              <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
                 The draft uses file names only, never attachment bytes.
               </p>
             </Form.Field>
@@ -1817,9 +1817,9 @@ const CreateIssueModal = ({
                   }
                   onClick={handleUseMarkdownAsDescription}
                   style={{
-                    backgroundColor: "#fff",
-                    color: "#0c93d9",
-                    border: "1px solid #0c93d9",
+                    backgroundColor: "var(--color-surface)",
+                    color: "var(--color-brand)",
+                    border: "1px solid var(--color-brand)",
                     borderRadius: "6px",
                     padding: "0.35em 0.85em",
                     fontSize: "0.82rem",
@@ -1837,7 +1837,7 @@ const CreateIssueModal = ({
               maxMb={attachmentLimits.maxMb}
               maxCount={attachmentLimits.maxCount}
             />
-            <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+            <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>
               Uploaded to the new issue right after it is created.
             </p>
           </Form.Field>

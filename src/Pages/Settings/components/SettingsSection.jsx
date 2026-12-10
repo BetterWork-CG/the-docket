@@ -1,8 +1,8 @@
 import React from "react";
 import "./settingsSection.css";
 
-const SettingsSection = ({ title, description, children }) => {
-  const [open, setOpen] = React.useState(false);
+const SettingsSection = ({ title, description, children, defaultOpen = false }) => {
+  const [open, setOpen] = React.useState(defaultOpen);
   return (
     <div className="settings-section-collapsible">
       <button

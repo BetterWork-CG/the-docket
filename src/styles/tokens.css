@@ -42,27 +42,47 @@
   --color-ink-2: #1f2a2c;
   --color-text-2: var(--lm-iron);    /* body text on cards */
   --color-muted: #5c6066;            /* secondary text (AA on white and platinum) */
-  --color-muted-2: #63676d;          /* helper text (AA on white and platinum) */
-  --color-subtle: var(--lm-nickel);  /* placeholders, disabled */
+  --color-muted-2: #5f6369;          /* helper text (AA on white, platinum and the page background) */
+  --color-subtle: #5f6369;           /* placeholders and quiet labels; Nickel fails AA for small text */
   --color-line-strong: #b4b9bf;
   --color-line: var(--lm-silver);    /* borders */
   --color-surface-2: #e8e6e7;        /* chips, hover */
-  --color-canvas: var(--lm-platinum); /* page background (cards sit on it in white) */
+  --color-canvas: #e7e3e0;           /* page background: our own warm grey, a step below Platinum so white cards stand out */
   --color-surface: #ffffff;          /* cards */
+  --color-surface-alt: var(--lm-light-grey); /* quiet panels inside cards */
 
   /* Section header bands and table heads */
-  --color-band: var(--lm-light-grey);
-  --color-band-line: var(--color-line);
+  --color-band: #fff4ea;             /* our own faint Lumen Orange tint */
+  --color-band-hover: #ffe8d6;
+  --color-band-line: #f6d9c2;
   --color-band-marker: var(--lm-orange);
   --color-thead: #e6e4e5;
+
+  /* Header banners and panels */
+  --color-info-soft: var(--color-brand-soft);   /* Mentions, restored results */
+  --color-info-line: #8ff0e4;
+  --color-info-strong: var(--lm-seafoam);       /* Mentions with new items */
+  --color-info-strong-line: var(--lm-bright-teal);
+  --color-notice-soft: #fffbdb;                 /* due dates (Pale Yellow, lightened) */
+  --color-notice-line: var(--lm-yellow);
+
+  /* Nav bar (stays Dark Teal in every theme) */
+  --color-nav-bg: var(--lm-dark-teal);
+  --color-nav-text: var(--lm-platinum);
+  --color-nav-muted: var(--lm-silver);
 
   /* Status */
   --color-danger: #b91c1c;
   --color-danger-soft: #fee2e2;
-  --color-warning: #a16207;
+  --color-warning: #8a5306;
   --color-warning-soft: #fef3c7;
-  --color-success: #15803d;
+  --color-success: #116b35;
   --color-success-soft: #dcfce7;
+
+  /* Capacity and health bars (good / near limit / over) */
+  --color-fill-ok: #22c55e;
+  --color-fill-near: #f59e0b;
+  --color-fill-over: #ef4444;
 
   /* Type */
   --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

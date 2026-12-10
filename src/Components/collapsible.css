@@ -58,7 +58,7 @@
 }
 
 .app-collapsible-header:hover {
-  background: var(--lm-platinum);
+  background: var(--color-band-hover);
 }
 
 .app-collapsible-title-wrap {

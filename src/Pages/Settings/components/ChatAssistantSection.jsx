@@ -78,7 +78,7 @@ const ChatAssistantSection = ({ settings, setSettings, chatStatus, onError }) =>
         {flash ? <Message positive size="mini" style={{ marginTop: "0.75rem" }}>✓ {flash}</Message> : null}
       </Form>
 
-      <div style={{ borderTop: "1px solid #e2e8f0", margin: "1.25rem 0 1rem" }} />
+      <div style={{ borderTop: "1px solid var(--color-line)", margin: "1.25rem 0 1rem" }} />
       <Header as="h4" style={{ margin: "0 0 0.5rem" }}>AI path</Header>
       {localStatus?.switchAllowed ? (
         <Form style={{ marginBottom: "0.75rem" }}>
@@ -100,7 +100,7 @@ const ChatAssistantSection = ({ settings, setSettings, chatStatus, onError }) =>
         <p style={{ fontSize: "0.9rem", marginBottom: "0.75rem" }}>
           <strong>{localStatus.displayLabel}</strong>
           {" — "}
-          <span style={{ color: "#64748b" }}>
+          <span style={{ color: "var(--color-muted)" }}>
             {localStatus.lockedByHost
               ? "set by your administrator."
               : "only one AI path is configured."}
@@ -108,9 +108,9 @@ const ChatAssistantSection = ({ settings, setSettings, chatStatus, onError }) =>
         </p>
       ) : null}
 
-      <div style={{ borderTop: "1px solid #e2e8f0", margin: "1.25rem 0 1rem" }} />
+      <div style={{ borderTop: "1px solid var(--color-line)", margin: "1.25rem 0 1rem" }} />
       <Header as="h4" style={{ margin: "0 0 0.5rem" }}>Connection status</Header>
-      <p style={{ fontSize: "0.85rem", color: "#475569", marginBottom: "0.75rem" }}>
+      <p style={{ fontSize: "0.85rem", color: "var(--color-muted)", marginBottom: "0.75rem" }}>
         For Company AI: set <code>MANAGED_AI_BASE_URL</code>, <code>MANAGED_AI_API_KEY</code>, and{" "}
         <code>MANAGED_AI_MODEL</code> in <code>.env</code> on the proxy host.
         For a local provider: set <code>CHAT_PROVIDER</code> and the matching API key in <code>.env</code>{" "}

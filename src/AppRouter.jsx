@@ -2,7 +2,9 @@ import { initializeSiteContext } from "./services/jiraClient.js";
 import { getSiteContext, subscribeSiteContext, getSiteRecoveryNotice, dismissSiteRecoveryNotice, isSiteSwitching } from "./utils/siteContextStore.js";
 import React from "react";
 import { createHashRouter, Outlet, NavLink, Navigate } from "react-router-dom";
-import { FiSettings } from "react-icons/fi";
+import { FiMoon, FiSettings, FiSun } from "react-icons/fi";
+import { useAppearance } from "./hooks/useAppearance.js";
+import { setThemePreference } from "./utils/themePreference.js";
 import Errors from "./Pages/Errors.jsx";
 import "semantic-ui-css/semantic.min.css";
 import "./styles/semantic-theme.css";
@@ -47,6 +49,17 @@ const ConnectionBanner = () => {
   );
 };
 
+const ThemeToggle = () => {
+  const { resolvedTheme } = useAppearance();
+  const next = resolvedTheme === "dark" ? "light" : "dark";
+  const label = `Switch to ${next} theme`;
+  return (
+    <button type="button" className="app-nav-theme-toggle" onClick={() => setThemePreference(next)} aria-label={label} title={label}>
+      {resolvedTheme === "dark" ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
+    </button>
+  );
+};
+
 const AppLayout = () => {
   const context = React.useSyncExternalStore(subscribeSiteContext, getSiteContext);
   const switching = React.useSyncExternalStore(subscribeSiteContext, isSiteSwitching);
@@ -76,6 +89,9 @@ const AppLayout = () => {
             </NavLink>
           </li>
         ))}
+        <li>
+          <ThemeToggle />
+        </li>
       </ul>
     </nav>
     <ConnectionBanner />

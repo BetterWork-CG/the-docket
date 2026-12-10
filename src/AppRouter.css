@@ -11,7 +11,7 @@
   gap: var(--space-4);
   height: var(--nav-height);
   padding: 0 var(--space-6);
-  background: var(--lm-dark-teal);
+  background: var(--color-nav-bg);
   border-bottom: 3px solid var(--lm-orange);
   box-shadow: 0 1px 4px rgba(15, 49, 51, 0.25);
 }
@@ -54,7 +54,7 @@
   padding: 0 0.85rem;
   font-size: var(--text-md);
   font-weight: 500;
-  color: var(--lm-platinum);
+  color: var(--color-nav-text);
   text-decoration: none;
   border-bottom: 3px solid transparent;
   transition: color 0.15s, border-color 0.15s;
@@ -89,6 +89,33 @@
   color: var(--lm-yellow);
 }
 
+.app-nav-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  font-size: 1.05rem;
+  color: var(--color-nav-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.app-nav-theme-toggle:hover {
+  color: var(--lm-yellow);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app-nav-theme-toggle:focus-visible {
+  outline: 2px solid var(--lm-yellow);
+  outline-offset: 2px;
+}
+
 .app-nav-jira-switcher {
   display: inline-flex;
   align-items: center;
@@ -102,7 +129,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--lm-silver);
+  color: var(--color-nav-muted);
   white-space: nowrap;
 }
 
@@ -206,8 +233,8 @@
 .app-connection-banner {
   margin: 0;
   padding: 8px 16px;
-  background: #fff4ce;
-  color: #5c4400;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
   border-bottom: 1px solid #e0c36a;
   font-size: var(--text-sm);
 }
