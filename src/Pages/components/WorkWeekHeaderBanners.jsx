@@ -58,6 +58,15 @@ const WorkWeekHeaderBanners = ({
 
       {showBannerArea ? (
         <div className="ww-header-banners">
+          {showJokeTicker ? (
+            <div className="ww-header-banner ww-header-banner--joke" role="status" aria-live="polite">
+              <span className="ww-header-banner-prefix">Office Joke Ticker:</span>
+              <span className="ww-header-banner-text">
+                {tickerJokes[jokeIndex % tickerJokes.length]}
+              </span>
+            </div>
+          ) : null}
+
           {showMentionsBanner ? (
             <MentionsCalloutBanner
               mentions={mentionCallout.mentions}
@@ -67,15 +76,6 @@ const WorkWeekHeaderBanners = ({
               showSeen={mentionCallout.showSeen}
               onShowSeenChange={mentionCallout.onShowSeenChange}
             />
-          ) : null}
-
-          {showJokeTicker ? (
-            <div className="ww-header-banner ww-header-banner--joke" role="status" aria-live="polite">
-              <span className="ww-header-banner-prefix">Office Joke Ticker:</span>
-              <span className="ww-header-banner-text">
-                {tickerJokes[jokeIndex % tickerJokes.length]}
-              </span>
-            </div>
           ) : null}
 
           {showUpcomingDueBanner ? (
