@@ -2,11 +2,14 @@ import React from "react";
 import { Form } from "semantic-ui-react";
 import SettingsSection from "./SettingsSection";
 import { MENTION_LOOKBACK_OPTIONS } from "../../hooks/useWorkWeekHeaderPreferences";
+import { SETTINGS_SECTIONS } from "../../../utils/settingsNavigation.js";
 
 const lookbackOptions = MENTION_LOOKBACK_OPTIONS.map((days) => ({ key: days, value: days, text: `Last ${days} days` }));
 
-const WorkWeekHeaderSection = ({ headerPrefs, setHeaderPrefs }) => (
+const WorkWeekHeaderSection = ({ headerPrefs, setHeaderPrefs, focused = false }) => (
   <SettingsSection
+    id={SETTINGS_SECTIONS.workWeekHeader}
+    focused={focused}
     title="Work Week header"
     description="Optional joke ticker, upcoming due-date banner and @-mention call-out at the top of Work Week."
   >

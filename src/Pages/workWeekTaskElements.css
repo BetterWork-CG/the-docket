@@ -70,6 +70,15 @@
   margin: 0;
 }
 
+.work-week-page .ww-header-banner-edit {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-line);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .work-week-page .ww-header-banners {
   display: flex;
   flex-direction: column;
