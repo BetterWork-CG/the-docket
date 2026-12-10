@@ -1,11 +1,13 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
-import { buildTrackerReportContext, getTrackerSummary } from "../lib/personalTracker.mjs";
+import { buildTrackerReportContext, getTrackerSummary, localToday } from "../lib/personalTracker.mjs";
 import {
   formatGoalsForReport,
   formatProfileForReport,
   getProfile,
   selectGoalsForReport,
 } from "../lib/personalGoals.mjs";
+import { formatPraiseText, listPraise } from "../lib/personalPraise.mjs";
+import { reportWindow } from "../../shared/trackerText.mjs";
 // Dashboard AI reports from the latest stored snapshot + configured LLM.
 
 import {
@@ -746,6 +748,8 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     if (includeTracker) {
       try {
         contextLines.push("", buildTrackerReportContext(getPersonalDb(), { reportType: careerReportType, pwbPeriod }));
+        const praiseWindow = reportWindow(careerReportType, pwbPeriod, localToday());
+        contextLines.push("", formatPraiseText(listPraise(getPersonalDb(), praiseWindow), praiseWindow));
       } catch (error) {
         log.warn("Skipped personal tracking section", errorMessage(error));
       }
@@ -783,6 +787,7 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     }
     if (includeTracker) {
       systemParts.push("The context includes a Personal tracking section with the user's own records (such as training and time off) and their goals. Summarize progress toward those goals briefly and factually; do not speculate about reasons for time off.");
+      systemParts.push("The context also includes a Praise and feedback received section. Where it supports a point, quote or closely paraphrase it with who it was from and the date received, and tie it to the related goal when one is tagged. Use only praise listed there; never invent or embellish feedback. If none is listed, do not mention praise.");
       archiveMeta.includeTracker = true;
     }
     if (customInstructions) systemParts.push(`\nAdditional instructions:\n${customInstructions}`);

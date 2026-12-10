@@ -689,16 +689,32 @@ export const deleteGoal = ( id ) => requestJson( `/api/tracker/goals/${ id }`, {
 export const fetchProfile = () => requestJson( "/api/tracker/profile" );
 export const saveProfile = ( profile ) => sendTrackerJson( "/api/tracker/profile", "PUT", profile );
 
+export const fetchPraiseTypes = async ( { includeArchived = false } = {} ) =>
+  ( await requestJson( `/api/tracker/praise-types${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
+export const createPraiseType = ( type ) => sendTrackerJson( "/api/tracker/praise-types", "POST", type );
+export const fetchPraise = async ( { from = "", to = "", typeId = "", goalId = "" } = {} ) => {
+  const params = new URLSearchParams();
+  if ( from ) params.set( "from", from );
+  if ( to ) params.set( "to", to );
+  if ( typeId ) params.set( "typeId", String( typeId ) );
+  if ( goalId ) params.set( "goalId", String( goalId ) );
+  const query = params.toString();
+  return ( await requestJson( `/api/tracker/praise${ query ? `?${ query }` : "" }` ) )?.items || [];
+};
+export const createPraise = ( entry ) => sendTrackerJson( "/api/tracker/praise", "POST", entry );
+export const updatePraise = ( id, patch ) => sendTrackerJson( `/api/tracker/praise/${ id }`, "PUT", patch );
+export const deletePraise = ( id ) => requestJson( `/api/tracker/praise/${ id }`, { method: "DELETE" } );
+
 export const fetchTrackerSummary = async ( { includeArchived = false } = {} ) =>
   ( await requestJson( `/api/tracker/summary${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
 
-export const downloadTrackerExport = async ( { from, to, categoryIds } ) => {
+export const downloadTrackerExport = async ( { from, to, categoryIds, includePraise = true } ) => {
   let response;
   try {
     response = await fetch( buildApiUrl( "/api/tracker/export" ), {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
-      body: JSON.stringify( { from, to, categoryIds } ),
+      body: JSON.stringify( { from, to, categoryIds, includePraise } ),
     } );
   } catch {
     throw new Error( "Cannot reach the local API. Start it with npm run dev:api or npm run dev:all (proxy on port 8787)." );

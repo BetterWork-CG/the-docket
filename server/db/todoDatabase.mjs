@@ -82,7 +82,36 @@ export function initTrackerSchema(db) {
       ref TEXT NOT NULL,
       PRIMARY KEY (goal_id, link_type, ref)
     );
+    CREATE TABLE IF NOT EXISTS praise_types (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      archived INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS praise_types_name_nocase ON praise_types (name COLLATE NOCASE);
+    CREATE TABLE IF NOT EXISTS praise_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      received_date TEXT NOT NULL,
+      type_id INTEGER NOT NULL REFERENCES praise_types(id),
+      from_name TEXT NOT NULL DEFAULT '',
+      text TEXT NOT NULL,
+      link TEXT NOT NULL DEFAULT '',
+      goal_id INTEGER REFERENCES personal_goals(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS praise_entries_received ON praise_entries (received_date);
   `);
+  const praiseSeeded = db.prepare("SELECT value FROM tracker_meta WHERE key = 'seeded_praise_types'").get();
+  if (!praiseSeeded) {
+    db.transaction(() => {
+      if (db.prepare("SELECT COUNT(*) AS n FROM praise_types").get().n === 0) {
+        const insert = db.prepare("INSERT INTO praise_types (name, sort_order) VALUES (?, ?)");
+        ["Praise email", "Chat or Teams message", "Feedback", "Recognition award", "Other"].forEach((name, index) => insert.run(name, index));
+      }
+      db.prepare("INSERT INTO tracker_meta (key, value) VALUES ('seeded_praise_types', '1')").run();
+    })();
+  }
   const seeded = db.prepare("SELECT value FROM tracker_meta WHERE key = 'seeded_default_categories'").get();
   if (!seeded) {
     db.transaction(() => {

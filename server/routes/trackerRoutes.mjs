@@ -20,6 +20,16 @@ import {
   saveProfile,
   updateGoal,
 } from "../lib/personalGoals.mjs";
+import {
+  createPraise,
+  createPraiseType,
+  deleteOrArchivePraiseType,
+  deletePraise,
+  listPraise,
+  listPraiseTypes,
+  updatePraise,
+  updatePraiseType,
+} from "../lib/personalPraise.mjs";
 
 const log = createLogger("tracker");
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -37,6 +47,8 @@ const parseCategoryIds = (value) => {
   const list = Array.isArray(value) ? value : String(value).split(",");
   return list.map((item) => parseId(item));
 };
+
+const parseOptionalId = (value) => (value === undefined || value === null || value === "" ? null : parseId(value));
 
 const parseRange = ({ from = "", to = "" } = {}) => {
   if (from && !isIsoDate(from)) throw badRequest("from must be YYYY-MM-DD.");
@@ -107,7 +119,8 @@ export const registerTrackerRoutes = (app, { getDb }) => {
     const summary = getTrackerSummary(db, { today, includeArchived: true })
       .filter((row) => !categoryIds.length || categoryIds.includes(row.category.id));
     const entries = listEntries(db, { from, to, categoryIds: summary.map((row) => row.category.id) });
-    const buffer = await buildTrackerWorkbook({ from, to, summary, entries });
+    const praise = req.body?.includePraise === false ? null : listPraise(db, { from, to });
+    const buffer = await buildTrackerWorkbook({ from, to, summary, entries, praise });
     res.setHeader("Content-Type", XLSX_TYPE);
     res.setHeader("Content-Disposition", `attachment; filename="my-tracker-${from}-to-${to}.xlsx"`);
     res.setHeader("Cache-Control", "no-store");
@@ -135,4 +148,46 @@ export const registerTrackerRoutes = (app, { getDb }) => {
   app.get("/api/tracker/profile", handle("GET profile", () => getProfile(getDb())));
 
   app.put("/api/tracker/profile", handle("PUT profile", (req) => saveProfile(getDb(), req.body || {})));
+
+  // Praise and feedback received.
+  app.get("/api/tracker/praise-types", handle("GET praise types", (req) => ({
+    items: listPraiseTypes(getDb(), { includeArchived: req.query?.includeArchived === "1" }),
+  })));
+
+  app.post("/api/tracker/praise-types", handle("POST praise type", (req, res) => {
+    res.status(201);
+    return createPraiseType(getDb(), req.body || {});
+  }));
+
+  app.put("/api/tracker/praise-types/:id", handle("PUT praise type", (req) =>
+    updatePraiseType(getDb(), parseId(req.params.id), req.body || {})));
+
+  app.delete("/api/tracker/praise-types/:id", handle("DELETE praise type", (req) => ({
+    result: deleteOrArchivePraiseType(getDb(), parseId(req.params.id)),
+  })));
+
+  app.get("/api/tracker/praise", handle("GET praise", (req) => {
+    const { from, to } = parseRange(req.query);
+    return {
+      items: listPraise(getDb(), {
+        from,
+        to,
+        typeId: parseOptionalId(req.query?.typeId),
+        goalId: parseOptionalId(req.query?.goalId),
+      }),
+    };
+  }));
+
+  app.post("/api/tracker/praise", handle("POST praise", (req, res) => {
+    res.status(201);
+    return createPraise(getDb(), req.body);
+  }));
+
+  app.put("/api/tracker/praise/:id", handle("PUT praise", (req) =>
+    updatePraise(getDb(), parseId(req.params.id), req.body || {})));
+
+  app.delete("/api/tracker/praise/:id", handle("DELETE praise", (req) => {
+    deletePraise(getDb(), parseId(req.params.id));
+    return { ok: true };
+  }));
 };

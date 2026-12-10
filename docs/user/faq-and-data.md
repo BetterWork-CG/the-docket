@@ -14,6 +14,7 @@ Local files are under the launched project's `data/` directory by default. Regis
 | Combined Work goals and report archive | `data/docket-combined.sqlite` | Separate from ordinary site goals/reports; generation uses the configured AI provider |
 | Personal To Dos and completed history | `data/personal-todos.sqlite` | App-wide, independent of Jira sites and Team settings |
 | My Tracker items and entries | `data/personal-todos.sqlite` | App-wide and local only; sent to your AI provider only when you tick **Include My Tracker** on a report or press **Add to chat** |
+| Praise & feedback | `data/personal-todos.sqlite` | App-wide and local only; sent to your AI provider only when you tick **Include My Tracker** on a report or press **Add to chat** |
 | My goals and About you | `data/personal-todos.sqlite` | App-wide and local only; sent to your AI provider with 1:1 Prep and PWB Review reports (only the goals ticked on the report) |
 | Saved Jira entries and Use team DB preference | `data/instances-meta.sqlite` | Server-managed configuration |
 | Note images kept on this machine | `data/note-images-<instanceId>/` or legacy `data/note-images/` | Sent to Jira only when pushed |

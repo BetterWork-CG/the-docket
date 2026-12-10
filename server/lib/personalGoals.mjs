@@ -181,6 +181,8 @@ export const deleteGoal = (db, id) => {
   if (!getGoalRow(db, id)) throw notFound("Goal not found.");
   db.transaction(() => {
     db.prepare("DELETE FROM personal_goal_links WHERE goal_id = ?").run(id);
+    // Praise tagged to the goal keeps its entry; only the tag is dropped.
+    db.prepare("UPDATE praise_entries SET goal_id = NULL WHERE goal_id = ?").run(id);
     db.prepare("DELETE FROM personal_goals WHERE id = ?").run(id);
   })();
 };

@@ -19,6 +19,21 @@ Each goal shows as a card with its criteria, period and links. **Remove this goa
 
 If you had typed goals into the report panel's **Your goals** box before, the editor offers to use them as a starting point, one goal per line. When you save, that box is cleared so the same goals aren't sent twice.
 
+## Praise & feedback
+
+**+ Quick log** at the top of My Tracker records praise or feedback the moment you get it:
+
+- **Type**: Praise email, Chat or Teams message, Feedback, Recognition award or Other. Pick **+ New type…** to add your own, such as your company's award name.
+- **Date received**: required, today by default. Change it when you log something older.
+- **From** (optional): a name, role or team.
+- **What was said**: paste the message or summarize it.
+- **Link** (optional): a web address for the email or message, or a Jira issue key.
+- **Goal it supports** (optional): one of [your goals](#my-goals).
+
+The **Praise & feedback** section lists everything newest first, with filters for type, goal and dates, and **Edit** and **Delete** on each item. The header shows how many you've logged this year.
+
+Praise is included in **Add to chat** (this calendar year), gets its own **Praise & feedback** sheet in **Export to Excel** (untick it in the export dialog to leave it out), and is sent with 1:1 Prep and PWB Review when you tick **Include My Tracker**: the report quotes it with who it was from and when, and never adds praise that isn't logged.
+
 ## Tracking
 
 Each tracked item has its own card showing how far you are toward its goal.
@@ -54,7 +69,7 @@ When a goal period ends, the card shows the final result and offers **Set the ne
 
 The **1:1 Prep** and **PWB Review** reports in My Metrics list your saved goals with a checkbox each (all ticked by default) and an **Edit goals** link that opens the same editor. Ticked goals, with their success criteria, are sent with the report, and the report says what the data shows against each goal, including "No evidence in this snapshot" when there is none. Your **About you** details are sent with these two reports once you've saved any. The free-text box below the goals becomes **Other goals or notes for this report** for anything else you want covered.
 
-The same reports have an **Include My Tracker** checkbox. It is off by default. When you tick it, your goal progress and the entries from the report's period (the last 14 days for 1:1 Prep; the last quarter, six months or year for PWB Review) are sent to your AI provider with the rest of the report. Goals linked to tracked items also show that item's progress when this box is ticked.
+The same reports have an **Include My Tracker** checkbox. It also sends the praise and feedback you received in the report's period. It is off by default. When you tick it, your goal progress and the entries from the report's period (the last 14 days for 1:1 Prep; the last quarter, six months or year for PWB Review) are sent to your AI provider with the rest of the report. Goals linked to tracked items also show that item's progress when this box is ticked.
 
 ## To-Dos
 
