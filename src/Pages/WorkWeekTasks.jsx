@@ -18,6 +18,7 @@ import { useJokeTicker } from "./hooks/useJokeTicker";
 import { useCalendarData } from "./hooks/useCalendarData";
 import { useWorkWeekHeaderPreferences } from "./hooks/useWorkWeekHeaderPreferences";
 import { useUpcomingDueBanner } from "./hooks/useUpcomingDueBanner";
+import { useMentionsCallout } from "./hooks/useMentionsCallout";
 import { usePersistedState } from "./hooks/usePersistedState";
 import { STATUS_OPTIONS, useTaskManagerJira } from "./hooks/useTaskManagerJira.js";
 import {
@@ -68,6 +69,17 @@ const WorkWeekTasks = () => {
     currentUserDisplayName,
     refresh: refreshUpcomingDue,
   } = useUpcomingDueBanner(showUpcomingDueBanner);
+  const mentions = useMentionsCallout(headerPrefs.showMentionsBanner, headerPrefs.mentionLookbackDays);
+  const mentionCallout = React.useMemo(() => ({
+    enabled: headerPrefs.showMentionsBanner,
+    open: headerPrefs.mentionsBannerOpen,
+    lookbackDays: headerPrefs.mentionLookbackDays,
+    showSeen: headerPrefs.showSeenMentions,
+    mentions,
+    onEnabledChange: (checked) => setHeaderPrefs((prev) => ({ ...prev, showMentionsBanner: checked })),
+    onOpenChange: (open) => setHeaderPrefs((prev) => ({ ...prev, mentionsBannerOpen: open })),
+    onShowSeenChange: (checked) => setHeaderPrefs((prev) => ({ ...prev, showSeenMentions: checked })),
+  }), [headerPrefs, mentions, setHeaderPrefs]);
   const { todayDay, monthLabel, fullDateLabel, calendarCells } = useCalendarData();
 
   const [importSlotIndex, setImportSlotIndex] = React.useState(null);
@@ -502,6 +514,7 @@ const WorkWeekTasks = () => {
           upcomingIssues={upcomingIssues}
           currentUserDisplayName={currentUserDisplayName}
           onRefreshUpcomingDue={refreshUpcomingDue}
+          mentionCallout={mentionCallout}
           fullDateLabel={fullDateLabel} monthLabel={monthLabel}
           calendarCells={calendarCells} todayDay={todayDay}
           weeklyPlanPanel={

@@ -79,6 +79,12 @@ Set `LOG_LEVEL=debug` when tracing Jira API issues. The HTTP request logger fire
 
 The filter uses **exact display name matching** (case-insensitive), with a secondary check against the email local-part (e.g. `"jane.doe"` → `"jane doe"` after normalising dots). Fuzzy/substring matching is intentionally not used here — the snapshot's `assignee` field is always a clean Jira display name string, so partial matches would risk showing other team members' tasks. If the banner shows no tasks but you expect some, confirm that your Jira `displayName` matches what is stored in the snapshot (`assignee` field in `due_by_issues_json`).
 
+### Mentions call-out (`useMentionsCallout.js`, `server/lib/jiraMentions.mjs`)
+
+`GET /api/jira/mentions` resolves the current user with `/rest/api/3/myself`, then runs `(comment ~ currentUser() OR description ~ currentUser()) AND updated >= -Nd AND statusCategory != Done` (up to 100 issues). Jira's text search cannot filter by comment date and can match loosely, so the server reads each candidate's comments (5 at a time, newest 100 per issue) and keeps only comments whose ADF body contains a `mention` node with the user's `accountId`, written by someone else inside the lookback window. A description counts when it contains that mention node, the issue was updated inside the window, and the reporter is someone else. Seen marks live in the site SQLite `mention_seen` table.
+
+`src/Pages/hooks/useMentionsCallout.js` loads the list when the banner is enabled, re-checks every 15 minutes, and updates seen marks optimistically. `MentionsCalloutBanner.jsx` renders inside `WorkWeekHeaderBanners`. Banner on/off, open/collapsed, lookback days and **Show seen** are part of the `workWeekTasksHeaderPreferences` localStorage preference (`useWorkWeekHeaderPreferences.js`). Tests: `tests/jiraMentions.test.mjs`, `tests/mentionRoutes.test.mjs`.
+
 ---
 
 [← Developer Guide index](../DEVELOPER_GUIDE.md)

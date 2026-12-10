@@ -54,6 +54,13 @@ Configure the server URL/optional CA, export the migration environment, run `npm
 
 **Date destinations:** Local/Team actual and planned dates are metadata. Due date and mapped MRD/IDD fields are Jira fields; editing them calls `POST /api/jira/issues/:issueKey/date-field` with the captured source context.
 
+**`mention_seen`** — @-mention call-out "seen" marks (per saved site)
+
+| Column | Notes |
+|--------|-------|
+| `mention_id` | TEXT PK. `ISSUE-1:comment:<commentId>`, or `ISSUE-1:description:<hash>` (the hash changes when the description is edited, so an edited description shows as new) |
+| `seen_at` | Timestamp; rows older than 180 days are pruned whenever marks are saved |
+
 **`epic_presets`** — saved JQL/epic presets
 
 | Column | Notes |

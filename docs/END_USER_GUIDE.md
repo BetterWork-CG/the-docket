@@ -7,7 +7,7 @@ This guide covers how to use the app day-to-day. No programming knowledge needed
 | Page | Covers |
 |---|---|
 | [Getting started](user/getting-started.md) | Run The Docket in the browser, the tabs, and Settings. |
-| [Task Management — daily driver](user/task-management.md) | The Task Management screen: header, The Docket card, My Metrics and the results table. |
+| [Task Management — daily driver](user/task-management.md) | The Task Management screen: header (including the **Mentions of me** call-out), The Docket card, My Metrics and the results table. |
 | [My Tracker](user/my-tracker.md) | Training, time off and your own tracked items, goals and pace, export, and the shared To-Do list. |
 | [Help me plan my week](user/week-plan.md) | Help me plan my week: scope, questions, scoring and the score key. |
 | [Create Issue](user/create-issue.md) | Create Issue: presets, duplicate check, title format and AI Draft. |

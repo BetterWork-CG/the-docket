@@ -113,6 +113,8 @@ A successful response looks like:
 
 With a registered active site, `legacyMode` is `false`, `jiraInstanceId` is set, and `jiraInstanceName` matches **Settings → Jira sites**.
 
+The **Mentions of me** call-out on Task Management needs no extra setup. It uses the same API token to search for issues that mention you and to read their comments, so it only sees projects your account can browse. If it shows an error about the search, check that `http://localhost:8787/api/jira/mentions` returns JSON for your account.
+
 ---
 
 ## 5. Set up presets (required for Metrics + Chat)

@@ -17,7 +17,7 @@ Browser keys below are logical names. Site-scoped helpers prefix them with `dock
 | On-page Work Week project reports | `localStorage` | `taskManagerPersistedWorkWeekProjectReports` |
 | On-page week plan | `localStorage` | `taskManagerPersistedWeekPlan` |
 | Work Week notes-on-run preference | `localStorage` | `workWeekTasksJiraPreferences` → `pullLatestComment` |
-| Work Week header banners | `localStorage` | `workWeekTasksHeaderPreferences` (`showJokeTicker`, `showUpcomingDueBanner`) |
+| Work Week header banners | `localStorage` | `workWeekTasksHeaderPreferences` (`showJokeTicker`, `showUpcomingDueBanner`, `showMentionsBanner`, `mentionsBannerOpen`, `mentionLookbackDays`, `showSeenMentions`) |
 | Collapsible open/closed (including header calendar/reminders panel) | `localStorage` via `usePersistedState` | various `ww-*` / `dashboard-*` keys, e.g. `ww-today-details-open` |
 | Dashboard visible sections | `localStorage` | `dashboard-visible-sections` (`dueByUpcoming`, `dueByPastDue`, …) |
 | Issue notes + P1–P20 (persisted) | SQLite via proxy | `issue_metadata` |

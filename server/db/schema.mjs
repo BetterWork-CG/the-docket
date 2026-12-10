@@ -233,6 +233,13 @@ const migrateDatabase = (db) => {
     )
   `);
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS mention_seen (
+      mention_id TEXT PRIMARY KEY,
+      seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   ensureColumn(db, "pm_asks", "status", "TEXT NOT NULL DEFAULT 'open'");
   ensureColumn(db, "pm_asks", "jira_issue_key", "TEXT NOT NULL DEFAULT ''");
 

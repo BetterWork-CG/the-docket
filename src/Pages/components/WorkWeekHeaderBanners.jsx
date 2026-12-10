@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { buildWorkWeekHref } from "../../utils/workWeekNavigation.js";
+import MentionsCalloutBanner from "./MentionsCalloutBanner";
 
 const WorkWeekHeaderBanners = ({
   showJokeTicker,
@@ -15,8 +16,10 @@ const WorkWeekHeaderBanners = ({
   upcomingIssues,
   currentUserDisplayName,
   onRefreshUpcomingDue,
+  mentionCallout,
 }) => {
-  const showBannerArea = showJokeTicker || showUpcomingDueBanner;
+  const showMentionsBanner = Boolean(mentionCallout?.enabled);
+  const showBannerArea = showJokeTicker || showUpcomingDueBanner || showMentionsBanner;
 
   return (
     <div className="ww-header-banner-wrap">
@@ -38,10 +41,34 @@ const WorkWeekHeaderBanners = ({
           />
           My upcoming due dates
         </label>
+        {mentionCallout ? (
+          <label className="ww-header-banner-toggle">
+            <input
+              type="checkbox"
+              checked={showMentionsBanner}
+              onChange={(event) => mentionCallout.onEnabledChange(event.target.checked)}
+            />
+            Mentions of me
+            {showMentionsBanner && mentionCallout.mentions.newCount > 0 ? (
+              <span className="ww-mentions-badge">{mentionCallout.mentions.newCount}</span>
+            ) : null}
+          </label>
+        ) : null}
       </div>
 
       {showBannerArea ? (
         <div className="ww-header-banners">
+          {showMentionsBanner ? (
+            <MentionsCalloutBanner
+              mentions={mentionCallout.mentions}
+              open={mentionCallout.open}
+              onOpenChange={mentionCallout.onOpenChange}
+              lookbackDays={mentionCallout.lookbackDays}
+              showSeen={mentionCallout.showSeen}
+              onShowSeenChange={mentionCallout.onShowSeenChange}
+            />
+          ) : null}
+
           {showJokeTicker ? (
             <div className="ww-header-banner ww-header-banner--joke" role="status" aria-live="polite">
               <span className="ww-header-banner-prefix">Office Joke Ticker:</span>
