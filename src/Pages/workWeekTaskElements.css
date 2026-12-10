@@ -113,6 +113,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
+  background: #fff8e6;
+  border-color: #efd9a1;
 }
 
 .work-week-page .ww-header-banner-prefix {
@@ -244,9 +246,9 @@
 
 .work-week-page .ww-date-calendar-segment {
   margin-bottom: 1rem;
-  border-radius: 12px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-md);
   display: grid;
   grid-template-columns: minmax(200px, 1fr) max-content;
   grid-template-rows: auto auto;
@@ -1755,7 +1757,8 @@
 
 .work-week-page .ww-results-table th {
   text-align: left;
-  background: var(--color-canvas);
+  background: var(--color-thead);
+  color: var(--color-ink);
   font-weight: 700;
 }
 
@@ -1763,7 +1766,7 @@
   position: sticky;
   top: 0;
   z-index: 3;
-  box-shadow: 0 1px 0 var(--color-line);
+  box-shadow: 0 1px 0 var(--color-line-strong);
 }
 
 .work-week-page .ww-results-table textarea,
@@ -3112,11 +3115,13 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.55rem;
+  background: #f1f8fd;
+  border-color: #c9e3f3;
 }
 
 .work-week-page .ww-header-banner--mentions-new {
-  background: var(--color-brand-soft);
-  border-color: #b9e2f7;
+  background: #dff0fb;
+  border-color: #8fcdee;
 }
 
 .work-week-page .ww-mentions-toggle {

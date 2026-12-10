@@ -20,13 +20,17 @@
   --color-ink-2: #1e293b;
   --color-text-2: #334155;         /* body text on cards */
   --color-muted: #475569;          /* secondary text */
-  --color-muted-2: #64748b;        /* helper text (large or bold only for AA) */
+  --color-muted-2: #5b6b80;        /* helper text (large or bold only for AA) */
   --color-subtle: #94a3b8;         /* placeholders, disabled */
-  --color-line-strong: #cbd5e1;
-  --color-line: #e2e8f0;           /* borders */
-  --color-surface-2: #f1f5f9;      /* table heads, chips */
-  --color-canvas: #f8fafc;         /* page background */
+  --color-line-strong: #b6c2cf;
+  --color-line: #d5dde6;           /* borders */
+  --color-surface-2: #e9eef4;      /* table heads, chips, section header bands */
+  --color-canvas: #e8edf3;         /* page background (cards sit on it in white) */
   --color-surface: #ffffff;        /* cards */
+
+  /* Section header bands and table heads */
+  --color-band: #edf2f7;
+  --color-thead: #dde5ee;
 
   /* Status */
   --color-danger: #b91c1c;
@@ -61,8 +65,8 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(15, 23, 42, 0.08);
   --focus-ring: 0 0 0 3px rgba(12, 147, 217, 0.35);
 
   /* App shell */

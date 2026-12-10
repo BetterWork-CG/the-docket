@@ -18,6 +18,11 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - Page stylesheets now use these variables for the slate neutrals and the brand colors, and for every `font-size` (nothing below 12px).
 - The 1 to 20 priority colors in `priorityScale.css` are untouched, because they encode data.
 
+### Contrast pass (after review)
+- Page background is a cool gray (`--color-canvas` #e8edf3) so white cards stand out. Borders are stronger, and cards have a soft shadow.
+- Section headers sit on a tinted band (`--color-band`), and results-table headers use a darker head (`--color-thead`).
+- The Mentions banner is light blue (stronger when there are new mentions), and the due-dates banner is light amber. The nav bar has a hairline shadow.
+
 ### Semantic UI theme (`src/styles/semantic-theme.css`)
 - Loaded after `semantic.min.css`. It sets Inter on Semantic components, uses the AA-contrast brand shade for primary buttons, and applies token borders, radius and focus rings. Markup and behavior are unchanged.
 
@@ -34,7 +39,7 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - Emoji in section headings are replaced with line icons from `react-icons/fi` through a new `icon` prop on `CollapsibleSection`. The Chat and Project Managers page titles no longer have emoji.
 
 ## Test plan
-- [x] `npm test`: 1071 pass, 4 fail. All 4 are the known combinedWorkReportsClient failures on pilot.
+- [x] `npm test`: 1076 pass, 4 fail. All 4 are the known combinedWorkReportsClient failures on pilot.
 - [x] `npx vite build`
 - [x] Screenshots of every tab before and after (local, no Jira)
 - [ ] With Jira: open Mentions, mark seen, Show seen, Refresh; toggle each banner from Header options and from Settings; check the results table priority row colors
