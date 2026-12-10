@@ -46,17 +46,17 @@
   --color-subtle: #5f6369;           /* placeholders and quiet labels; Nickel fails AA for small text */
   --color-line-strong: #b4b9bf;
   --color-line: var(--lm-silver);    /* borders */
-  --color-surface-2: #e8e6e7;        /* chips, hover */
-  --color-canvas: #e7e3e0;           /* page background: our own warm grey, a step below Platinum so white cards stand out */
+  --color-surface-2: #eef1f4;        /* chips, hover */
+  --color-canvas: #edf0f3;           /* page background: cool neutral grey; white cards stand out with Silver borders and shadow */
   --color-surface: #ffffff;          /* cards */
   --color-surface-alt: var(--lm-light-grey); /* quiet panels inside cards */
 
   /* Section header bands and table heads */
-  --color-band: #fff4ea;             /* our own faint Lumen Orange tint */
-  --color-band-hover: #ffe8d6;
-  --color-band-line: #f6d9c2;
+  --color-band: var(--lm-light-grey); /* section headers: Light Grey with an orange marker */
+  --color-band-hover: #f2f4f6;
+  --color-band-line: var(--color-line);
   --color-band-marker: var(--lm-orange);
-  --color-thead: #e6e4e5;
+  --color-thead: #e9ecef;
 
   /* Header banners and panels */
   --color-info-soft: var(--color-brand-soft);   /* Mentions, restored results */

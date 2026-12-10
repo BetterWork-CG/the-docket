@@ -32,8 +32,10 @@ First slice of the UI modernization. It adds shared design tokens, a flat app he
 - Every text pair was checked against WCAG AA. Two greys between Iron and Nickel are added for small helper text, because Nickel passes only for large text.
 - Not changed: the 1 to 20 priority colors, the status and workload data colors, and the Flow Report's blue links (the guide allows blue for select links).
 
-### More separation (after review)
-- These colors are our own, not from the Lumen guide. The page background is a warm grey (#E7E3E0), a step darker than Platinum, so white cards stand out. Section headers sit on a faint Lumen Orange band (#FFF4EA) with the orange marker.
+### Clean, cool neutrals (after review)
+- In light mode, the page background is a cool neutral grey (#EDF0F3). White cards stand out against it with Silver borders and a soft shadow. An earlier warm-grey and beige-band version was dropped because it didn't look clean.
+- Section headers use the guide's Light Grey (#FAFAFA) with a Silver divider and a thin Lumen Orange marker on the left. Nested panels, such as To Do and the calendar, are Light Grey with Silver borders.
+- Orange and yellow appear only as accents: buttons, the active nav item, section markers, and today on the calendar.
 
 ### Appearance: light, dark, match system, and color-blind friendly
 - **Settings > Appearance** (open by default) has three theme choices: Light, Dark and Match system. A separate **Color-blind-friendly colors** switch works with either theme. The nav bar also has a sun/moon button that switches between light and dark.
