@@ -76,7 +76,7 @@ npm install
 **Browser mode (Vite + proxy)** — macOS, Windows, or Linux:
 ```bash
 npm run dev:all
-# → UI at http://localhost:5173
+# → UI at http://localhost:5173 (or the next free port if 5173 is taken)
 # → API at http://localhost:8787
 ```
 

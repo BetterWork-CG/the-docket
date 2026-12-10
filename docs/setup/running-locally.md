@@ -6,10 +6,12 @@
 
 | Service | Default port | Config |
 |---------|-------------|--------|
-| Vite dev server (UI) | `5173` | `vite.config.js` |
+| Vite dev server (UI) | `5173`, falling back to `5174`–`5182` | `vite.config.js`, `shared/devServerPorts.mjs` |
 | Express proxy (API) | `8787` | `API_PORT` in `.env` |
 
-If a port is already in use:
+If `5173` is already in use, Vite picks the next free port in `5174`–`5182`, logs `Port 5173 is in use; using <port> instead.`, and prints the URL. Open that URL in browser mode; `npm run desktop:dev` passes it to Electron for you. The API allows every port in that range as a browser origin. If all ten are taken, Vite stops with an error.
+
+The API port does not fall back. If `8787` is already in use, find what holds it, or set a different `API_PORT` in `.env`:
 
 **macOS / Linux:**
 ```bash
@@ -29,7 +31,7 @@ Packaged installers, including unsigned Mac `.dmg` and Windows NSIS installers, 
 npm run desktop:dev
 ```
 
-Electron starts the local proxy and loads the Vite UI at `http://localhost:5173`. Local development uses the project `.env` and `data/` folder. If a native SQLite ABI error persists, stop the app and run `npm run desktop:doctor` to rebuild for Electron and relaunch.
+The script starts Vite, then launches Electron at the URL Vite actually bound (`http://localhost:5173` unless that port was taken). Electron starts the local proxy itself. Local development uses the project `.env` and `data/` folder. If a native SQLite ABI error persists, stop the app and run `npm run desktop:doctor` to rebuild for Electron and relaunch.
 
 For browser mode, stop the desktop workflow and run `npm run dev:all`; its API startup rebuilds SQLite for Node. If needed, run `npm rebuild better-sqlite3` first. On devices that block Electron, use browser mode and optionally [install the browser UI as its own application window](../user/getting-started.md#install-as-its-own-application-window).
 
@@ -37,7 +39,7 @@ For browser mode, stop the desktop workflow and run `npm run dev:all`; its API s
 
 | Mode | How the proxy URL is resolved |
 |------|------------------------------|
-| Desktop (dev) | Vite at `localhost:5173`; proxy spawned by Electron; repo `data/` + `.env` |
+| Desktop (dev) | Vite at `localhost:5173` (or the fallback port, passed as `DOCKET_DEV_SERVER_URL`); proxy spawned by Electron; repo `data/` + `.env` |
 | Browser dev (`dev:all`) | Vite proxies `/api/*` to `localhost:8787` via `vite.config.js` |
 | Browser production | Set **App URL** in Settings → Past due rules to `http://localhost:8787` |
 

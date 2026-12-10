@@ -87,9 +87,11 @@ cp .env.example .env
 # → edit .env with your JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN
 
 # 4. Start (pick one)
-npm run dev:all        # browser at http://localhost:5173
+npm run dev:all        # browser at http://localhost:5173 (or the next free port; Vite prints it)
 npm run desktop:dev    # Electron desktop window
 ```
+
+If port 5173 is already in use, Vite uses the next free port from 5174 to 5182 and prints the URL it chose. `npm run desktop:dev` opens Electron on that port automatically.
 
 **Windows (PowerShell):**
 ```powershell
@@ -126,7 +128,7 @@ If a native-module version error persists, run `npm rebuild better-sqlite3` befo
 
 The API listens only on `127.0.0.1` (`API_PORT`, default `8787`). Keep using `npm run dev:all` or `npm run desktop:dev`; Vite forwards `/api` to the IPv4 loopback API. Requests must have a loopback Host with the actual API port. Forwarded host headers do not grant access.
 
-The default allowed browser origins are exactly `http://localhost:5173`, `http://127.0.0.1:5173`, and `http://localhost:<API_PORT>` / `http://127.0.0.1:<API_PORT>`. Other origins, including `null`, are rejected before any API handler runs. Add explicit origins using comma-separated `DOCKET_ALLOWED_ORIGINS` in the local server environment. Use complete origins with no path or trailing slash; do not add `null` or untrusted origins.
+The default allowed browser origins are exactly the Vite dev ports `http://localhost:5173`–`5182` and `http://127.0.0.1:5173`–`5182`, plus `http://localhost:<API_PORT>` / `http://127.0.0.1:<API_PORT>`. Other origins, including `null`, are rejected before any API handler runs. Add explicit origins using comma-separated `DOCKET_ALLOWED_ORIGINS` in the local server environment. Use complete origins with no path or trailing slash; do not add `null` or untrusted origins.
 
 Origin-free requests with a valid Host are permitted for trusted local processes. App-session authentication is deferred: this protects the browser boundary and limits network exposure, but other processes running as the same user can call the API or read local files. It does not provide isolation from those processes.
 

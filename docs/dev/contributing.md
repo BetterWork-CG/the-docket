@@ -17,8 +17,8 @@ This guide and the [user guide](../END_USER_GUIDE.md) are the current references
 
 | Command | What it does |
 |---------|-------------|
-| `npm run dev:all` | Starts Vite (`:5173`) + Express proxy (`:8787`) concurrently |
-| `npm run desktop:dev` | Starts Vite + Electron (proxy started from Electron main process) |
+| `npm run dev:all` | Starts Vite (`:5173`, or the next free port up to `:5182`) + Express proxy (`:8787`) concurrently |
+| `npm run desktop:dev` | Runs `scripts/desktop-dev.mjs`: starts Vite, then Electron on the port Vite bound (proxy started from Electron main process) |
 | `npm run desktop:doctor` | Rebuilds `better-sqlite3` native module, then starts desktop dev |
 | `npm run desktop:rebuild-native` | Rebuilds native modules for current Electron version |
 | `npm run check:jira-client-exports` | Verifies every imported `jiraClient` symbol is exported (prevents runtime blank-screen import failures) |

@@ -45,6 +45,7 @@ import {
 } from "./lib/jiraInstances.mjs";
 
 import { localRequestPolicy } from "./lib/localRequestPolicy.mjs";
+import { devServerOrigins } from "../shared/devServerPorts.mjs";
 
 const log = createLogger("server");
 
@@ -68,7 +69,7 @@ const port = Number(process.env.API_PORT || 8787);
 app.use(localRequestPolicy({
   apiPort: port,
   allowedOrigins: [
-    "http://localhost:5173", "http://127.0.0.1:5173",
+    ...devServerOrigins(),
     `http://localhost:${port}`, `http://127.0.0.1:${port}`,
     ...String(process.env.DOCKET_ALLOWED_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean),
   ],

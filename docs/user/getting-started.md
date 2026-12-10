@@ -16,6 +16,8 @@ npm run dev:all
 
 Leave that terminal open. Then open **http://localhost:5173** in Chrome or Edge.
 
+If something else is already using port 5173, the terminal shows `Port 5173 is in use; using 5174 instead.` (or another port up to 5182). Open the URL it prints instead. An app window you installed from `localhost:5173` only works when the app is on 5173, so stop whatever is holding that port when you want to use it.
+
 ### Install as its own application window
 
 Chrome and Edge can open the site in a standalone window (similar to Microsoft 365 as an app), with a Dock / taskbar icon:
