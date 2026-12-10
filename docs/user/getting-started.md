@@ -61,6 +61,8 @@ Navigate between them using the menu at the top of the screen.
 
 ## Settings — do this first
 
+![Settings page](../images/screen-settings.png)
+
 Configure Jira before loading or editing Jira issues. Personal To Dos work without a Jira connection, and a company database is optional.
 
 **Developers (browser or desktop dev):** copy `.env.example` to `.env` in the project folder and fill in Jira credentials — see [JIRA_SETUP.md](../JIRA_SETUP.md).
@@ -73,6 +75,17 @@ Then in the app:
 2. Click **Test Jira Connection**
 3. If it shows ✓ Connected — you're good. Skip to Task Management below.
 4. If it fails, check that your `.env` file has the right values (see [JIRA_SETUP.md](../JIRA_SETUP.md)).
+
+### Appearance: light, dark and color-blind-friendly
+
+**Settings → Appearance** (open by default at the top of Settings) sets how The Docket looks on this computer:
+
+- **Theme:** **Light** (default), **Dark**, or **Match system**, which follows your operating system's light or dark setting and changes with it.
+- **Color-blind-friendly colors:** swaps red and green for blue and vermillion, uses a single orange scale for P1–P20 priorities (the P number still shows the exact value), and uses the Okabe-Ito palette in status charts. Works with either theme.
+
+The sun/moon button at the right end of the top bar switches between light and dark without opening Settings. Both choices are saved in this browser or app window only, not in Jira or the database.
+
+![Settings → Appearance](../images/screen-settings-appearance.png)
 
 ### Switching Jira sites
 
@@ -93,15 +106,15 @@ To use shared metadata, ask the database owner to complete [PostgreSQL configura
 
 Turning the switch off preserves local data and unsaved Team drafts. Team saves, imports, and exports stay unavailable until Team is ready; they do not silently save locally. Choose **Local** explicitly when that is your intended destination. An operation already sent may finish, and other open browser tabs may need a refresh.
 
-![Optional Team database settings](../images/mockup-team-db-settings.png)
-*Documentation mockup — synthetic data; simplified layout.*
+![Settings → Team data with Use team DB off](../images/screen-settings-team-data.png)
+*Team data in its default state: **Use team DB** off, local saving available.*
 
 ### Older browser data notice
 
 If the banner says **Older browser data has an unknown Jira site**, the app has preserved old browser records without assigning them to the current site. Click **Dismiss** to acknowledge the notice. It stays hidden across reloads and site switches in this browser; the original data is neither deleted nor imported. With browser storage blocked, dismissal lasts for the current session. This is separate from the recovery notice for older personal To Dos.
 
 ![Dismissible browser recovery notice](../images/mockup-recovery-notice.png)
-*Documentation mockup — synthetic data; simplified layout.*
+*Older documentation mockup: synthetic data; simplified layout.*
 
 ### Epic & JQL presets
 
@@ -122,6 +135,12 @@ To add a preset:
 ### Contributor Metrics
 
 Add team members here by Jira display name so **Metrics** can track workload and overdue rate. You can also add reporter watches, saved preset watches, or custom JQL groups. Optional capacity targets appear on the **Project Managers** tab.
+
+### Work Week header
+
+Choose which banners show at the top of Task Management: the **joke ticker**, **My upcoming due dates**, and **Mentions of me**, plus how far back mentions are checked (7, 14, 30 or 90 days). **Header options → Edit header settings…** on Task Management opens this section directly. See [Task Management → Header](task-management.md#header).
+
+![Settings → Work Week header](../images/screen-settings-header.png)
 
 ### Chat instructions
 

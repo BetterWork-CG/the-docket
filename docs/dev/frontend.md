@@ -81,21 +81,21 @@ Open state persists in `localStorage` via each panel's `storageKey`.
 ---
 
 
-## CSS design tokens (ww- namespace)
+## Design tokens and themes
 
-Key values used throughout `workWeekTaskElements.css`:
+Colors, type, spacing, radius and shadow live in `src/styles/tokens.css` as CSS variables (`--color-*`, plus the Lumen brand palette as `--lm-*`). Page stylesheets should use these variables instead of hard-coded values, so a theme only has to redefine tokens. The font is Inter, bundled through `@fontsource-variable/inter` (imported in `src/main.jsx`).
 
-| Token | Value | Used for |
-|-------|-------|----------|
-| Border color | `#e2e8f0` | Cards, inputs, collapsibles |
-| Border radius | `8px` / `12px` | Inputs / cards |
-| Surface background | `#f8fafc` | Collapsible headers, input backgrounds |
-| Focus ring color | `#93c5fd` | All inputs on focus |
-| Focus ring shadow | `0 0 0 3px rgba(147,197,253,0.25)` | All inputs on focus |
-| Primary text | `#0f172a` | Body copy |
-| Muted text | `#475569` / `#94a3b8` | Labels, hints, optional markers |
-| Badge background | `#e2e8f0` | Collapsible count badges |
-| Badge text | `#475569` | Collapsible count badges |
+Themes are layered on top in `src/styles/themes.css`:
+
+| Mode | How it is applied | What changes |
+|---|---|---|
+| Light (default) | no attribute | `tokens.css` as written |
+| Dark | `data-theme="dark"` on `<html>` | Token overrides for surfaces, text and borders; dark variants of the priority tints |
+| Color-blind-friendly | `data-cvd="on"` on `<html>`, with either theme | Blue/vermillion instead of green/red, a single-hue priority scale, Okabe-Ito status colors |
+
+`src/utils/themePreference.js` stores the choice in `localStorage` (`docket.appearance.theme` = `light` / `dark` / `system`, `docket.appearance.colorblind` = `on` / `off`), follows `prefers-color-scheme` when the theme is `system`, and sets the attributes. `initAppearance()` runs in `src/main.jsx` before the first render to avoid a flash. Components read the current values with `src/hooks/useAppearance.js`; **Settings → Appearance** (`AppearanceSection.jsx`) and the sun/moon button in the nav bar write them.
+
+The 1–20 priority colors in `src/Pages/priorityScale.css` encode data, not chrome, so they keep their own variables. Keep the light values unchanged; add dark and color-blind variants in `themes.css`. Text pairs must pass WCAG AA in every mode.
 
 ---
 

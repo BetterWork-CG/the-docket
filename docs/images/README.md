@@ -1,34 +1,50 @@
 # Documentation images
 
-The main [README](../../README.md), [end-user guide](../END_USER_GUIDE.md) and [Jira setup guide](../JIRA_SETUP.md) use the current mockups below. These are **documentation mockups with synthetic data and simplified layouts**, not screenshots of a live Jira connection or proof of a browser test. Labels and behavior were checked against the implementation on 2026-10-16; all mockups were redrawn on 2026-10-29 from the running app (navigation bar, panel headers, buttons, filters and the Create Jira issue modal), keeping only the controls each document needs.
+The [README](../../README.md), the [user guide](../END_USER_GUIDE.md) pages and the [gallery](../GALLERY.md) use the images below.
 
-## Current mockups
+## Screenshots (`screen-*.png`)
 
-| Visual | PNG for documentation | Editable SVG source | What it explains |
+Captured on 2026-12-10 from `pilot` (after PR 70) in headless Chrome at 1600 px wide, light theme unless the name says `-dark` or `-colorblind`. They show the real app running against **synthetic Jira data**: the made-up `DEMO` and `OPS` projects on `demo-docket.example.test` and `demo-ops.example.test`, with invented people (Alex Rivera, Sam Patel, Jordan Lee, Priya Shah, Morgan Diaz). No company issues, names, credentials or real hostnames appear. The `.example.test` hosts are not deployment configuration and are not added to the app's Jira hostname allowlist.
+
+| Image | Shows | Owning code |
+| --- | --- | --- |
+| `screen-task-management.png`, `-dark` | Header (joke ticker, Mentions of me), Today line, My Tracker line, To Do, calendar | `src/Pages/WorkWeekTasks.jsx`, `src/Pages/components/WorkWeekHeaderBanners.jsx` |
+| `screen-header-options.png` | Header options menu with **Edit header settings…** | `WorkWeekHeaderBanners.jsx` |
+| `screen-results-table.png`, `-dark`, `-colorblind` | Results table with collapsed rows tinted by P1–P20 | `src/Pages/components/JiraResultsTable.jsx`, `src/Pages/priorityScale.css` |
+| `screen-flow-report.png`, `-dark` | My Flow report: suggestions call-out, KPIs, throughput, status breakdown | `src/Components/FlowReport/` |
+| `screen-flow-suggestions.png` | Suggestions tab and Suggested Docket queries | `shared/flowSuggestions.mjs`, `src/Components/FlowReport/` |
+| `screen-duplicate-check.png` | Create Issue with the Possible existing issues panel | `src/Pages/components/CreateIssueModal.jsx` |
+| `screen-combined-work.png` | Combined Open Work across two saved sites, Managed tasks | `src/Pages/CombinedOpenWork.jsx` |
+| `screen-my-tracker.png`, `-dark` | My Tracker goals with pace status, and the To-Do list | `src/Pages/MyTracker.jsx` |
+| `screen-settings.png` | Settings page overview | `src/Pages/Settings.jsx` |
+| `screen-settings-appearance.png` | Appearance: theme and color-blind-friendly colors | `src/Pages/Settings/components/AppearanceSection.jsx` |
+| `screen-settings-header.png` | Work Week header settings | `src/Pages/Settings/components/WorkWeekHeaderSection.jsx` |
+| `screen-settings-team-data.png` | Team data with **Use team DB** off | `src/Pages/Settings/components/TeamPriorityDemoSection.jsx` |
+
+## Older mockups (`mockup-*`)
+
+These were drawn before the UI refresh and still describe the behavior correctly, but the styling is older. They were kept because the screen needs an AI provider (week plan), a hard-to-reproduce state (recovery notice), or a Gantt source (plan health).
+
+| Visual | PNG | Source | What it explains |
 | --- | --- | --- | --- |
-| Combined Work | [PNG](mockup-combined-work.png) | [SVG](mockup-combined-work.svg) | The preset, selected saved sites, expanded My Metrics and one editable Managed tasks table; List remains an alternative. |
-| Team data | [PNG](mockup-team-db-settings.png) | [SVG](mockup-team-db-settings.svg) | Three separate states: off, enabled without configuration, and connected. They are not simultaneous panels in the app. |
+| Week plan | [PNG](mockup-week-plan.png) | [SVG](mockup-week-plan.svg) | Help me plan my week: only the signed-in user's issues, ordered by suggested-order score with reasons, suggested working time, and the optional Include team priorities box. |
 | Recovery notice | [PNG](mockup-recovery-notice.png) | [SVG](mockup-recovery-notice.svg) | Dismiss acknowledges the notice without deleting or reassigning older browser data. |
-| Week plan | [PNG](mockup-week-plan.png) | [SVG](mockup-week-plan.svg) | Help me plan my week: only the signed-in user's issues, ordered by suggested-order score with reasons, suggested working time, and the optional Include team priorities box. Scores and issue keys are illustrative. |
-| Possible existing issues | [PNG](mockup-duplicate-check.png) | [SVG](mockup-duplicate-check.svg) | Create Issue duplicate check: the panel above Close/Create with Create anyway and Dismiss, and a `[label] short ask` title. |
-| Flow Report | [PNG](mockup-flow-report.png) | rendered from `src/Components/FlowReport/FlowReport.jsx` | Metrics Flow Report card: KPIs, throughput, aging, stalled items and takeaways. Synthetic issues from `shared/flowMetrics.mjs` calculations. |
-| Plan health | [PNG](mockup-gantt-plan-health.png) | rendered from `src/Components/FlowReport/GanttPlanHealth.jsx` | Gantt Plan health: on-time delivery, overdue buckets, items needing attention. Synthetic plan data. |
+| Plan health | [PNG](mockup-gantt-plan-health.png) | rendered from `src/Components/FlowReport/GanttPlanHealth.jsx` | Gantt Plan health: on-time delivery, overdue buckets, items needing attention. |
 
-All new names, issue keys, counts and `.example.test` hosts are illustrative. Example hosts are not deployment configuration or additions to the app's Jira hostname allowlist. The mockups omit some controls and spacing to keep the documented behavior readable. The recovery image is a before/after explanation, not a pixel-exact banner layout.
+## Refreshing the screenshots
 
-## Refreshing these assets
-
-1. Check visible wording and behavior against the owning components: `src/Pages/CombinedOpenWork.jsx`, `src/Pages/components/MyMetricsSection.jsx`, `src/Pages/components/JiraResultsTable.jsx`, `src/Pages/Settings/components/TeamPriorityDemoSection.jsx`, `src/AppRouter.jsx`, `src/Pages/components/WeeklyPlanPanel.jsx` (with `shared/workPriorityScore.mjs` for score values), and `src/Pages/components/CreateIssueModal.jsx`.
-2. Edit the corresponding SVG source, retaining its title/description and visible mockup label. Keep text selectable in the source. Use synthetic content; do not include personal/company issue text, account names, credentials or real hostnames.
-3. Export the SVG to a PNG with the same basename and native dimensions. On macOS, for example (or render the SVG in Chromium/Playwright at the SVG's own width and height):
+1. Start the API with a fetch stub that answers Jira requests for an `.example.test` host with synthetic issues, and point it at a throwaway data folder so your own notes and to-dos are untouched:
 
    ```sh
-   sips -s format png docs/images/mockup-team-db-settings.svg --out docs/images/mockup-team-db-settings.png
+   JIRA_BASE_URL=https://demo-docket.example.test JIRA_ALLOWED_HOSTS=demo-docket.example.test \
+   JIRA_EMAIL=alex.rivera@example.test JIRA_API_TOKEN=demo TASK_MANAGER_USER_DATA=/tmp/docket-demo \
+   node --import ./path/to/mock-fetch.mjs server/jiraProxy.mjs
+   npx vite
    ```
 
-   Run this from the repository root. SVG-capable image editors can also export the PNG; no new app dependency is required.
-4. Open each PNG at full size and at README width. Check clipping, exact warning text, disabled/enabled controls, and legibility. Update captions and alt text when the meaning changes.
-5. Commit the source, raster export and affected documentation together.
+2. Seed to-dos, tracker items and presets through the local API (`/api/todos`, `/api/tracker/*`, `/api/epic-presets`), then drive Chrome with Playwright: run JQL, set a few priorities, generate the flow report, and take element screenshots. Set `.app-nav { position: static }` first so the sticky nav does not cover element shots.
+3. Themes are stored in `localStorage` (`docket.appearance.theme` = `light` | `dark` | `system`, `docket.appearance.colorblind` = `on` | `off`); reload after changing them.
+4. Use synthetic content only. Check each image at full size and at README width, and update captions and alt text when the meaning changes.
+5. Commit the images and the documentation that uses them together.
 
-## Older screenshots
-
+To edit an older mockup, change its SVG source and export a PNG with the same basename (for example `sips -s format png docs/images/mockup-week-plan.svg --out docs/images/mockup-week-plan.png` on macOS).

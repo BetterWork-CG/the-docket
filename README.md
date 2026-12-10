@@ -12,10 +12,10 @@
 | Connect Jira, set presets and AI providers | [Jira setup](docs/JIRA_SETUP.md) |
 | Understand or change the code | [Developer guide](docs/DEVELOPER_GUIDE.md) |
 | Run the optional team database | [Team database guide](docs/TEAM_DATABASE.md) |
-| See the screens | [Screenshots and mockups](docs/GALLERY.md) |
+| See the screens | [Screenshots](docs/GALLERY.md) |
 
-![Combined Open Work documentation mockup](docs/images/mockup-combined-work.png)
-*Documentation mockup — synthetic data; simplified layout. More in the [gallery](docs/GALLERY.md).*
+![Task Management: joke ticker, Mentions of me call-out, To Do list and calendar](docs/images/screen-task-management.png)
+*Task Management with synthetic Jira data. Dark and color-blind-friendly versions, and every other screen, are in the [gallery](docs/GALLERY.md).*
 
 ---
 
@@ -37,9 +37,9 @@ The server reads credentials from its environment and authenticates requests to 
 | Project Managers | Capacity planning from Contributor Metrics entries, Gantt timelines, and stakeholder Asks | Capacity cards, `.md` / `.csv` exports, saved reports, Asks CSV |
 | Past Reports | Site archives, Combined Work reports, saved Chat replies, completed To Dos | View, copy, download, or delete local report records |
 | Chat | Natural-language Jira questions with app session context | Jira-backed answers, optional save to Past Reports |
-| Settings | Jira setup, presets, field mappings, report/chat preferences | Shared preset packs and connection checks |
+| Settings | Appearance (light, dark, color-blind-friendly), Jira setup, presets, field mappings, header banners, report/chat preferences | Shared preset packs and connection checks |
 
-**Task Management** is the daily driver. Use **Combined Open Work → Managed tasks** to edit assigned work across saved Jira entries, or **List** for a compact overview. My Metrics includes Status Report, 1:1 Prep, and PWB Review, with separate Combined Work goals and archive. Run up to ten saved JQL queries, update status or assignee, set P1–P20 priority, write notes, push notes to Jira, attach screenshots and recordings, create issues, and generate AI reports or week plans from the loaded work. A **Mentions of me** call-out in the header lists recent Jira comments and descriptions where someone @-tagged you, with a **Seen** button for each ([details](docs/user/task-management.md#header)).
+**Task Management** is the daily driver. Use **Combined Open Work → Managed tasks** to edit assigned work across saved Jira entries, or **List** for a compact overview. My Metrics includes Status Report, 1:1 Prep, and PWB Review, with separate Combined Work goals and archive. Run up to ten saved JQL queries, update status or assignee, set P1–P20 priority, write notes, push notes to Jira, attach screenshots and recordings, create issues, and generate AI reports or week plans from the loaded work. The header can show a kid-friendly **joke ticker** on top, your upcoming due dates, and a **Mentions of me** call-out that lists recent Jira comments and descriptions where someone @-tagged you, with a **Seen** button for each. Turn each on or off from **Header options**, whose last item, **Edit header settings…**, opens the matching Settings section ([details](docs/user/task-management.md#header)). **My Metrics → My Flow report** measures your own flow (throughput, lead and cycle time, aging, stalled work) and its **Suggestions** tab points out issues whose status, comments and blockers disagree, or that may need escalating ([details](docs/user/flow-report.md)).
 
 **My Tracker** is a personal logbook for non-Jira records such as training and time off. Each item can have a minimum to reach or an allowance not to exceed over a date range, and shows whether you are on pace. Export it to Excel, add it to Chat, or tick **Include My Tracker** on 1:1 Prep and PWB Review reports. It also holds the full To-Do list, where each to-do can be shown on or hidden from Task Management. Details are in the [end-user guide](docs/user/my-tracker.md).
 
@@ -53,7 +53,7 @@ The server reads credentials from its environment and authenticates requests to 
 
 **Chat** answers Jira questions using selected presets, recent Task Management JQL results, the latest Metrics snapshot, and generated reports/plans already in the session. Chat works with Anthropic, OpenAI-compatible providers, Ollama, or opt-in Rovo.
 
-**Settings** is where you configure Jira credentials checks, Epic/JQL presets, Jira date-field mappings, past-due rules, Contributor Metrics entries, Work Week header preferences, and custom Chat instructions.
+**Settings** is where you choose the **Appearance** (Light, Dark or Match system, plus an optional color-blind-friendly palette; also switchable from the sun/moon button in the top bar) and configure Jira credentials checks, Epic/JQL presets, Jira date-field mappings, past-due rules, Contributor Metrics entries, Work Week header preferences, and custom Chat instructions.
 
 ---
 

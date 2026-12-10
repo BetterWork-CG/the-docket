@@ -19,7 +19,7 @@ When **Use team DB** is on, an **Include team priorities** checkbox appears. Che
 Click **Continue →**, then **Generate week plan**. The result is a plan for the working days left in the week (starting today) using your actual issue keys. Copy, download, **Clear report** (removes the plan text from this page only), or **Start over** to reset the questions.
 
 ![Week plan with suggested order and score key](../images/mockup-week-plan.png)
-*Documentation mockup — synthetic data; simplified layout.*
+*Older documentation mockup (drawn before the UI refresh): synthetic data; simplified layout.*
 
 **What data the plan uses**
 
