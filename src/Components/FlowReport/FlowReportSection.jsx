@@ -1,9 +1,10 @@
 import React from "react";
 import { usePersistedState } from "../../Pages/hooks/usePersistedState.js";
 import { useApiConnection, OFFLINE_REASON } from "../../hooks/useApiConnection.jsx";
-import { Button, Checkbox, Dropdown, Message } from "semantic-ui-react";
+import { Button, Checkbox, Dropdown, Menu, Message } from "semantic-ui-react";
 import CollapsibleSection from "../CollapsibleSection";
 import FlowReport from "./FlowReport.jsx";
+import FlowReportSuggestions from "./FlowReportSuggestions.jsx";
 import { useReportClipboard } from "../../hooks/useReportClipboard";
 import { buildFlowReportMarkdown, buildStandaloneFlowHtml, flowReportFileName } from "../../../shared/flowMetrics.mjs";
 import flowReportCss from "./FlowReport.css?raw";
@@ -33,7 +34,9 @@ const FlowReportSection = ({
   subtitle = "Throughput, lead and cycle time, aging and stalled work for issues assigned to you, with suggested status, escalation and blocker changes",
   storageKey = "dashboard-flow-report-open",
   defaultOpen = true,
+  showSuggestions = false,
 }) => {
+  const [activeTab, setActiveTab] = React.useState("report");
   const { online } = useApiConnection();
   const [windowMonths, setWindowMonths] = usePersistedState("flow-report-window-months", 12, { siteScoped: true });
   const [loading, setLoading] = React.useState(false);
@@ -135,6 +138,16 @@ const FlowReportSection = ({
       storageKey={storageKey}
       defaultOpen={defaultOpen}
     >
+      {showSuggestions ? (
+        <Menu secondary pointing size="small" style={{ marginTop: 0 }}>
+          <Menu.Item name="Report" active={activeTab === "report"} onClick={() => setActiveTab("report")} />
+          <Menu.Item name="Suggestions" active={activeTab === "suggestions"} onClick={() => setActiveTab("suggestions")} />
+        </Menu>
+      ) : null}
+      {showSuggestions && activeTab === "suggestions" ? (
+        <FlowReportSuggestions />
+      ) : (
+      <>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
         <Dropdown selection compact options={WINDOW_OPTIONS} value={windowMonths} onChange={(_, d) => setWindowMonths(d.value)} disabled={loading} />
         {!allAssignees ? (
@@ -210,6 +223,8 @@ const FlowReportSection = ({
         <Message info size="small">
           Generate a report from your Jira work over the chosen period. Saved reports are kept in the Report Archive.
         </Message>
+      )}
+      </>
       )}
     </CollapsibleSection>
   );
