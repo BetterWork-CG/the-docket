@@ -20,6 +20,7 @@ const TaskManagerHeaderPanel = ({
   upcomingIssues,
   currentUserDisplayName,
   onRefreshUpcomingDue,
+  mentionCallout,
   fullDateLabel,
   monthLabel,
   calendarCells,
@@ -43,6 +44,7 @@ const TaskManagerHeaderPanel = ({
         upcomingIssues={upcomingIssues}
         currentUserDisplayName={currentUserDisplayName}
         onRefreshUpcomingDue={onRefreshUpcomingDue}
+        mentionCallout={mentionCallout}
       />
 
       <Grid columns={1} stackable>

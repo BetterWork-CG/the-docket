@@ -27,6 +27,7 @@ taskManager/
 │   │   ├── jiraParentCandidates.mjs # JQL → parent chain walk for Create Issue
 │   │   ├── jiraCreateIssueFields.mjs # createmeta-driven Jira create payload
 │   │   ├── jiraCommentText.mjs   # ADF → plain text; bulk latest comments
+│   │   ├── jiraMentions.mjs      # @-mention call-out: find comments/descriptions tagging you
 │   │   ├── reportArchive.mjs     # generated_reports CRUD + source filters
 │   │   ├── weeklyDigest.mjs  # Snapshot → markdown weekly digest
 │   │   └── jiraSearch*.mjs   # Jira REST helpers
@@ -37,6 +38,7 @@ taskManager/
 │       ├── dashboardRoutes.mjs    # /api/dashboard/*
 │       ├── issueMetadataRoutes.mjs# Notes + priority + start date (SQLite); Due date/MRD push to Jira
 │       ├── jiraCoreRoutes.mjs     # Health, user, fields
+│       ├── mentionRoutes.mjs      # /api/jira/mentions (@-mention call-out + seen marks)
 │       ├── jiraIssueRoutes.mjs    # Status/assignee updates, create issue
 │       └── reportRoutes.mjs       # /api/report/* + /api/plan/week
 ├── shared/
@@ -96,6 +98,7 @@ taskManager/
 │   │   │   ├── JiraResultsTable.jsx
 │   │   │   ├── cells/AssigneeCell.jsx       # Debounced Jira user search + assignee update
 │   │   │   ├── TaskManagerHeaderPanel.jsx
+│   │   │   ├── MentionsCalloutBanner.jsx    # "Mentions of me" header call-out
 │   │   │   ├── EpicFilterPanel.jsx
 │   │   │   ├── CreateIssueModal.jsx
 │   │   │   ├── JiraFilterImportModal.jsx
@@ -111,6 +114,7 @@ taskManager/
 │   │       ├── useFlash.js                  # Transient success messages
 │   │       ├── useJokeTicker.js
 │   │       ├── useUpcomingDueBanner.js
+│   │       ├── useMentionsCallout.js
 │   │       ├── useWorkWeekHeaderPreferences.js
 │   │       └── useCalendarData.js
 │   ├── Components/

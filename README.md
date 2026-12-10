@@ -39,7 +39,7 @@ The server reads credentials from its environment and authenticates requests to 
 | Chat | Natural-language Jira questions with app session context | Jira-backed answers, optional save to Past Reports |
 | Settings | Jira setup, presets, field mappings, report/chat preferences | Shared preset packs and connection checks |
 
-**Task Management** is the daily driver. Use **Combined Open Work → Managed tasks** to edit assigned work across saved Jira entries, or **List** for a compact overview. My Metrics includes Status Report, 1:1 Prep, and PWB Review, with separate Combined Work goals and archive. Run up to five saved JQL queries, update status or assignee, set P1–P20 priority, write notes, push notes to Jira, attach screenshots and recordings, create issues, and generate AI reports or week plans from the loaded work.
+**Task Management** is the daily driver. Use **Combined Open Work → Managed tasks** to edit assigned work across saved Jira entries, or **List** for a compact overview. My Metrics includes Status Report, 1:1 Prep, and PWB Review, with separate Combined Work goals and archive. Run up to five saved JQL queries, update status or assignee, set P1–P20 priority, write notes, push notes to Jira, attach screenshots and recordings, create issues, and generate AI reports or week plans from the loaded work. A **Mentions of me** call-out in the header lists recent Jira comments and descriptions where someone @-tagged you, with a **Seen** button for each ([details](docs/user/task-management.md#header)).
 
 **My Tracker** is a personal logbook for non-Jira records such as training and time off. Each item can have a minimum to reach or an allowance not to exceed over a date range, and shows whether you are on pace. Export it to Excel, add it to Chat, or tick **Include My Tracker** on 1:1 Prep and PWB Review reports. It also holds the full To-Do list, where each to-do can be shown on or hidden from Task Management. Details are in the [end-user guide](docs/user/my-tracker.md).
 
@@ -179,6 +179,7 @@ Collection is sequential with the existing Jira request timeout plus `DOCKET_EXP
 | **Past Reports** archive | Site SQLite; Combined Work uses `data/docket-combined.sqlite` | Stored locally; generation context goes to the selected AI provider |
 | Personal To Dos + completed history | `data/personal-todos.sqlite` (local file) | No |
 | My Tracker items and entries | `data/personal-todos.sqlite` (local file) | Only when you tick **Include My Tracker** on a report or press **Add to chat** |
+| @-mention "seen" marks | Site SQLite (local file) | No (mentions are read from Jira) |
 | Per-issue notes + P1–P20 priority | Site SQLite (local file) | Selected values may be sent as report/Chat context or explicitly saved to Team; notes can be pushed to Jira |
 | Start date (ad-hoc, for Gantt views) | Site SQLite (local file) | Selected planning context may be sent to AI or explicitly saved to Team |
 | Status/assignee changes | Jira (your Atlassian instance) | Yes — visible in Jira to anyone with access |

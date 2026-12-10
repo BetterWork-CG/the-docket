@@ -1215,3 +1215,11 @@ export const downloadTaskExport = async ( options, { signal } = {} ) => {
   }
   return response.blob();
 };
+
+// ─── @-mention call-out ───────────────────────────────────────────────────────
+
+export const fetchJiraMentions = async ({ days } = {}) =>
+  requestJson(`/api/jira/mentions?days=${encodeURIComponent(String(days || ""))}`);
+
+export const setJiraMentionsSeen = async (ids, seen = true) =>
+  postJson("/api/jira/mentions/seen", { ids, seen });

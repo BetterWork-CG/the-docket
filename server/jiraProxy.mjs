@@ -28,6 +28,7 @@ import { registerCombinedFlowReportRoute } from "./routes/combinedFlowReportRout
 import { registerTodoRoutes } from "./routes/todoRoutes.mjs";
 import { registerTrackerRoutes } from "./routes/trackerRoutes.mjs";
 import { registerAttachmentRoutes } from "./routes/attachmentRoutes.mjs";
+import { registerMentionRoutes } from "./routes/mentionRoutes.mjs";
 import { createLogger } from "./lib/logger.mjs";
 import { createJiraRouteContext } from "./lib/jiraRouteContext.mjs";
 import { createSavedSiteOperations } from "./lib/savedSiteOperations.mjs";
@@ -290,6 +291,7 @@ registerCombinedOpenWorkRoutes(app, routeCtx);
 registerCombinedFlowReportRoute(app, routeCtx);
 registerJiraInstanceRoutes(app, routeCtx);
 registerJiraCoreRoutes(app, routeCtx);
+registerMentionRoutes(app, routeCtx);
 registerJiraIssueRoutes(app, routeCtx);
 registerIssueMetadataRoutes(app, routeCtx);
 registerEpicWorkloadRoutes(app, routeCtx);
