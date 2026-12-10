@@ -12,6 +12,14 @@ import {
   updateEntry,
 } from "../lib/personalTracker.mjs";
 import { buildTrackerWorkbook } from "../lib/trackerWorkbook.mjs";
+import {
+  createGoal,
+  deleteGoal,
+  getProfile,
+  listGoals,
+  saveProfile,
+  updateGoal,
+} from "../lib/personalGoals.mjs";
 
 const log = createLogger("tracker");
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -105,4 +113,26 @@ export const registerTrackerRoutes = (app, { getDb }) => {
     res.setHeader("Cache-Control", "no-store");
     res.send(Buffer.from(buffer));
   }));
+
+  // Goals (with success criteria) and the About me profile share the personal database.
+  app.get("/api/tracker/goals", handle("GET goals", (req) => ({
+    items: listGoals(getDb(), { includeArchived: req.query?.includeArchived === "1" }),
+  })));
+
+  app.post("/api/tracker/goals", handle("POST goal", (req, res) => {
+    res.status(201);
+    return createGoal(getDb(), req.body);
+  }));
+
+  app.put("/api/tracker/goals/:id", handle("PUT goal", (req) =>
+    updateGoal(getDb(), parseId(req.params.id), req.body || {})));
+
+  app.delete("/api/tracker/goals/:id", handle("DELETE goal", (req) => {
+    deleteGoal(getDb(), parseId(req.params.id));
+    return { ok: true };
+  }));
+
+  app.get("/api/tracker/profile", handle("GET profile", () => getProfile(getDb())));
+
+  app.put("/api/tracker/profile", handle("PUT profile", (req) => saveProfile(getDb(), req.body || {})));
 };

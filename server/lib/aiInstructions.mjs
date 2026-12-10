@@ -107,31 +107,43 @@ export const isValidCareerReportType = (value) =>
 
 export const isValidPwbPeriod = (value) => Object.values(PWB_PERIODS).includes(value);
 
-const buildGoalsSection = ({ userGoals, companyGoals }) => {
+const buildGoalsSection = ({ userGoals, companyGoals, savedGoals = "", profile = "" }) => {
   const lines = [];
+  if (profile) {
+    lines.push("## About the person", profile.trim(), "Use this to pitch the language at their role and level and to connect the work to what they are growing toward. It is context, not evidence: never cite it as an accomplishment.");
+  }
+  if (savedGoals) {
+    if (lines.length) lines.push("");
+    lines.push("## Their goals and success criteria", savedGoals.trim());
+  }
   if (userGoals) {
-    lines.push("## Your stated goals", userGoals.trim());
+    if (lines.length) lines.push("");
+    lines.push(savedGoals ? "## Other goals or notes from them" : "## Your stated goals", userGoals.trim());
   }
   if (companyGoals) {
-    lines.push("", "## Company / team goals", companyGoals.trim());
+    if (lines.length) lines.push("");
+    lines.push("## Company / team goals", companyGoals.trim());
   }
   if (lines.length === 0) {
     return "";
   }
-  return [
-    "",
-    lines.join("\n"),
-    "",
-    userGoals && companyGoals
-      ? "Note where the work below supports these goals, and honestly flag anything that seems disconnected from them - don't force a connection that isn't there."
-      : userGoals
-        ? "Note where the work below supports this goal, and honestly flag anything that seems disconnected from it."
-        : "Note where the work below supports these team/company priorities.",
-  ].join("\n");
+  const personalGoals = Boolean(savedGoals || userGoals);
+  const guidance = [];
+  if (savedGoals) {
+    guidance.push("For each of their goals, say what the data shows against its success criteria: what moved it forward, and whether the criteria look met, on track, or not yet shown. If the data has no evidence for a goal, say so plainly (\"No evidence in this snapshot\") instead of stretching unrelated work to fit.");
+  }
+  if (personalGoals && companyGoals) {
+    guidance.push("Note where the work below supports these goals, and honestly flag anything that seems disconnected from them - don't force a connection that isn't there.");
+  } else if (userGoals && !savedGoals) {
+    guidance.push("Note where the work below supports this goal, and honestly flag anything that seems disconnected from it.");
+  } else if (companyGoals) {
+    guidance.push("Note where the work below supports these team/company priorities.");
+  }
+  return ["", lines.join("\n"), "", ...guidance].join("\n").trimEnd();
 };
 
-export const buildOneOnOneSystemPrompt = ({ label, userGoals, companyGoals }) => {
-  const goalsSection = buildGoalsSection({ userGoals, companyGoals });
+export const buildOneOnOneSystemPrompt = ({ label, userGoals, companyGoals, savedGoals, profile }) => {
+  const goalsSection = buildGoalsSection({ userGoals, companyGoals, savedGoals, profile });
   return [
     `You are helping someone prepare to discuss their work on "${label}" at Lumen with management - a direct manager, a skip-level, or another leader, in a weekly or biweekly 1:1. This is NOT a personal recap or a stand-up update - it's talking points for an upward-facing conversation about how the work is going, written FROM their perspective and FOR their own prep use.
 
@@ -156,9 +168,9 @@ Tone: direct and confident, like someone who has command of their own workload a
     .join("\n\n");
 };
 
-export const buildPwbSystemPrompt = ({ label, period, userGoals, companyGoals }) => {
+export const buildPwbSystemPrompt = ({ label, period, userGoals, companyGoals, savedGoals, profile }) => {
   const periodLabel = PWB_PERIOD_LABELS[period] || "review-period";
-  const goalsSection = buildGoalsSection({ userGoals, companyGoals });
+  const goalsSection = buildGoalsSection({ userGoals, companyGoals, savedGoals, profile });
   const periodTitlePrefix = PWB_PERIOD_TITLE_PREFIXES[period] || PWB_PERIOD_TITLE_PREFIXES[PWB_PERIODS.QUARTERLY];
   const periodGuidance = PWB_PERIOD_GUIDANCE[period] || PWB_PERIOD_GUIDANCE[PWB_PERIODS.QUARTERLY];
 

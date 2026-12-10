@@ -281,3 +281,28 @@ describe("REPORT_WRITING_STYLE_RULES", () => {
     assert.ok(Object.values(AUDIENCE_CONFIGS).every((c) => !c.instruction.includes("Writing style rules")));
   });
 });
+
+describe("saved goals and About me in career prompts", () => {
+  const savedGoals = "1. Lead the migration (Delivery)\n   - Success criteria:\n     - All services moved";
+  const profile = "- Role: Engineer\n- What I'm growing toward: Tech lead";
+
+  it("adds profile and goals with per-goal evidence guidance to 1:1 Prep", () => {
+    const prompt = buildOneOnOneSystemPrompt({ label: "NORA", userGoals: "", companyGoals: "", savedGoals, profile });
+    assert.match(prompt, /## About the person\n- Role: Engineer/);
+    assert.match(prompt, /never cite it as an accomplishment/);
+    assert.match(prompt, /## Their goals and success criteria\n1\. Lead the migration/);
+    assert.match(prompt, /No evidence in this snapshot/);
+    assert.doesNotMatch(prompt, /Your stated goals/);
+  });
+
+  it("keeps free-text goals as extra notes next to saved goals in PWB Review", () => {
+    const prompt = buildPwbSystemPrompt({ label: "NORA", period: PWB_PERIODS.YEARLY, userGoals: "Also mention mentoring", companyGoals: "", savedGoals, profile: "" });
+    assert.match(prompt, /## Other goals or notes from them\nAlso mention mentoring/);
+    assert.doesNotMatch(prompt, /About the person/);
+  });
+
+  it("is unchanged when neither saved goals nor profile are given", () => {
+    const prompt = buildPwbSystemPrompt({ label: "NORA", period: PWB_PERIODS.YEARLY, userGoals: "", companyGoals: "" });
+    assert.doesNotMatch(prompt, /About the person|Their goals and success criteria/);
+  });
+});

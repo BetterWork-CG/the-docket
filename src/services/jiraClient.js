@@ -681,6 +681,14 @@ export const createTrackerEntry = ( entry ) => sendTrackerJson( "/api/tracker/en
 export const updateTrackerEntry = ( id, patch ) => sendTrackerJson( `/api/tracker/entries/${ id }`, "PUT", patch );
 export const deleteTrackerEntry = ( id ) => requestJson( `/api/tracker/entries/${ id }`, { method: "DELETE" } );
 
+export const fetchGoals = async ( { includeArchived = false } = {} ) =>
+  ( await requestJson( `/api/tracker/goals${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
+export const createGoal = ( goal ) => sendTrackerJson( "/api/tracker/goals", "POST", goal );
+export const updateGoal = ( id, patch ) => sendTrackerJson( `/api/tracker/goals/${ id }`, "PUT", patch );
+export const deleteGoal = ( id ) => requestJson( `/api/tracker/goals/${ id }`, { method: "DELETE" } );
+export const fetchProfile = () => requestJson( "/api/tracker/profile" );
+export const saveProfile = ( profile ) => sendTrackerJson( "/api/tracker/profile", "PUT", profile );
+
 export const fetchTrackerSummary = async ( { includeArchived = false } = {} ) =>
   ( await requestJson( `/api/tracker/summary${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
 
@@ -960,6 +968,7 @@ export const generateProjectReport = async ({
   reportQueryScope,
   includeStrengthsGrowth,
   includeTracker,
+  goalIds,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -976,6 +985,7 @@ export const generateProjectReport = async ({
       reportQueryScope,
       includeStrengthsGrowth,
       ...( includeTracker ? { includeTracker: true } : {} ),
+      ...( Array.isArray( goalIds ) ? { goalIds } : {} ),
       ...( aiPath ? { aiPath } : {} ),
       ...getLocalTimestampPayload(),
     },

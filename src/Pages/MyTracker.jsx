@@ -5,6 +5,7 @@ import TodoList from "./components/TodoList";
 import CategoryForm from "./components/tracker/CategoryForm";
 import CategoryCard from "./components/tracker/CategoryCard";
 import ExportDialog from "./components/tracker/ExportDialog";
+import MyGoals from "./components/goals/MyGoals";
 import {
   createTrackerCategory,
   createTrackerEntry,
@@ -117,9 +118,13 @@ const MyTracker = () => {
   return (
     <Container fluid className="work-week-page my-tracker-page">
       <h1 className="mt-page-title">My Tracker</h1>
-      <p className="mt-page-intro">Your own records: training, time off and anything else you track. Stored only on this computer.</p>
+      <p className="mt-page-intro">Your goals and your own records: training, time off and anything else you track. Stored only on this computer.</p>
       {error ? <p className="ww-todo-error" role="alert">{error} <button type="button" onClick={() => { setError(""); void load(); }}>Retry</button></p> : null}
       {notice ? <p className="mt-notice" role="status">{notice}</p> : null}
+
+      <CollapsibleSection title="🎯 My goals" storageKey="my-tracker-goals-open" defaultOpen>
+        <MyGoals trackerSummary={summary} />
+      </CollapsibleSection>
 
       <CollapsibleSection title="⏱️ Tracking" storageKey="my-tracker-tracking-open" defaultOpen>
         <div className="mt-toolbar">

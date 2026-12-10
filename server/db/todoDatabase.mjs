@@ -64,6 +64,24 @@ export function initTrackerSchema(db) {
     );
     CREATE INDEX IF NOT EXISTS tracker_entries_category_date ON tracker_entries (category_id, entry_date);
     CREATE TABLE IF NOT EXISTS tracker_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS personal_goals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      criteria TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT '',
+      period_start TEXT,
+      period_end TEXT,
+      archived INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS personal_goal_links (
+      goal_id INTEGER NOT NULL REFERENCES personal_goals(id) ON DELETE CASCADE,
+      link_type TEXT NOT NULL CHECK (link_type IN ('tracker_category', 'jira_issue')),
+      ref TEXT NOT NULL,
+      PRIMARY KEY (goal_id, link_type, ref)
+    );
   `);
   const seeded = db.prepare("SELECT value FROM tracker_meta WHERE key = 'seeded_default_categories'").get();
   if (!seeded) {

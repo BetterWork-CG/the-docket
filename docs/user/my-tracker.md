@@ -1,6 +1,23 @@
 # My Tracker
 
-My Tracker is your personal logbook for things that are not Jira work: training hours, time off, and anything else you want to track for your own records. It also holds your full To-Do list. Everything on this page is stored only on your computer and stays the same whichever Jira site is active.
+My Tracker is your personal logbook for things that are not Jira work: your review goals, training hours, time off, and anything else you want to track for your own records. It also holds your full To-Do list. Everything on this page is stored only on your computer and stays the same whichever Jira site is active.
+
+## My goals
+
+**Add my goals** (or **Edit goals** once you have some) opens a short guided editor in two steps:
+
+1. **About you**: your role, level, team, what you work on and what you're growing toward. All optional. The 1:1 Prep and PWB Review reports use this to pitch the writing at your role and to connect your work to where you're headed. It is context only; the reports never treat it as an accomplishment.
+2. **Your goals**: the goals you'll be reviewed on, usually the ones in your PWB. For each goal:
+   - **Goal**: one line, for example "Lead the move of our build pipeline to the new platform".
+   - **How will you know it's met?**: one success criterion per line. Good criteria are things someone could check, such as "runbooks for all 5 services published" or "40 training hours by December".
+   - **Type** (optional): Delivery, Growth, Leadership, Teamwork, Customer, Quality or Other.
+   - **From / To**: the goal's period. New goals default to the current calendar year.
+   - **Related Jira issues or epics** (optional): issue keys separated by commas.
+   - **Counts toward it** (optional): tick My Tracker items that measure this goal, such as Training for a certification goal.
+
+Each goal shows as a card with its criteria, period and links. **Remove this goal** in the editor deletes it when you save.
+
+If you had typed goals into the report panel's **Your goals** box before, the editor offers to use them as a starting point, one goal per line. When you save, that box is cleared so the same goals aren't sent twice.
 
 ## Tracking
 
@@ -35,7 +52,9 @@ When a goal period ends, the card shows the final result and offers **Set the ne
 
 ## In reports
 
-The **1:1 Prep** and **PWB Review** reports in My Metrics have an **Include My Tracker** checkbox. It is off by default. When you tick it, your goal progress and the entries from the report's period (the last 14 days for 1:1 Prep; the last quarter, six months or year for PWB Review) are sent to your AI provider with the rest of the report.
+The **1:1 Prep** and **PWB Review** reports in My Metrics list your saved goals with a checkbox each (all ticked by default) and an **Edit goals** link that opens the same editor. Ticked goals, with their success criteria, are sent with the report, and the report says what the data shows against each goal, including "No evidence in this snapshot" when there is none. Your **About you** details are sent with these two reports once you've saved any. The free-text box below the goals becomes **Other goals or notes for this report** for anything else you want covered.
+
+The same reports have an **Include My Tracker** checkbox. It is off by default. When you tick it, your goal progress and the entries from the report's period (the last 14 days for 1:1 Prep; the last quarter, six months or year for PWB Review) are sent to your AI provider with the rest of the report. Goals linked to tracked items also show that item's progress when this box is ticked.
 
 ## To-Dos
 

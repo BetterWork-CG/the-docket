@@ -1,5 +1,11 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
-import { buildTrackerReportContext } from "../lib/personalTracker.mjs";
+import { buildTrackerReportContext, getTrackerSummary } from "../lib/personalTracker.mjs";
+import {
+  formatGoalsForReport,
+  formatProfileForReport,
+  getProfile,
+  selectGoalsForReport,
+} from "../lib/personalGoals.mjs";
 // Dashboard AI reports from the latest stored snapshot + configured LLM.
 
 import {
@@ -717,6 +723,26 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     }
 
     const includeTracker = Boolean(careerReportType && req.body?.includeTracker === true && getPersonalDb);
+    // Saved goals are sent only when the client names which ones (the report panel's goal
+    // checkboxes); the About me profile is sent with every 1:1 Prep / PWB Review once saved.
+    let savedGoals = "";
+    let savedGoalIds;
+    let profile = "";
+    if (careerReportType && getPersonalDb) {
+      try {
+        const personalDb = getPersonalDb();
+        if (Array.isArray(req.body?.goalIds)) {
+          const goals = selectGoalsForReport(personalDb, { ids: req.body.goalIds });
+          savedGoalIds = goals.map((goal) => goal.id);
+          savedGoals = formatGoalsForReport(goals, {
+            trackerSummary: includeTracker ? getTrackerSummary(personalDb) : null,
+          });
+        }
+        profile = formatProfileForReport(getProfile(personalDb));
+      } catch (error) {
+        log.warn("Skipped saved goals / profile", errorMessage(error));
+      }
+    }
     if (includeTracker) {
       try {
         contextLines.push("", buildTrackerReportContext(getPersonalDb(), { reportType: careerReportType, pwbPeriod }));
@@ -732,12 +758,12 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       reportQueryScope: req.body?.reportQueryScope, coverage: summary.notices || [], timestamp: new Date().toISOString(),
     } : {}) };
     if (careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE) {
-      systemPromptBase = buildOneOnOneSystemPrompt({ label, userGoals, companyGoals });
+      systemPromptBase = buildOneOnOneSystemPrompt({ label, userGoals, companyGoals, savedGoals, profile });
       archiveReportType = "work_week_one_on_one";
       archiveMeta.userGoals = userGoals || undefined;
       archiveMeta.companyGoals = companyGoals || undefined;
     } else if (careerReportType === CAREER_REPORT_TYPES.PWB) {
-      systemPromptBase = buildPwbSystemPrompt({ label, period: pwbPeriod, userGoals, companyGoals });
+      systemPromptBase = buildPwbSystemPrompt({ label, period: pwbPeriod, userGoals, companyGoals, savedGoals, profile });
       archiveReportType = "work_week_pwb_review";
       archiveMeta.pwbPeriod = pwbPeriod;
       archiveMeta.userGoals = userGoals || undefined;
@@ -749,6 +775,8 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       systemPromptBase,
       "Base your report ONLY on the data provided. Do not invent metrics or names.",
     ];
+    if (savedGoalIds?.length) archiveMeta.goalIds = savedGoalIds;
+    if (profile) archiveMeta.includeProfile = true;
     if (includeStrengthsGrowth) {
       systemParts.push(STRENGTHS_GROWTH_INSTRUCTION);
       archiveMeta.includeStrengthsGrowth = true;

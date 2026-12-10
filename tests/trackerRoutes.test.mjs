@@ -123,3 +123,26 @@ test("export returns a workbook with Summary and Entries sheets", async () => {
     assert.ok(entries.autoFilter);
   });
 });
+
+test("goals and profile routes round-trip and validate", async () => {
+  await withServer(async ({ request }) => {
+    const created = await request("/api/tracker/goals", json("POST", { title: "Improve on-call runbooks", criteria: "5 runbooks updated", links: [{ type: "jira_issue", ref: "ops-1" }] }));
+    assert.equal(created.status, 201);
+    const goal = await created.json();
+    assert.deepEqual(goal.links, [{ type: "jira_issue", ref: "OPS-1" }]);
+    const bad = await request("/api/tracker/goals", json("POST", { title: "" }));
+    assert.equal(bad.status, 400);
+    assert.match((await bad.json()).error, /Goal is required/);
+    const put = await request(`/api/tracker/goals/${goal.id}`, json("PUT", { criteria: "6 runbooks updated" }));
+    assert.equal((await put.json()).criteria, "6 runbooks updated");
+    assert.equal((await (await request("/api/tracker/goals")).json()).items.length, 1);
+    assert.equal((await request(`/api/tracker/goals/${goal.id}`, { method: "DELETE" })).status, 200);
+    assert.equal((await request(`/api/tracker/goals/${goal.id}`, { method: "DELETE" })).status, 404);
+
+    const saved = await request("/api/tracker/profile", json("PUT", { role: "Engineer", growingToward: "Tech lead" }));
+    assert.equal((await saved.json()).role, "Engineer");
+    const profile = await (await request("/api/tracker/profile")).json();
+    assert.equal(profile.growingToward, "Tech lead");
+    assert.equal(profile.team, "");
+  });
+});
