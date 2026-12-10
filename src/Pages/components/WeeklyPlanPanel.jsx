@@ -1,4 +1,5 @@
 import { fetchJiraMyself } from "../../services/jiraClient.js";
+import { FiCalendar } from "react-icons/fi";
 import { getSiteContext } from "../../utils/siteContextStore.js";
 import React from "react";
 import { Button } from "semantic-ui-react";
@@ -238,7 +239,7 @@ const WeeklyPlanPanel = ({ jqlRuns, jiraRowPriorities, localRowPriorities, teamE
   };
 
   return (
-    <CollapsibleSection title="🗓️ Help me plan my week" storageKey={WEEKLY_PLAN_KEY}>
+    <CollapsibleSection title="Help me plan my week" icon={<FiCalendar />} storageKey={WEEKLY_PLAN_KEY}>
       <div className="ww-weekly-plan-body">
         {!hasRuns ? (
           <p className="ww-plan-intro">Run JQL queries first to load your tasks, then generate a week plan.</p>

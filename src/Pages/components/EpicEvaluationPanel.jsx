@@ -1,4 +1,5 @@
 import React from "react";
+import { FiTarget } from "react-icons/fi";
 import { Button, Form, Message, Segment } from "semantic-ui-react";
 import CollapsibleSection from "../../Components/CollapsibleSection";
 import StatusPieChart from "../../Components/StatusPieChart";
@@ -95,7 +96,8 @@ const EpicEvaluationPanel = ({ presets = [], onEpicLoaded, onEpicCleared }) => {
   return (
     <Segment className="epic-eval-panel">
       <CollapsibleSection
-        title="🎯 Evaluate an Epic"
+        title="Evaluate an Epic"
+        icon={<FiTarget />}
         storageKey="chat-epic-evaluation"
         persistKeyPrefix="chat-"
         defaultOpen={true}

@@ -1,0 +1,89 @@
+/* ── Semantic UI theme layer ───────────────────────────────────────────────
+   Loaded after semantic.min.css. Restyles Semantic components from the design
+   tokens without changing their markup or behavior.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* One typeface everywhere. Semantic hard-codes Lato on most .ui elements;
+   icon fonts (i.icon) are left alone. */
+body,
+h1, h2, h3, h4, h5,
+body .ui:not(i):not(.icon),
+body .ui.header,
+body .ui.button,
+body .ui.menu,
+body .ui.message,
+body .ui.table,
+body .ui.dropdown .menu > .item {
+  font-family: var(--font-sans);
+}
+
+body input,
+body textarea,
+body select,
+body button,
+body .ui.input > input,
+body .ui.form input,
+body .ui.form textarea,
+body .ui.form select {
+  font-family: var(--font-sans) !important;
+}
+
+/* Primary buttons use the accessible brand shade. */
+body .ui.primary.button,
+body .ui.blue.button {
+  background-color: var(--color-brand-strong);
+  color: #fff;
+}
+
+body .ui.primary.button:hover,
+body .ui.primary.button:focus,
+body .ui.blue.button:hover,
+body .ui.blue.button:focus {
+  background-color: var(--color-brand-deep);
+  color: #fff;
+}
+
+body .ui.button {
+  border-radius: var(--radius-md);
+  font-weight: 600;
+}
+
+/* Inputs, dropdowns and segments: token borders and radius. */
+body .ui.input > input,
+body .ui.form input:not([type="checkbox"]):not([type="radio"]),
+body .ui.form textarea,
+body .ui.selection.dropdown {
+  border-color: var(--color-line-strong);
+  border-radius: var(--radius-md);
+}
+
+body .ui.input > input:focus,
+body .ui.form input:focus,
+body .ui.form textarea:focus,
+body .ui.selection.active.dropdown,
+body .ui.selection.dropdown:focus {
+  border-color: var(--color-brand);
+  box-shadow: var(--focus-ring);
+}
+
+body .ui.segment {
+  border-color: var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+body .ui.header {
+  color: var(--color-ink);
+  letter-spacing: -0.01em;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}

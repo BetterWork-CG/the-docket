@@ -224,7 +224,7 @@ const Chat = () => {
   return (
     <Container className="chat-page">
       <Header as="h1" className="chat-page-header">
-        <span className="chat-page-header-icon" aria-hidden="true">💬</span> Chat
+        Chat
       </Header>
       <p className="ww-copy">
         Ask questions about selected epics, your Work Week JQL results, dashboard metrics, and any

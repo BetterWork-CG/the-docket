@@ -1,4 +1,5 @@
 import { COMBINED_REPORT_CONTEXT, combinedReportRunKey, buildCombinedReportSummary, loadCombinedReportHistory } from "../combinedWorkReports.js";
+import { FiFileText } from "react-icons/fi";
 import { buildSummaryFromIssues, monthsAgoDateString } from "../reportSummary.js";
 import { getSiteContext } from "../../utils/siteContextStore.js";
 import React from "react";
@@ -336,7 +337,7 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   };
 
   return (
-    <CollapsibleSection title={combined ? "📄 Combined Work Report" : "📄 Project Report"}>
+    <CollapsibleSection title={combined ? "Combined Work Report" : "Project Report"} icon={<FiFileText />}>
       {coverageNotices.length > 0 ? (
         <p role="status">Incomplete coverage: {coverageNotices.join("; ")}. Reports retain these notices.</p>
       ) : null}

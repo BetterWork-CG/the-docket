@@ -6,7 +6,7 @@
   display: block;
   margin-bottom: 0.35rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--color-text-2);
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown {
@@ -19,14 +19,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   background: #fff;
-  color: #0f172a;
+  color: var(--color-ink);
   padding: 0.55rem 0.7rem;
   cursor: pointer;
   text-align: left;
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown-trigger:disabled {
@@ -35,8 +35,8 @@
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown-caret {
-  font-size: 0.9rem;
-  color: #64748b;
+  font-size: var(--text-sm);
+  color: var(--color-muted-2);
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown-menu {
@@ -64,11 +64,11 @@
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  color: #1e293b;
+  color: var(--color-ink-2);
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown-option:hover {
-  background: #f8fafc;
+  background: var(--color-canvas);
 }
 
 .ww-epic-filter-panel .ww-epic-dropdown-option.is-selected {
@@ -81,11 +81,11 @@
 
 .ww-epic-filter-panel .ww-epic-dropdown-group-label {
   padding: 0.45rem 0.45rem 0.2rem;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--color-muted-2);
 }
 
 .ww-epic-filter-panel .ww-epic-selected-chips {
@@ -100,10 +100,10 @@
   align-items: center;
   gap: 0.35rem;
   border-radius: 999px;
-  background: #e8f5fd;
-  color: #0c93d9;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
   padding: 0.2rem 0.6rem;
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
 }
 
 .ww-epic-filter-panel .ww-epic-chip-remove {
@@ -113,7 +113,7 @@
   cursor: pointer;
   padding: 0;
   line-height: 1;
-  font-size: 1rem;
+  font-size: var(--text-md);
 }
 
 @media (max-width: 700px) {

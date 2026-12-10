@@ -4,6 +4,7 @@ import "./collapsible.css";
 
 const CollapsibleSection = ({
   title,
+  icon,
   subtitle,
   badge,
   storageKey,
@@ -26,7 +27,10 @@ const CollapsibleSection = ({
         aria-expanded={isOpen}
       >
         <span className="app-collapsible-title-wrap">
-          <span className="app-collapsible-title">{title}</span>
+          <span className="app-collapsible-title">
+            {icon ? <span className="app-collapsible-icon" aria-hidden="true">{icon}</span> : null}
+            {title}
+          </span>
           {subtitle ? <span className="app-collapsible-subtitle">{subtitle}</span> : null}
         </span>
         {badge != null ? <span className="app-collapsible-badge">{badge}</span> : null}

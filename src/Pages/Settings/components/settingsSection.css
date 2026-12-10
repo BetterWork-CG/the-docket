@@ -30,20 +30,20 @@
 .settings-section-title {
   display: block;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: var(--text-md);
   color: #0F3133;
 }
 
 .settings-section-description {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   color: #5f767a;
   font-weight: 400;
   margin-top: 0.15rem;
 }
 
 .settings-section-chevron {
-  font-size: 1rem;
+  font-size: var(--text-md);
   color: #5f767a;
   display: inline-block;
   transition: transform 0.18s;
@@ -82,9 +82,9 @@
   gap: 0.35rem;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: #e8f5fd;
-  color: #0c93d9;
-  font-size: 0.82rem;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-size: var(--text-xs);
 }
 
 .settings-name-chip-remove {
@@ -92,7 +92,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: var(--text-md);
   line-height: 1;
   padding: 0;
 }

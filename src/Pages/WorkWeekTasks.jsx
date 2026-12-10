@@ -1,5 +1,5 @@
 import React from "react";
-import { FiDownload } from "react-icons/fi";
+import { FiDownload, FiLayers } from "react-icons/fi";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Container, Divider } from "semantic-ui-react";
 import "./workWeekTaskElements.css";
@@ -522,7 +522,7 @@ const WorkWeekTasks = () => {
           }
         />
 
-        <CollapsibleSection title="🗂️ The Docket" storageKey={TASK_MANAGER_KEY} defaultOpen>
+        <CollapsibleSection title="The Docket" icon={<FiLayers />} storageKey={TASK_MANAGER_KEY} defaultOpen>
           <JqlControlsPanel
             epicPresets={epicPresets}
             epicPresetsLoading={epicPresetsLoading}

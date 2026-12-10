@@ -1,4 +1,5 @@
 import React from "react";
+import { FiClock, FiCheckSquare } from "react-icons/fi";
 import { Container } from "semantic-ui-react";
 import CollapsibleSection from "../Components/CollapsibleSection";
 import TodoList from "./components/TodoList";
@@ -121,7 +122,7 @@ const MyTracker = () => {
       {error ? <p className="ww-todo-error" role="alert">{error} <button type="button" onClick={() => { setError(""); void load(); }}>Retry</button></p> : null}
       {notice ? <p className="mt-notice" role="status">{notice}</p> : null}
 
-      <CollapsibleSection title="⏱️ Tracking" storageKey="my-tracker-tracking-open" defaultOpen>
+      <CollapsibleSection title="Tracking" icon={<FiClock />} storageKey="my-tracker-tracking-open" defaultOpen>
         <div className="mt-toolbar">
           <button type="button" className="mt-button mt-button-primary" onClick={() => setAdding(true)} disabled={adding}>+ Track something new</button>
           <button type="button" className="mt-button" onClick={addToChat} disabled={!active.length}>Add to chat</button>
@@ -187,7 +188,7 @@ const MyTracker = () => {
         </div>
       </CollapsibleSection>
 
-      <CollapsibleSection title="✅ To-Dos" storageKey="my-tracker-todos-open" defaultOpen>
+      <CollapsibleSection title="To-Dos" icon={<FiCheckSquare />} storageKey="my-tracker-todos-open" defaultOpen>
         <p className="mt-card-meta">Tick “On Task Mgmt” for the to-dos you also want on the Task Management page.</p>
         <div className="ww-reminders-block">
           <TodoList mode="all" />

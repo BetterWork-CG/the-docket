@@ -9,7 +9,7 @@
   --fr-line: #d8deea;
   --fr-ink: #1b2333;
   --fr-muted: #5b6780;
-  --fr-blue: #0c93d9;
+  --fr-blue: var(--color-brand);
   --fr-green: #17b8b0;
   --fr-amber: #f2c200;
   --fr-orange: #fb9429;

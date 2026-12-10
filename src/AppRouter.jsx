@@ -5,6 +5,7 @@ import { createHashRouter, Outlet, NavLink, Navigate } from "react-router-dom";
 import { FiSettings } from "react-icons/fi";
 import Errors from "./Pages/Errors.jsx";
 import "semantic-ui-css/semantic.min.css";
+import "./styles/semantic-theme.css";
 import "./AppRouter.css";
 import BackgroundJobIndicator from "./Components/BackgroundJobIndicator.jsx";
 import JiraInstanceSwitcher from "./Components/JiraInstanceSwitcher.jsx";
