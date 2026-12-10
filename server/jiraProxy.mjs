@@ -29,6 +29,7 @@ import { registerTodoRoutes } from "./routes/todoRoutes.mjs";
 import { registerTrackerRoutes } from "./routes/trackerRoutes.mjs";
 import { registerAttachmentRoutes } from "./routes/attachmentRoutes.mjs";
 import { registerMentionRoutes } from "./routes/mentionRoutes.mjs";
+import { registerJokeRoutes } from "./routes/jokeRoutes.mjs";
 import { createLogger } from "./lib/logger.mjs";
 import { createJiraRouteContext } from "./lib/jiraRouteContext.mjs";
 import { createSavedSiteOperations } from "./lib/savedSiteOperations.mjs";
@@ -82,7 +83,7 @@ app.use((_req, res, next) => {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' blob: data:", "media-src 'self' blob: data:",
-    "connect-src 'self' https://icanhazdadjoke.com https://v2.jokeapi.dev",
+    "connect-src 'self'",
     "frame-src 'self' blob:", "object-src 'none'", "base-uri 'none'",
     "form-action 'self'", "frame-ancestors 'none'",
   ].join("; "));
@@ -306,6 +307,7 @@ registerDashboardRoutes(app, routeCtx);
 registerReportRoutes(app, routeCtx);
 registerChatRoutes(app, routeCtx);
 registerDatabricksRoutes(app, routeCtx);
+registerJokeRoutes(app);
 
 // ─── Static (production packaged build) ──────────────────────────────────────
 

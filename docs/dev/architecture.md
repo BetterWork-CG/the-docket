@@ -83,6 +83,10 @@ The filter uses **exact display name matching** (case-insensitive), with a secon
 
 `GET /api/jira/mentions` resolves the current user with `/rest/api/3/myself`, then runs `(comment ~ currentUser() OR description ~ currentUser()) AND updated >= -Nd AND statusCategory != Done` (up to 100 issues). Jira's text search cannot filter by comment date and can match loosely, so the server reads each candidate's comments (5 at a time, newest 100 per issue) and keeps only comments whose ADF body contains a `mention` node with the user's `accountId`, written by someone else inside the lookback window. A description counts when it contains that mention node, the issue was updated inside the window, and the reporter is someone else. Seen marks live in the site SQLite `mention_seen` table.
 
+### Joke ticker (`useJokeTicker.js`, `server/lib/jokeFeed.mjs`)
+
+The renderer never calls a joke site. `GET /api/jokes` asks JokeAPI for up to 10 single-line jokes from the Programming, Misc and Pun categories with `safe-mode` and `blacklistFlags=nsfw,religious,political,racist,sexist,explicit`, then drops any joke still marked unsafe, flagged, Dark, or over 240 characters. If JokeAPI fails or returns nothing, it tries one clean joke from icanhazdadjoke. Results are cached for 30 minutes and shared by every window (JokeAPI allows 120 requests a minute per client); after a failure the server keeps the last good jokes and waits 5 minutes before trying again. `useJokeTicker.js` mixes the returned lines with its built-in jokes, so the ticker still works offline. Because of this, the CSP `connect-src` is `'self'` only. Tests: `tests/jokeFeed.test.mjs`.
+
 `src/Pages/hooks/useMentionsCallout.js` loads the list when the banner is enabled, re-checks every 15 minutes, and updates seen marks optimistically. `MentionsCalloutBanner.jsx` renders inside `WorkWeekHeaderBanners`. Banner on/off, open/collapsed, lookback days and **Show seen** are part of the `workWeekTasksHeaderPreferences` localStorage preference (`useWorkWeekHeaderPreferences.js`). Tests: `tests/jiraMentions.test.mjs`, `tests/mentionRoutes.test.mjs`.
 
 ---

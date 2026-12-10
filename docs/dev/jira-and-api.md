@@ -24,6 +24,7 @@ All routes mounted by `server/jiraProxy.mjs`.
 | GET | `/api/jira/myself` | Current user info |
 | GET | `/api/jira/mentions?days=7\|14\|30\|90` | Recent comments/descriptions that @-tag the current user (others only, not-Done issues), newest first, each with `seen` from `mention_seen`. Returns `{ days, items, truncated, failedIssues, candidateIssues, refreshedAt }` |
 | POST | `/api/jira/mentions/seen` | Mark mention ids seen (body: `{ ids: [...], seen?: boolean }`; `seen: false` marks them new again) |
+| GET | `/api/jokes` | Joke ticker lines from JokeAPI (safe mode, all blacklist flags), cached 30 min server-side; icanhazdadjoke backup. Always 200: `{ jokes, source, fetchedAt }`, with `jokes: []` when offline |
 | GET | `/api/jira/fields` | All Jira fields |
 | GET/POST | `/api/jira/search` | JQL search (POST body or GET query). Optional `includeDescription: true` adds plain-text descriptions (≤500 chars) for the duplicate check |
 | POST | `/api/jira/search/all` | Paginated JQL until `maxTotal` (cap 5000) |
