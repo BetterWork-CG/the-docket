@@ -689,6 +689,11 @@ export const deleteGoal = ( id ) => requestJson( `/api/tracker/goals/${ id }`, {
 export const fetchProfile = () => requestJson( "/api/tracker/profile" );
 export const saveProfile = ( profile ) => sendTrackerJson( "/api/tracker/profile", "PUT", profile );
 
+// Settings > Connect an AI tool (The Docket MCP server).
+export const fetchMcpStatus = () => requestJson( "/api/tracker/mcp" );
+export const createMcpKey = () => requestJson( "/api/tracker/mcp/key", { method: "POST" } );
+export const revokeMcpKey = () => requestJson( "/api/tracker/mcp/key", { method: "DELETE" } );
+
 export const fetchPraiseTypes = async ( { includeArchived = false } = {} ) =>
   ( await requestJson( `/api/tracker/praise-types${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
 export const createPraiseType = ( type ) => sendTrackerJson( "/api/tracker/praise-types", "POST", type );

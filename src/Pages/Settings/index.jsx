@@ -20,6 +20,7 @@ import ChatAssistantSection from "./components/ChatAssistantSection";
 import JiraInstancesSection from "./components/JiraInstancesSection";
 import TeamPriorityImportSection from "./components/TeamPriorityImportSection";
 import TeamPriorityDemoSection from "./components/TeamPriorityDemoSection";
+import ConnectAiToolSection from "./components/ConnectAiToolSection";
 
 const Settings = () => {
   const { presets: epicPresets, reloadPresets } = useEpicFilters();
@@ -129,6 +130,8 @@ const Settings = () => {
       <TeamPriorityDemoSection />
 
       <ChatAssistantSection settings={settings} setSettings={setSettings} chatStatus={chatStatus} onError={setError} />
+
+      <ConnectAiToolSection />
     </Container>
   );
 };

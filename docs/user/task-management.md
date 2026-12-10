@@ -136,4 +136,4 @@ It's plain text with no AI. **Polish with AI** tidies it (and sends it to your A
 
 - **+ Draft an update**: enter the issue key and paste what you did: a list of commits (for example from `git log --oneline`), a pull or merge request description, your notes, or a summary from an AI coding assistant. The Docket reads the issue's summary and status, drafts a short update (what changed, where it stands, what's next) and adds it to the list. Obvious secrets such as tokens and passwords are removed before the text is sent to your AI provider.
 - Each update can be edited in place. **Save edits** keeps your changes; **Post to Jira** adds it as a comment on the issue; **Dismiss** removes it from the list.
-- Updates sent by an AI tool connected to The Docket appear here too, labeled with the tool's name, and always wait for your review.
+- Updates sent by an AI tool connected to The Docket appear here too, labeled with the tool's name, and always wait for your review. See [Connect an AI tool](connect-ai-tool.md).

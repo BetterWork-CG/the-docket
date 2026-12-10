@@ -1,16 +1,10 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
 import { createLogger, errorMessage } from "../lib/logger.mjs";
-import { isIsoDate, listCategories, listEntries, localToday } from "../lib/personalTracker.mjs";
-import { listPraise } from "../lib/personalPraise.mjs";
-import { formatProfileForReport, getProfile, listGoals } from "../lib/personalGoals.mjs";
-import { listEodNotes, saveEodNote } from "../lib/eodNotes.mjs";
-import {
-  addDays,
-  buildEndOfDayMarkdown,
-  buildWeekInReviewMarkdown,
-  collectJiraActivity,
-  weekRange,
-} from "../lib/workActivity.mjs";
+import { isIsoDate, localToday } from "../lib/personalTracker.mjs";
+import { formatProfileForReport, getProfile } from "../lib/personalGoals.mjs";
+import { saveEodNote } from "../lib/eodNotes.mjs";
+import { addDays, buildEndOfDayMarkdown, weekRange } from "../lib/workActivity.mjs";
+import { buildWeekMarkdownFor, collectActivityForRange, todosBetween, todosDueBy } from "../lib/weekReview.mjs";
 import { buildReviewPolishSystemPrompt, REVIEW_POLISH_KINDS } from "../lib/aiInstructions.mjs";
 import { insertGeneratedReport, REPORT_SOURCES } from "../lib/reportArchive.mjs";
 
@@ -21,16 +15,6 @@ const MARKDOWN_MAX = 20000;
 export const WEEK_IN_REVIEW_TYPE = "week_in_review";
 
 const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
-
-const todosBetween = (db, from, to) => db
-  .prepare("SELECT text, completed_at FROM todos WHERE done = 1 AND completed_at >= ? AND completed_at <= ? ORDER BY completed_at ASC")
-  .all(from, `${to}~`)
-  .map((row) => ({ text: row.text, completedAt: String(row.completed_at || "").slice(0, 10) }));
-
-const todosDueBy = (db, date) => db
-  .prepare("SELECT text, due_date FROM todos WHERE done = 0 AND due_date != '' AND due_date <= ? ORDER BY due_date ASC LIMIT 10")
-  .all(date)
-  .map((row) => ({ text: row.text, dueDate: row.due_date }));
 
 const cleanMarkdown = (value) => {
   const text = String(value ?? "").trim();
@@ -54,15 +38,9 @@ export const registerReviewRoutes = (app, context) => {
   });
 
   const activityFor = async (req, res, range) => {
-    const { runJiraSearchRequest, jiraRequest, ensureEnvOrRespond, resolveCurrentJiraUser } = getRequestOperationContext(req, context);
-    if (!ensureEnvOrRespond(res)) return null;
-    const me = await resolveCurrentJiraUser();
-    return collectJiraActivity({
-      ...range,
-      accountId: String(me?.accountId || ""),
-      runJiraSearchRequest: (jql, paging) => runJiraSearchRequest({ jql, ...paging }),
-      jiraRequest,
-    });
+    const operation = getRequestOperationContext(req, context);
+    if (!operation.ensureEnvOrRespond(res)) return null;
+    return collectActivityForRange(operation, range);
   };
 
   app.get("/api/review/week", handle("Week in review", async (req, res) => {
@@ -70,16 +48,7 @@ export const registerReviewRoutes = (app, context) => {
     const range = weekRange(start);
     const activity = await activityFor(req, res, range);
     if (!activity) return undefined;
-    const personal = getPersonalDb();
-    const markdown = buildWeekInReviewMarkdown({
-      activity,
-      goals: listGoals(personal),
-      todosDone: todosBetween(personal, range.from, range.to),
-      trackerEntries: listEntries(personal, range),
-      trackerCategories: listCategories(personal, { includeArchived: true }),
-      praise: listPraise(personal, range),
-      eodNotes: listEodNotes(personal, range),
-    });
+    const markdown = buildWeekMarkdownFor(getPersonalDb(), range, activity);
     const { getDb } = getRequestOperationContext(req, context);
     const saved = getDb().prepare(`SELECT id, created_at FROM generated_reports WHERE report_type = ?
       AND json_extract(meta_json, '$.weekStart') = ? ORDER BY id DESC LIMIT 1`).get(WEEK_IN_REVIEW_TYPE, range.from);

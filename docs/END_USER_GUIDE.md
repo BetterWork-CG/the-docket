@@ -9,6 +9,7 @@ This guide covers how to use the app day-to-day. No programming knowledge needed
 | [Getting started](user/getting-started.md) | Run The Docket in the browser, the tabs, and Settings. |
 | [Task Management — daily driver](user/task-management.md) | The Task Management screen: header (including the **Mentions of me** call-out), The Docket card, My Metrics and the results table. |
 | [My Tracker](user/my-tracker.md) | Training, time off and your own tracked items, goals and pace, export, and the shared To-Do list. |
+| [Connect an AI tool](user/connect-ai-tool.md) | Let Claude, Copilot or Cursor read your open work and goals, add To-Dos, time and praise, and queue task updates for your review. |
 | [Help me plan my week](user/week-plan.md) | Help me plan my week: scope, questions, scoring and the score key. |
 | [Create Issue](user/create-issue.md) | Create Issue: presets, duplicate check, title format and AI Draft. |
 | [Combined Open Work](user/combined-work.md) | Combined Open Work across several Jira sites. |

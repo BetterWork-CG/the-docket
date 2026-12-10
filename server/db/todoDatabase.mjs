@@ -101,6 +101,13 @@ export function initTrackerSchema(db) {
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS praise_entries_received ON praise_entries (received_date);
+    CREATE TABLE IF NOT EXISTS mcp_activity (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      tool TEXT NOT NULL,
+      detail TEXT NOT NULL DEFAULT '',
+      ok INTEGER NOT NULL DEFAULT 1
+    );
     CREATE TABLE IF NOT EXISTS eod_notes (
       note_date TEXT PRIMARY KEY,
       text TEXT NOT NULL,
