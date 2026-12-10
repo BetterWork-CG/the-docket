@@ -91,7 +91,7 @@ test("the real API server applies production CSP to HTML and fallback applicatio
     const directives = assertPolicy(response.headers.get("content-security-policy"));
     assert.deepEqual(directives["script-src"], ["'self'"]);
     assert.equal(directives["connect-src"].some((source) => /^wss?:/.test(source)), false);
-    assert.ok(directives["connect-src"].includes("https://icanhazdadjoke.com"));
-    assert.ok(directives["connect-src"].includes("https://v2.jokeapi.dev"));
+    // Jokes are fetched server-side (/api/jokes), so the renderer may connect only to the app itself.
+    assert.deepEqual(directives["connect-src"], ["'self'"]);
   }
 });

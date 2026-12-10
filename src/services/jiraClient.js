@@ -101,7 +101,7 @@ const siteHeaders = ( context ) => context?.kind === "combined-work" ? {
 
 const requestJson = async ( path, options = {} ) => {
   // Personal data (to-dos, My Tracker) is site-independent: no site headers, never queued behind site saves.
-  if ( path === "/api/health" || /^\/api\/(?:todos|tracker)(?:[/?]|$)/.test( path ) ) return requestJsonNow( path, options );
+  if ( path === "/api/health" || /^\/api\/(?:todos|tracker|jokes)(?:[/?]|$)/.test( path ) ) return requestJsonNow( path, options );
   const context = options.siteContext || await initializeSiteContext();
   const method = options.method || "GET";
   const registryMutation = path.startsWith( "/api/jira/instances" ) && method !== "GET" && !path.endsWith( "/test" );
@@ -1223,3 +1223,7 @@ export const fetchJiraMentions = async ({ days } = {}) =>
 
 export const setJiraMentionsSeen = async (ids, seen = true) =>
   postJson("/api/jira/mentions/seen", { ids, seen });
+
+// ─── Joke ticker ─────────────────────────────────────────────────────────────
+
+export const fetchTickerJokes = async () => requestJson("/api/jokes", { timeoutMs: 10000 });

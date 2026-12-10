@@ -14,7 +14,7 @@ const developmentCsp = (devPort) => [
   "font-src 'self' data: https://fonts.gstatic.com",
   `img-src 'self' blob: data: http://127.0.0.1:${apiPort} http://localhost:${apiPort}`,
   "media-src 'self' blob: data:",
-  `connect-src 'self' http://127.0.0.1:${apiPort} http://localhost:${apiPort} ws://localhost:${devPort} ws://127.0.0.1:${devPort} https://icanhazdadjoke.com https://v2.jokeapi.dev`,
+  `connect-src 'self' http://127.0.0.1:${apiPort} http://localhost:${apiPort} ws://localhost:${devPort} ws://127.0.0.1:${devPort}`,
   `frame-src 'self' blob: http://127.0.0.1:${apiPort} http://localhost:${apiPort}`,
   "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"
 ].join('; ')

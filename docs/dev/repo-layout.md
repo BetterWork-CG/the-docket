@@ -28,6 +28,7 @@ taskManager/
 │   │   ├── jiraCreateIssueFields.mjs # createmeta-driven Jira create payload
 │   │   ├── jiraCommentText.mjs   # ADF → plain text; bulk latest comments
 │   │   ├── jiraMentions.mjs      # @-mention call-out: find comments/descriptions tagging you
+│   │   ├── jokeFeed.mjs          # Joke ticker: cached safe-mode JokeAPI fetch + backup source
 │   │   ├── reportArchive.mjs     # generated_reports CRUD + source filters
 │   │   ├── weeklyDigest.mjs  # Snapshot → markdown weekly digest
 │   │   └── jiraSearch*.mjs   # Jira REST helpers
@@ -39,6 +40,7 @@ taskManager/
 │       ├── issueMetadataRoutes.mjs# Notes + priority + start date (SQLite); Due date/MRD push to Jira
 │       ├── jiraCoreRoutes.mjs     # Health, user, fields
 │       ├── mentionRoutes.mjs      # /api/jira/mentions (@-mention call-out + seen marks)
+│       ├── jokeRoutes.mjs         # /api/jokes (joke ticker feed)
 │       ├── jiraIssueRoutes.mjs    # Status/assignee updates, create issue
 │       └── reportRoutes.mjs       # /api/report/* + /api/plan/week
 ├── shared/

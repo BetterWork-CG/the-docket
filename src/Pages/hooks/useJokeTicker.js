@@ -1,19 +1,7 @@
 import React from "react";
+import { fetchTickerJokes } from "../../services/jiraClient";
 
 const TEN_MINUTES_MS = 10 * 60 * 1000;
-
-const JOKE_FETCH_SOURCES = [
-  {
-    url: "https://icanhazdadjoke.com/",
-    headers: { Accept: "application/json" },
-    extract: (data) => String(data?.joke || "").trim(),
-  },
-  {
-    url: "https://v2.jokeapi.dev/joke/Programming?safe-mode&type=single",
-    headers: { Accept: "application/json" },
-    extract: (data) => String(data?.joke || "").trim(),
-  },
-];
 
 const JOKE_TICKER_ITEMS = [
   "Manager mode: turning coffee into completed tickets.",
@@ -48,25 +36,18 @@ export const useJokeTicker = (enabled = true) => {
     return [...apiJokes, ...JOKE_TICKER_ITEMS];
   }, [apiJokes]);
 
+  // The API server fetches from JokeAPI (safe mode, all blacklist flags) and caches the result;
+  // if it has nothing, the ticker keeps showing the built-in jokes above.
   const fetchApiJokes = React.useCallback(async () => {
-    const nextApiJokes = [];
-
-    for (const source of JOKE_FETCH_SOURCES) {
-      try {
-        const response = await fetch(source.url, { headers: source.headers });
-        if (!response.ok) {
-          continue;
-        }
-
-        const data = await response.json();
-        const line = source.extract(data);
-        if (line) {
-          nextApiJokes.push(line);
-        }
-      } catch {}
+    try {
+      const data = await fetchTickerJokes();
+      const lines = (Array.isArray(data?.jokes) ? data.jokes : [])
+        .map((line) => String(line || "").trim())
+        .filter(Boolean);
+      setApiJokes(shuffleItems(lines));
+    } catch {
+      // Offline or API server unavailable: keep whatever jokes we already have.
     }
-
-    setApiJokes(shuffleItems(nextApiJokes));
   }, []);
 
   React.useEffect(() => {
