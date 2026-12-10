@@ -205,3 +205,26 @@ describe("titles and task summaries", () => {
     assert.match(md, /\[PLAT-9\]\([^)]+\) \(Grant service account\)/);
   });
 });
+
+describe("review and backlog cases from real reports", () => {
+  const rfv = { status: "Ready for Verification", transitions: [{ at: at("2026-12-01"), from: "In Progress", to: "Ready for Verification" }] };
+  it("does not suggest Done for a merged issue already in verification", () => {
+    const out = evaluateIssue(issue({ ...rfv, comments: [comment("2026-12-08", "Merged to dev and tested. Need review of the email responses before pushing to prod. [image]")] }), row({ status: rfv.status }), { nowDay });
+    assert.equal(out.filter((s) => s.kind === "status").length, 0);
+    const plain = evaluateIssue(issue({ ...rfv, comments: [comment("2026-12-08", "This has been merged to the dev branch [image]")] }), row({ status: rfv.status }), { nowDay });
+    assert.equal(plain.filter((s) => s.kind === "status").length, 0);
+  });
+  it("does suggest Done in verification once the comment says it is live or verified", () => {
+    const out = evaluateIssue(issue({ ...rfv, comments: [comment("2026-12-08", "Verified in prod, all good")] }), row({ status: rfv.status }), { nowDay });
+    assert.match(out[0].action, /Done/);
+  });
+  it("strips [image] placeholders from quoted comments", () => {
+    const out = evaluateIssue(issue({ comments: [comment("2026-12-08", "Deployed to prod [image] [image]")] }), row(), { nowDay });
+    assert.equal(out[0].evidence[0].snippet, "Deployed to prod");
+  });
+  it("an on-hold backlog item gets a low-priority blocker nudge, not an escalation", () => {
+    const out = evaluateIssue(issue({ status: "Backlog", statusCategory: "new", transitions: [], comments: [comment("2026-10-09", "On hold - the team may switch tools.")] }), row({ status: "Backlog", idle: 62 }), { nowDay });
+    assert.deepEqual(kinds(out), ["blocker"]);
+    assert.equal(out[0].severity, "low");
+  });
+});

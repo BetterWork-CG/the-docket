@@ -35,6 +35,13 @@ const DONE_PHRASES = [
   "completed", "complete now", "is complete", "fixed", "has been fixed", "merged", "deployed",
   "released", "shipped", "resolved", "live in prod", "in production now", "closing this", "can be closed", "ok to close",
 ];
+// Once an issue is already in review / verification, "merged" or "fixed" is what put it there.
+// Only phrases that mean it is live or accepted suggest closing it.
+const FINAL_PHRASES = [
+  "deployed to prod", "deployed to production", "pushed to prod", "pushed to production", "released", "shipped",
+  "live in prod", "in production now", "verified", "verification passed", "passed qa", "qa passed", "closing this",
+  "can be closed", "ok to close", "accepted", "signed off",
+];
 const REVIEW_PHRASES = [
   "ready for review", "ready for qa", "ready for testing", "ready to test", "please review", "pr is up",
   "pr up", "pull request is up", "opened a pr", "opened pr", "raised a pr", "up for review", "awaiting review", "in review",
@@ -59,6 +66,9 @@ const NEGATION = /\b(not|n't|never|no|yet to|isn't|aren't|wasn't|hasn't|haven't|
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const phraseRegex = (phrases) => new RegExp(`(^|[^a-z])(${phrases.map(escapeRegex).join("|")})(?=$|[^a-z])`, "g");
 const DONE_RE = phraseRegex(DONE_PHRASES);
+const FINAL_RE = phraseRegex(FINAL_PHRASES);
+// Work that still names a next step is not finished ("need review before pushing to prod").
+const PENDING_RE = /\b(need|needs|needed|waiting|pending|before|still|todo|to do|next step|remaining)\b/;
 const REVIEW_RE = phraseRegex(REVIEW_PHRASES);
 const STARTED_RE = phraseRegex(STARTED_PHRASES);
 const WAITING_RE = phraseRegex(WAITING_PHRASES);
@@ -79,7 +89,7 @@ export const findSignal = (text, re) => {
 
 const SNIPPET_LENGTH = 160;
 const snippetOf = (text) => {
-  const flat = String(text || "").replace(/\s+/g, " ").trim();
+  const flat = String(text || "").replace(/\[(image|media|attachment)\]/gi, " ").replace(/\s+/g, " ").trim();
   return flat.length > SNIPPET_LENGTH ? `${flat.slice(0, SNIPPET_LENGTH - 1)}…` : flat;
 };
 
@@ -98,7 +108,7 @@ const isInProgress = (status) => /in progress|in development|doing|implement/i.t
 const isReview = (status) => /review|verif|qa|test/i.test(status);
 const isBlockedStatus = (status) => /blocked|on hold|waiting|impeded/i.test(status);
 const isNotStarted = (statusCategory, status) =>
-  statusCategory === "new" || /backlog|to do|todo|open|ready|selected|new/i.test(status);
+  !isReview(status) && (statusCategory === "new" || /backlog|to do|todo|open|ready for dev|ready to start|selected|new/i.test(status));
 const isHighPriority = (priority) => /highest|high|critical|blocker|urgent|p0|p1/i.test(String(priority || ""));
 
 const lastStatusChangeDay = (issue) => {
@@ -122,6 +132,7 @@ export const evaluateIssue = (issue, row, { nowDay, stalledDays = 30 } = {}) => 
   const dueDay = dayStr(issue?.dueDate);
   const overdueBy = dueDay && dueDay < nowDay ? daysBetween(dueDay, nowDay) : 0;
   const statusSince = lastStatusChangeDay(issue);
+  const notStarted = isNotStarted(statusCategory, status);
 
   const comments = Array.isArray(issue?.comments) ? issue.comments : null;
   const links = Array.isArray(issue?.links) ? issue.links : [];
@@ -157,7 +168,9 @@ export const evaluateIssue = (issue, row, { nowDay, stalledDays = 30 } = {}) => 
   });
 
   // Only the newest relevant comment counts: a later "still blocked" outranks an older "done".
-  const doneHit = firstWith(sinceStatus.slice(0, 1), DONE_RE) || null;
+  const inReview = isReview(status);
+  const doneCandidate = firstWith(sinceStatus.slice(0, 1), inReview ? FINAL_RE : DONE_RE);
+  const doneHit = doneCandidate && !PENDING_RE.test(String(doneCandidate.comment.text || "").toLowerCase()) ? doneCandidate : null;
   const reviewHit = doneHit ? null : firstWith(sinceStatus.slice(0, 1), REVIEW_RE);
   const waitingHit = firstWith(sinceStatus.slice(0, 2), WAITING_RE);
   const unblockedHit = firstWith(sinceStatus.slice(0, 2), UNBLOCKED_RE);
@@ -194,7 +207,7 @@ export const evaluateIssue = (issue, row, { nowDay, stalledDays = 30 } = {}) => 
   if (waitingHit && !hasBlockerRecorded) {
     push({
       kind: "blocker",
-      severity: overdueBy > 0 || idle >= 14 ? "high" : "medium",
+      severity: notStarted ? "low" : overdueBy > 0 || idle >= 14 ? "high" : "medium",
       action: "Add a blocker",
       reason: `A recent comment says the work is waiting ("${waitingHit.phrase}"), but no blocker is recorded. Flag the issue or link the blocking issue with "is blocked by" so the wait is visible.`,
       evidence: evidence(waitingHit),
@@ -238,7 +251,7 @@ export const evaluateIssue = (issue, row, { nowDay, stalledDays = 30 } = {}) => 
   if (overdueBy >= 7) escalate.push(`it is ${plural(overdueBy, "day")} past its due date (${dueDay})`);
   else if (overdueBy > 0 && (hasBlockerRecorded || waitingHit)) escalate.push(`it is past its due date (${dueDay}) and still waiting on a blocker`);
   if (blockedFor >= 14) escalate.push(`it has been blocked with no status change for ${plural(blockedFor, "day")}`);
-  else if (waitingHit && !hasBlockerRecorded && daysSinceComment !== null && daysSinceComment >= 14) {
+  else if (waitingHit && !hasBlockerRecorded && !notStarted && daysSinceComment !== null && daysSinceComment >= 14) {
     escalate.push(`it has been waiting on someone else for ${plural(daysSinceComment, "day")} since the last comment`);
   }
   if (isHighPriority(issue?.priority) && idle >= stalledDays && (daysSinceComment === null || daysSinceComment >= 14)) {
