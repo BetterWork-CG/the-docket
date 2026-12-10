@@ -985,6 +985,10 @@ export const generateProjectReport = async ({
   includeStrengthsGrowth,
   includeTracker,
   goalIds,
+  story,
+  reportLength,
+  audience,
+  includeEvidenceGaps,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -1002,6 +1006,10 @@ export const generateProjectReport = async ({
       includeStrengthsGrowth,
       ...( includeTracker ? { includeTracker: true } : {} ),
       ...( Array.isArray( goalIds ) ? { goalIds } : {} ),
+      ...( story ? { story } : {} ),
+      ...( reportLength ? { reportLength } : {} ),
+      ...( audience ? { audience } : {} ),
+      ...( includeEvidenceGaps ? { includeEvidenceGaps: true } : {} ),
       ...( aiPath ? { aiPath } : {} ),
       ...getLocalTimestampPayload(),
     },

@@ -24,9 +24,27 @@ export const isIssueOverdueByEffectiveDueDate = (issue, dueDateContext, isOpen) 
   return effectiveDue < today;
 };
 
+export const COMPLETED_LIMIT = 40;
+
+const completedDate = (issue) => String(issue?.fields?.resolutiondate || issue?.resolutiondate || issue?.fields?.updated || "").slice(0, 10);
+
+// Closed issues, newest first, so career reports can name what was actually delivered.
+export const buildCompletedList = (issues, isOpen = isIssueOpen, limit = COMPLETED_LIMIT) => issues
+  .filter((issue) => !isOpen(issue))
+  .map((issue) => ({
+    key: issue.key,
+    summary: issue.fields?.summary || issue.summary || "",
+    type: issue.fields?.issuetype?.name || "",
+    resolved: completedDate(issue),
+    parent: issue.fields?.parent ? `${issue.fields.parent.key}${issue.fields.parent.fields?.summary ? ` ${issue.fields.parent.fields.summary}` : ""}` : "",
+  }))
+  .sort((a, b) => b.resolved.localeCompare(a.resolved) || String(a.key).localeCompare(String(b.key)))
+  .slice(0, limit);
+
 export const buildSummaryFromIssues = (issues, jiraRowPriorities, dueDateContext, isOpen = isIssueOpen) => {
   const open = issues.filter(isOpen);
   return {
+    completed: buildCompletedList(issues, isOpen),
     total: issues.length,
     open: open.length,
     closed: issues.length - open.length,

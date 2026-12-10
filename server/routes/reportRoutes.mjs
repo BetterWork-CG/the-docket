@@ -46,6 +46,11 @@ import {
   isValidPwbPeriod,
   AUDIENCE_CONFIGS,
   STRENGTHS_GROWTH_INSTRUCTION,
+  STORY_MAX,
+  buildReportShapeSection,
+  CITE_EVIDENCE_RULE,
+  normalizeOneOnOneAudience,
+  normalizeReportLength,
   REPORT_WRITING_STYLE_RULES,
 } from "../lib/aiInstructions.mjs";
 import { computeOverallRollup, normalizePastDueLookbackYears } from "../../shared/dashboardMetrics.mjs";
@@ -648,6 +653,10 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     const userGoals = String(req.body?.userGoals || "").trim();
     const companyGoals = String(req.body?.companyGoals || "").trim();
     const includeStrengthsGrowth = Boolean(req.body?.includeStrengthsGrowth);
+    const story = String(req.body?.story || "").trim().slice(0, STORY_MAX);
+    const reportLength = normalizeReportLength(req.body?.reportLength);
+    const audience = careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE ? normalizeOneOnOneAudience(req.body?.audience) : undefined;
+    const includeEvidenceGaps = Boolean(careerReportType && req.body?.includeEvidenceGaps === true);
 
     if (careerReportType === CAREER_REPORT_TYPES.PWB && !isValidPwbPeriod(req.body?.pwbPeriod)) {
       return res.status(400).json({ error: "A valid PWB review period (quarterly, mid_year, or yearly) is required." });
@@ -719,6 +728,16 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       }
     }
 
+    const completed = Array.isArray(summary.completed) ? summary.completed.slice(0, 40) : [];
+    if (completed.length) {
+      contextLines.push("", "### Completed (resolved) issues, newest first");
+      for (const item of completed) {
+        const clip = (value, max) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+        const parent = clip(item?.parent, 160);
+        contextLines.push(`- ${clip(item?.key, 40)}: ${clip(item?.summary, 240)}${item?.type ? ` [${clip(item.type, 40)}]` : ""}${item?.resolved ? ` (resolved ${clip(item.resolved, 10)})` : ""}${parent ? ` - part of ${parent}` : ""}`);
+      }
+    }
+
     if (combined) {
       contextLines.push("", "### Saved source details (entry-local notes and planning are separate; totals deduplicate hostname/issue key)",
         JSON.stringify(summary.sources || []), "### Coverage notices", JSON.stringify(summary.notices || []));
@@ -779,6 +798,13 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       systemPromptBase,
       "Base your report ONLY on the data provided. Do not invent metrics or names.",
     ];
+    const shapeSection = buildReportShapeSection({ story, length: reportLength, audience, evidenceGaps: includeEvidenceGaps });
+    if (shapeSection) systemParts.push(shapeSection);
+    if (careerReportType) systemParts.push(CITE_EVIDENCE_RULE);
+    if (story) archiveMeta.story = story;
+    if (reportLength !== "standard") archiveMeta.reportLength = reportLength;
+    if (audience && audience !== "manager") archiveMeta.audience = audience;
+    if (includeEvidenceGaps) archiveMeta.includeEvidenceGaps = true;
     if (savedGoalIds?.length) archiveMeta.goalIds = savedGoalIds;
     if (profile) archiveMeta.includeProfile = true;
     if (includeStrengthsGrowth) {

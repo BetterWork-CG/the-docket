@@ -10,6 +10,10 @@ import {
   buildStatusReportSystemPrompt,
   buildOneOnOneSystemPrompt,
   buildPwbSystemPrompt,
+  buildReportShapeSection,
+  normalizeOneOnOneAudience,
+  normalizeReportLength,
+  STORY_MAX,
   buildWeekPlanSystemPrompt,
   buildScoreExplainerMarkdown,
   appendScoreExplainer,
@@ -304,5 +308,37 @@ describe("saved goals and About me in career prompts", () => {
   it("is unchanged when neither saved goals nor profile are given", () => {
     const prompt = buildPwbSystemPrompt({ label: "NORA", period: PWB_PERIODS.YEARLY, userGoals: "", companyGoals: "" });
     assert.doesNotMatch(prompt, /About the person|Their goals and success criteria/);
+  });
+});
+
+describe("story, length, audience and evidence gaps", () => {
+  it("returns nothing for the defaults", () => {
+    assert.equal(buildReportShapeSection({}), "");
+    assert.equal(buildReportShapeSection({ length: "standard", audience: "manager" }), "");
+  });
+
+  it("frames the story as a lens that never replaces the data", () => {
+    const section = buildReportShapeSection({ story: "  I'm ready for senior.  ", evidenceGaps: true });
+    assert.match(section, /## The story they want to tell\nI'm ready for senior\./);
+    assert.match(section, /lens, not a source/);
+    assert.match(section, /note it under Evidence gaps instead/);
+    assert.match(section, /Evidence gaps \(for you, not for submission\)/);
+  });
+
+  it("adds length and skip-level guidance and caps the story", () => {
+    const section = buildReportShapeSection({ story: "x".repeat(5000), length: "short", audience: "skip_level" });
+    assert.match(section, /under about 150 words/);
+    assert.match(section, /skip-level leader/);
+    assert.ok(!section.includes("x".repeat(STORY_MAX + 1)));
+    assert.equal(normalizeReportLength("huge"), "standard");
+    assert.equal(normalizeOneOnOneAudience("ceo"), "manager");
+  });
+
+  it("switches PWB to goal-by-goal when saved goals are given", () => {
+    const withGoals = buildPwbSystemPrompt({ label: "NORA", period: PWB_PERIODS.YEARLY, userGoals: "", companyGoals: "", savedGoals: "1. Lead the migration" });
+    assert.match(withGoals, /goal by goal/);
+    assert.doesNotMatch(withGoals, /3-5 paragraphs/);
+    const without = buildPwbSystemPrompt({ label: "NORA", period: PWB_PERIODS.YEARLY, userGoals: "", companyGoals: "" });
+    assert.match(without, /3-5 paragraphs/);
   });
 });

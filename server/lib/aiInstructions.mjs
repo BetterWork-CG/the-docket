@@ -168,6 +168,14 @@ Tone: direct and confident, like someone who has command of their own workload a
     .join("\n\n");
 };
 
+const PWB_DEFAULT_STRUCTURE = `Structure it as 3-5 paragraphs of flowing prose (no bullet lists) covering:
+- Key accomplishments and impact over the period
+- Growth demonstrated - skills built, challenges navigated
+- How the work connects to stated goals, if goals are provided below
+- A candid look at what's ahead or what didn't go as planned, if the data supports that`;
+
+const PWB_GOAL_BY_GOAL_STRUCTURE = `Structure it goal by goal, because the person listed their goals and success criteria below. For each goal, in the order given, write one short paragraph that opens with the goal's title in bold, then covers what I did toward it, the evidence (issue keys, dates and any logged praise from the data), and where it stands against its success criteria (met, on track, or not yet shown). After the goals, add one paragraph on other notable work and overall impact, and one on what's next. No bullet lists.`;
+
 export const buildPwbSystemPrompt = ({ label, period, userGoals, companyGoals, savedGoals, profile }) => {
   const periodLabel = PWB_PERIOD_LABELS[period] || "review-period";
   const goalsSection = buildGoalsSection({ userGoals, companyGoals, savedGoals, profile });
@@ -182,11 +190,7 @@ Start with a single markdown heading naming the report, in the form "## ${period
 
 ${periodGuidance}
 
-Structure it as 3-5 paragraphs of flowing prose (no bullet lists) covering:
-- Key accomplishments and impact over the period
-- Growth demonstrated - skills built, challenges navigated
-- How the work connects to stated goals, if goals are provided below
-- A candid look at what's ahead or what didn't go as planned, if the data supports that
+${savedGoals ? PWB_GOAL_BY_GOAL_STRUCTURE : PWB_DEFAULT_STRUCTURE}
 
 If any item below is flagged as having recent Jira comment activity despite sitting in Backlog, treat that as genuine effort worth reflecting in the self-assessment - a stale status shouldn't make real work invisible in a formal review - and mention that a status update is worth doing so future snapshots of this work are accurate.
 
@@ -199,6 +203,48 @@ Where the work genuinely reflects one of Lumen's 8 Cultural Behaviors (listed be
     .filter(Boolean)
     .join("\n\n");
 };
+
+// ── Story, audience and length for personal reports (1:1 Prep, PWB Review, Status) ──
+export const REPORT_LENGTHS = { SHORT: "short", STANDARD: "standard", DETAILED: "detailed" };
+export const ONE_ON_ONE_AUDIENCES = { MANAGER: "manager", SKIP_LEVEL: "skip_level" };
+export const STORY_MAX = 1500;
+
+const LENGTH_GUIDANCE = {
+  [REPORT_LENGTHS.SHORT]: "Length: short. Keep the whole report under about 150 words: only the strongest points, each with its evidence.",
+  [REPORT_LENGTHS.DETAILED]: "Length: detailed. Up to about 600 words. Include more specific evidence (issue keys, dates, praise) for each point, still without repeating yourself.",
+};
+
+const AUDIENCE_GUIDANCE = {
+  [ONE_ON_ONE_AUDIENCES.SKIP_LEVEL]: "Audience: a skip-level leader rather than the direct manager. Lead with outcomes and impact on the team or customers, keep task-level detail light, and make any ask concrete and brief.",
+};
+
+export const normalizeReportLength = (value) => (Object.values(REPORT_LENGTHS).includes(value) ? value : REPORT_LENGTHS.STANDARD);
+export const normalizeOneOnOneAudience = (value) => (Object.values(ONE_ON_ONE_AUDIENCES).includes(value) ? value : ONE_ON_ONE_AUDIENCES.MANAGER);
+
+export const EVIDENCE_GAPS_INSTRUCTION = `At the very end, after a line with only "---", add **Evidence gaps (for you, not for submission)**: a short bullet list of goals, success criteria or parts of the story that the data does not yet support, each with one concrete suggestion of what to log or link (for example "link the epic for the migration goal", "log the feedback from the release review"). If nothing is missing, write "None - every goal has supporting evidence."`;
+
+/**
+ * Story / audience / length guidance appended to a personal report's system prompt.
+ * Returns "" when nothing beyond the defaults was chosen.
+ */
+export const buildReportShapeSection = ({ story = "", length, audience, evidenceGaps = false } = {}) => {
+  const parts = [];
+  const trimmedStory = String(story || "").trim().slice(0, STORY_MAX);
+  if (trimmedStory) {
+    parts.push(`## The story they want to tell
+${trimmedStory}
+
+Use this to decide which evidence to lead with, what to group together and how to frame it. It is a lens, not a source: every claim still has to come from the data. If part of the story is not supported by the data, do not claim it${evidenceGaps ? "; note it under Evidence gaps instead" : ""}.`);
+  }
+  const lengthGuidance = LENGTH_GUIDANCE[normalizeReportLength(length)];
+  if (lengthGuidance) parts.push(lengthGuidance);
+  const audienceGuidance = AUDIENCE_GUIDANCE[audience];
+  if (audienceGuidance) parts.push(audienceGuidance);
+  if (evidenceGaps) parts.push(EVIDENCE_GAPS_INSTRUCTION);
+  return parts.join("\n\n");
+};
+
+export const CITE_EVIDENCE_RULE = "When you state an accomplishment, anchor it to the evidence in the data: an issue key, a date, or a quoted piece of logged praise. Prefer concrete outcomes (\"ABC-12 shipped on 2027-03-04\") over activity.";
 
 // ── Dashboard AI report audience instructions (Executive Summary, Project Manager Summary, Developer Report, Ad-hoc team report) ──
 export const POSSIBLE_REASONS_INSTRUCTION = `After the numbered sections, add **Possible reasons (hypotheses)**.

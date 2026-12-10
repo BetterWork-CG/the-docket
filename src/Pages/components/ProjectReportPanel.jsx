@@ -62,6 +62,14 @@ const PWB_PERIOD_OPTIONS = [
 
 const ALL_WORK_MONTHS_OPTIONS = [3, 6, 12];
 
+const STORY_CHIPS = [
+  { label: "Ready for the next level", text: "I want to show I'm ready for the next level." },
+  { label: "Cross-team impact", text: "I want to highlight impact beyond my own team." },
+  { label: "Explain a tough stretch", text: "I want to explain a tough stretch honestly and what I did about it." },
+  { label: "Growth in a new skill", text: "I want to show growth in a new skill." },
+  { label: "Steady, reliable delivery", text: "I want to show steady, reliable delivery." },
+];
+
 const USER_GOALS_SETTINGS_KEY = "work_week_report_user_goals";
 const COMPANY_GOALS_SETTINGS_KEY = "work_week_report_company_goals";
 
@@ -149,6 +157,12 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
     if (isCareerReport) loadSavedGoals();
   }, [isCareerReport, loadSavedGoals]);
   const selectedGoalIds = savedGoals.filter((goal) => !excludedGoalIds.includes(goal.id)).map((goal) => goal.id);
+  // How the person wants the career report told. Site-independent, like goals.
+  const [story, setStory] = usePersistedState("project-report-story", "");
+  const [reportLength, setReportLength] = usePersistedState("project-report-length", "standard");
+  const [audience, setAudience] = usePersistedState("project-report-audience", "manager");
+  const [includeEvidenceGaps, setIncludeEvidenceGaps] = usePersistedState("project-report-evidence-gaps", true);
+  const addStoryChip = (text) => setStory((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
   const toggleSavedGoal = (id) => setExcludedGoalIds((prev) => (prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]));
 
   const otherRuns = React.useMemo(() => {
@@ -324,6 +338,10 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           includeStrengthsGrowth,
           includeTracker: isCareerReport && includeTracker,
           goalIds: isCareerReport && savedGoals.length ? selectedGoalIds : undefined,
+          story: isCareerReport ? story.trim() || undefined : undefined,
+          reportLength: isCareerReport ? reportLength : undefined,
+          audience: reportType === "one_on_one" ? audience : undefined,
+          includeEvidenceGaps: isCareerReport && includeEvidenceGaps,
           combinedSources: combined ? combinedSites.map(site => ({ instanceId: site.instanceId, displayName: site.displayName, siteHost: site.siteHost, status: site.status, message: site.message, sourceContext: site.sourceContext })) : undefined,
           reportQueryScope: combined ? { reportScope, months: reportScope === "all_work" ? allWorkMonths : undefined } : undefined,
         }, { siteContext, signal });
@@ -444,6 +462,45 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
 
       {isCareerReport ? (
         <Form className="app-report-goals-form">
+          <div className="report-story">
+            <label htmlFor="report-story-text" className="report-story-label">What story do you want to tell? (optional)</label>
+            <div className="report-story-chips" role="group" aria-label="Story ideas">
+              {STORY_CHIPS.map((chip) => (
+                <button key={chip.label} type="button" className="report-story-chip" onClick={() => addStoryChip(chip.text)}>{chip.label}</button>
+              ))}
+            </div>
+            <textarea
+              id="report-story-text"
+              rows={2}
+              maxLength={1500}
+              value={story}
+              placeholder="For example: I'm ready for the next level because I led the migration end to end and mentored two new teammates."
+              onChange={(e) => setStory(e.target.value)}
+            />
+            <div className="report-story-options">
+              <label>
+                Length
+                <select value={reportLength} onChange={(e) => setReportLength(e.target.value)}>
+                  <option value="short">Short</option>
+                  <option value="standard">Standard</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+              </label>
+              {reportType === "one_on_one" ? (
+                <label>
+                  Meeting with
+                  <select value={audience} onChange={(e) => setAudience(e.target.value)}>
+                    <option value="manager">My manager</option>
+                    <option value="skip_level">A skip-level leader</option>
+                  </select>
+                </label>
+              ) : null}
+              <label className="report-story-check">
+                <input type="checkbox" checked={includeEvidenceGaps} onChange={(e) => setIncludeEvidenceGaps(e.target.checked)} />
+                List evidence gaps at the end (for you, not for submission)
+              </label>
+            </div>
+          </div>
           <div className="goals-report-picker">
             <div className="goals-report-heading">
               <span>Your goals</span>
