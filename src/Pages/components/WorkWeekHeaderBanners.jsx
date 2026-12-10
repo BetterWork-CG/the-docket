@@ -78,17 +78,6 @@ const WorkWeekHeaderBanners = ({
             </div>
           ) : null}
 
-          {showMentionsBanner ? (
-            <MentionsCalloutBanner
-              mentions={mentionCallout.mentions}
-              open={mentionCallout.open}
-              onOpenChange={mentionCallout.onOpenChange}
-              lookbackDays={mentionCallout.lookbackDays}
-              showSeen={mentionCallout.showSeen}
-              onShowSeenChange={mentionCallout.onShowSeenChange}
-            />
-          ) : null}
-
           {showUpcomingDueBanner ? (
             <div className="ww-header-banner ww-header-banner--due-dates" role="region" aria-label="My upcoming due dates">
               <div className="ww-header-banner-due-head">
@@ -135,6 +124,17 @@ const WorkWeekHeaderBanners = ({
                 </ul>
               )}
             </div>
+          ) : null}
+
+          {showMentionsBanner ? (
+            <MentionsCalloutBanner
+              mentions={mentionCallout.mentions}
+              open={mentionCallout.open}
+              onOpenChange={mentionCallout.onOpenChange}
+              lookbackDays={mentionCallout.lookbackDays}
+              showSeen={mentionCallout.showSeen}
+              onShowSeenChange={mentionCallout.onShowSeenChange}
+            />
           ) : null}
         </div>
       ) : null}
