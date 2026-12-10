@@ -254,7 +254,7 @@ const DirectReportsSection = ({ watchedAssignees, setWatchedAssignees, onError }
             }
           }}
         />
-        <p style={{ fontSize: "0.82rem", color: "#64748b", margin: "-0.5rem 0 0.75rem" }}>
+        <p style={{ fontSize: "0.82rem", color: "var(--color-muted)", margin: "-0.5rem 0 0.75rem" }}>
           Separate multiple entries with commas. Display names, emails, and Atlassian account IDs
           are all accepted.
         </p>

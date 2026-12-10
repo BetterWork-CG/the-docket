@@ -4,3 +4,49 @@
 .combined-open-work-table { overflow-x: auto; }
 .combined-open-work-table table { min-width: 700px; }
 .combined-open-work-table td { overflow-wrap: anywhere; }
+
+/* Results (metrics, view toggle, table) set apart from the site picker above. */
+.combined-open-work-results {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--color-line-strong);
+}
+
+/* Managed tasks / List: a segmented switch with a filled selected side. */
+.combined-open-work-mode {
+  display: inline-flex;
+  margin: var(--space-4) 0 var(--space-3);
+  padding: 3px;
+  gap: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.combined-open-work-mode-btn {
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0.45rem 1.1rem;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.combined-open-work-mode-btn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+
+.combined-open-work-mode-btn[aria-pressed="true"] {
+  background: var(--color-brand-strong);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.combined-open-work-mode-btn:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

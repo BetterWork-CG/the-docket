@@ -1,0 +1,376 @@
+/* ── Themes: dark mode and colour-blind-friendly mode ──────────────────────
+   Light is the default in tokens.css. src/utils/themePreference.js sets
+   data-theme="dark" and/or data-cvd="on" on <html>; the rules here redefine
+   tokens for those modes and patch the few places that cannot use tokens.
+   Text pairs are checked against WCAG AA in every mode.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── Dark ── */
+:root[data-theme="dark"] {
+  --lm-link-teal: #6fd3cb;
+
+  --color-brand: #6fd3cb;            /* links and markers on dark surfaces (8:1) */
+  --color-brand-strong: #2f5557;     /* filled controls keep white text */
+  --color-brand-deep: var(--lm-seafoam);
+  --color-brand-soft: #183a38;
+
+  --color-ink: #eef3f3;
+  --color-ink-2: #dfe7e7;
+  --color-text-2: #cdd7d8;
+  --color-muted: #aab8b9;
+  --color-muted-2: #9aa9aa;
+  --color-subtle: #8a9c9e;
+  --color-line-strong: #46605f;
+  --color-line: #2c4548;
+  --color-surface-2: #1c3234;
+  --color-canvas: #0d1819;
+  --color-surface: #15282a;
+  --color-surface-alt: #182c2e;
+
+  --color-band: #2a2219;             /* the warm band, darkened */
+  --color-band-hover: #3a2c1e;
+  --color-band-line: #4a3726;
+  --color-thead: #213a3c;
+
+  --color-info-soft: #183a38;
+  --color-info-line: #2f6b66;
+  --color-info-strong: #1f4d4a;
+  --color-info-strong-line: var(--lm-bright-teal);
+  --color-notice-soft: #2a2512;
+  --color-notice-line: #8a7310;
+
+  --color-danger: #ff8a7a;
+  --color-danger-soft: #3b1d18;
+  --color-warning: #fcd34d;
+  --color-warning-soft: #33290f;
+  --color-success: #6ee7a0;
+  --color-success-soft: #12301f;
+
+  --color-nav-bg: #081112;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --focus-ring: 0 0 0 3px rgba(111, 211, 203, 0.5);
+
+  /* Priority rows: the same hues, darkened, with light text. Badges stay light chips with dark text. */
+  --lm-pri-row-1: #5b5f5f;
+  --lm-pri-row-2: #5b615f;
+  --lm-pri-row-3: #5b6360;
+  --lm-pri-row-4: #5b645d;
+  --lm-pri-row-5: #5b665c;
+  --lm-pri-row-6: #57665c;
+  --lm-pri-row-7: #536660;
+  --lm-pri-row-8: #4f6662;
+  --lm-pri-row-9: #4d6666;
+  --lm-pri-row-10: #4e6668;
+  --lm-pri-row-11: #516469;
+  --lm-pri-row-12: #516268;
+  --lm-pri-row-13: #536168;
+  --lm-pri-row-14: #556068;
+  --lm-pri-row-15: #576068;
+  --lm-pri-row-16: #596067;
+  --lm-pri-row-17: #596064;
+  --lm-pri-row-18: #566465;
+  --lm-pri-row-19: #526061;
+  --lm-pri-row-20: #4d5a5c;
+  --lm-pri-row-none: #576566;
+  --lm-pri-row-text: #eef3f3;
+}
+
+/* Semantic UI components */
+:root[data-theme="dark"] body .ui.segment,
+:root[data-theme="dark"] body .ui.segments,
+:root[data-theme="dark"] body .ui.card,
+:root[data-theme="dark"] body .ui.cards > .card,
+:root[data-theme="dark"] body .ui.modal,
+:root[data-theme="dark"] body .ui.modal > .content,
+:root[data-theme="dark"] body .ui.modal > .actions,
+:root[data-theme="dark"] body .ui.popup,
+:root[data-theme="dark"] body .ui.menu,
+:root[data-theme="dark"] body .ui.table {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+
+:root[data-theme="dark"] body .ui.modal > .header,
+:root[data-theme="dark"] body .ui.table thead th,
+:root[data-theme="dark"] body .ui.table tfoot th {
+  background: var(--color-thead);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+
+:root[data-theme="dark"] body .ui.modal > .actions {
+  border-top-color: var(--color-line);
+}
+
+:root[data-theme="dark"] body .ui.table td,
+:root[data-theme="dark"] body .ui.table tr td {
+  border-color: var(--color-line);
+}
+
+:root[data-theme="dark"] body .ui.header,
+:root[data-theme="dark"] body .ui.header .sub.header,
+:root[data-theme="dark"] body .ui.form .field > label,
+:root[data-theme="dark"] body .ui.checkbox label,
+:root[data-theme="dark"] body .ui.checkbox + label,
+:root[data-theme="dark"] body .ui.checkbox input:focus ~ label,
+:root[data-theme="dark"] body .ui.menu .item,
+:root[data-theme="dark"] body .ui.menu .active.item,
+:root[data-theme="dark"] body .ui.form .fields > label,
+:root[data-theme="dark"] body .ui.form .grouped.fields > label,
+:root[data-theme="dark"] body .ui.form label,
+:root[data-theme="dark"] body .ui.card .header,
+:root[data-theme="dark"] body .ui.card .description,
+:root[data-theme="dark"] body .ui.card .meta {
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] body .ui.checkbox input:checked ~ label,
+:root[data-theme="dark"] body .ui.checkbox input:focus ~ label,
+:root[data-theme="dark"] body .ui.toggle.checkbox input:checked ~ label,
+:root[data-theme="dark"] body .ui.toggle.checkbox input:focus:checked ~ label {
+  color: var(--color-ink) !important;
+}
+
+:root[data-theme="dark"] body .ui.toggle.checkbox label::before {
+  background: var(--color-line-strong);
+}
+
+:root[data-theme="dark"] body .ui.checkbox label::before,
+:root[data-theme="dark"] body .ui.checkbox .box::before {
+  background: var(--color-surface-2);
+  border-color: var(--color-line-strong);
+}
+
+:root[data-theme="dark"] body .ui.checkbox input:checked ~ label::after,
+:root[data-theme="dark"] body .ui.checkbox input:checked ~ .box::after {
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] body input,
+:root[data-theme="dark"] body textarea,
+:root[data-theme="dark"] body select:not([class*="ww-priority-"]),
+:root[data-theme="dark"] body .ui.input > input,
+:root[data-theme="dark"] body .ui.form input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="dark"] body .ui.form textarea,
+:root[data-theme="dark"] body .ui.form select,
+:root[data-theme="dark"] body .ui.selection.dropdown,
+:root[data-theme="dark"] body .ui.dropdown .menu {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+:root[data-theme="dark"] body input::placeholder,
+:root[data-theme="dark"] body textarea::placeholder,
+:root[data-theme="dark"] body .ui.dropdown > .default.text,
+:root[data-theme="dark"] body .ui.form ::placeholder {
+  color: var(--color-muted-2);
+}
+
+:root[data-theme="dark"] body input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+
+:root[data-theme="dark"] body .ui.dropdown .menu > .item,
+:root[data-theme="dark"] body .ui.selection.dropdown .menu > .item {
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+
+:root[data-theme="dark"] body .ui.dropdown .menu > .item:hover,
+:root[data-theme="dark"] body .ui.dropdown .menu .selected.item {
+  background: var(--color-thead);
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] body .ui.label {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] body .ui.button:not(.primary):not(.blue):not(.red):not(.green):not(.orange):not(.teal):not(.negative):not(.positive) {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] body .ui.basic.button,
+:root[data-theme="dark"] body .ui.basic.buttons .button {
+  background: transparent !important;
+  color: var(--color-ink) !important;
+  box-shadow: 0 0 0 1px var(--color-line-strong) inset !important;
+}
+
+:root[data-theme="dark"] body .ui.message {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-line) inset;
+}
+
+:root[data-theme="dark"] body .ui.info.message {
+  background: var(--color-info-soft);
+  box-shadow: 0 0 0 1px var(--color-info-line) inset;
+}
+
+:root[data-theme="dark"] body .ui.positive.message,
+:root[data-theme="dark"] body .ui.success.message {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  box-shadow: 0 0 0 1px var(--color-success) inset;
+}
+
+:root[data-theme="dark"] body .ui.negative.message,
+:root[data-theme="dark"] body .ui.error.message {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  box-shadow: 0 0 0 1px var(--color-danger) inset;
+}
+
+:root[data-theme="dark"] body .ui.warning.message {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  box-shadow: 0 0 0 1px var(--color-warning) inset;
+}
+
+:root[data-theme="dark"] body .ui.message .header {
+  color: inherit;
+}
+
+:root[data-theme="dark"] body .ui.dimmer {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme="dark"] body code {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+
+/* Page spots that cannot take a token directly */
+:root[data-theme="dark"] .work-week-page .ww-run-summary,
+:root[data-theme="dark"] .dashboard-page .dashboard-stat-card,
+:root[data-theme="dark"] .dashboard-page .dashboard-stat-card--orange,
+:root[data-theme="dark"] .dashboard-page .dashboard-stat-card--teal,
+:root[data-theme="dark"] .dashboard-page .dashboard-stat-card--gray {
+  background: var(--color-surface);
+}
+
+/* Fills that carry white text: keep a dark fill so white stays readable. */
+:root[data-theme="dark"] .chat-page .chat-bubble-user,
+:root[data-theme="dark"] .report-completed-chip--active,
+:root[data-theme="dark"] .work-week-page .ww-planning-save-btn:hover:not(:disabled) {
+  background: var(--color-brand-strong);
+}
+
+/* Priority selects stay light chips, so their text stays dark. */
+:root[data-theme="dark"] .work-week-page .ww-row-priority-select {
+  color: #1f2937;
+}
+
+/* ── Colour-blind friendly (opt-in) ──
+   Red/green pairs become Okabe-Ito blue and vermillion, and priority uses one
+   hue (Lumen Orange) from strong (P1) to light (P20). The P number on each
+   badge still carries the exact value. */
+:root[data-cvd="on"] {
+  --color-danger: #a94400;           /* vermillion, 5.4:1 on white */
+  --color-danger-soft: #fde7d6;
+  --color-success: #0068a3;          /* Okabe-Ito blue, darkened for AA */
+  --color-success-soft: #dcebf6;
+  --color-warning: #7a5a00;
+  --color-warning-soft: #fdf1c7;
+  --color-fill-ok: #0072b2;          /* Okabe-Ito blue */
+  --color-fill-near: #e69f00;        /* Okabe-Ito orange */
+  --color-fill-over: #d55e00;        /* Okabe-Ito vermillion */
+
+  --lm-pri-row-1: #fdae72;
+  --lm-pri-row-2: #fdb279;
+  --lm-pri-row-3: #fdb67f;
+  --lm-pri-row-4: #fdba86;
+  --lm-pri-row-5: #fdbe8d;
+  --lm-pri-row-6: #fec194;
+  --lm-pri-row-7: #fec59a;
+  --lm-pri-row-8: #fec9a1;
+  --lm-pri-row-9: #fecda8;
+  --lm-pri-row-10: #fed1af;
+  --lm-pri-row-11: #fed5b5;
+  --lm-pri-row-12: #fed9bc;
+  --lm-pri-row-13: #feddc3;
+  --lm-pri-row-14: #fee1ca;
+  --lm-pri-row-15: #fee5d0;
+  --lm-pri-row-16: #ffe8d7;
+  --lm-pri-row-17: #ffecde;
+  --lm-pri-row-18: #fff0e5;
+  --lm-pri-row-19: #fff4eb;
+  --lm-pri-row-20: #fff8f2;
+  --lm-pri-badge-1: #fb8429;
+  --lm-pri-badge-2: #fb8a33;
+  --lm-pri-badge-3: #fb8f3c;
+  --lm-pri-badge-4: #fc9546;
+  --lm-pri-badge-5: #fc9a4f;
+  --lm-pri-badge-6: #fca059;
+  --lm-pri-badge-7: #fca562;
+  --lm-pri-badge-8: #fcab6c;
+  --lm-pri-badge-9: #fdb175;
+  --lm-pri-badge-10: #fdb67f;
+  --lm-pri-badge-11: #fdbc88;
+  --lm-pri-badge-12: #fdc192;
+  --lm-pri-badge-13: #fec79b;
+  --lm-pri-badge-14: #fecda5;
+  --lm-pri-badge-15: #fed2ae;
+  --lm-pri-badge-16: #fed8b8;
+  --lm-pri-badge-17: #feddc1;
+  --lm-pri-badge-18: #ffe3cb;
+  --lm-pri-badge-19: #ffe8d4;
+  --lm-pri-badge-20: #ffeede;
+  --lm-pri-badge-1-bd: #9a4708;
+  --lm-pri-badge-2-bd: #9d4d10;
+  --lm-pri-badge-3-bd: #a15318;
+  --lm-pri-badge-4-bd: #a4591f;
+  --lm-pri-badge-5-bd: #a75f27;
+  --lm-pri-badge-6-bd: #aa642f;
+  --lm-pri-badge-7-bd: #ae6a37;
+  --lm-pri-badge-8-bd: #b1703f;
+  --lm-pri-badge-9-bd: #b47646;
+  --lm-pri-badge-10-bd: #b77c4e;
+  --lm-pri-badge-11-bd: #bb8256;
+  --lm-pri-badge-12-bd: #be885e;
+  --lm-pri-badge-13-bd: #c18e65;
+  --lm-pri-badge-14-bd: #c4946d;
+  --lm-pri-badge-15-bd: #c89a75;
+  --lm-pri-badge-16-bd: #cb9f7d;
+  --lm-pri-badge-17-bd: #cea585;
+  --lm-pri-badge-18-bd: #d1ab8c;
+  --lm-pri-badge-19-bd: #d5b194;
+  --lm-pri-badge-20-bd: #d8b79c;
+}
+
+:root[data-cvd="on"][data-theme="dark"] {
+  --color-danger: #ff9e5a;
+  --color-danger-soft: #3b2412;
+  --color-success: #56b4e9;
+  --color-success-soft: #10283a;
+  --color-warning: #f0e442;
+  --color-warning-soft: #2f2b0c;
+
+  --lm-pri-row-1: #6b3a14;
+  --lm-pri-row-2: #673915;
+  --lm-pri-row-3: #623817;
+  --lm-pri-row-4: #5e3818;
+  --lm-pri-row-5: #5a3719;
+  --lm-pri-row-6: #56361a;
+  --lm-pri-row-7: #51351c;
+  --lm-pri-row-8: #4d341d;
+  --lm-pri-row-9: #49341e;
+  --lm-pri-row-10: #45331f;
+  --lm-pri-row-11: #403221;
+  --lm-pri-row-12: #3c3122;
+  --lm-pri-row-13: #383123;
+  --lm-pri-row-14: #343024;
+  --lm-pri-row-15: #2f2f26;
+  --lm-pri-row-16: #2b2e27;
+  --lm-pri-row-17: #272d28;
+  --lm-pri-row-18: #232d29;
+  --lm-pri-row-19: #1e2c2b;
+  --lm-pri-row-20: #1a2b2c;
+}

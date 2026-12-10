@@ -106,7 +106,7 @@ const DateFieldsSection = ({ fieldMappings, setFieldMappings, jiraFields, setJir
         {fieldMappingsFlash ? <Message positive size="mini" style={{ marginTop: "0.75rem" }}>✓ {fieldMappingsFlash}</Message> : null}
       </Form>
 
-      <div style={{ borderTop: "1px solid #e2e8f0", margin: "1.25rem 0 1rem" }} />
+      <div style={{ borderTop: "1px solid var(--color-line)", margin: "1.25rem 0 1rem" }} />
       <Header as="h4" style={{ margin: "0 0 0.75rem" }}>Past-due rules</Header>
       <Form>
         <Form.Dropdown label="Epic past-due basis" selection options={PAST_DUE_OPTIONS} value={settings.epic_past_due_mode}

@@ -1,8 +1,10 @@
 // Status colors are a data encoding, not UI chrome — do not fold into a palette retint.
+// Colour-blind mode (Settings > Appearance) swaps in the Okabe-Ito palette below.
+import { isColorblindActive } from "./themePreference.js";
 
 export const STATUS_TERMINAL = "#0c93d9";
 export const STATUS_VERIFYING = "#2AEDE5";
-export const STATUS_IN_PROGRESS = "#FB9429";
+export const STATUS_IN_PROGRESS = "#FB8429";
 export const STATUS_ANALYZING = "#fdb95e";
 export const STATUS_READY = "#FDD219";
 export const STATUS_BACKLOG = "#b0b0b0";
@@ -39,13 +41,41 @@ export const STATUS_COLOR_MAP = {
   "open tasks overdue": STATUS_ALARM,
 };
 
+// Okabe-Ito: distinguishable with the common colour-vision deficiencies.
+const CVD_BY_STATUS = {
+  [STATUS_TERMINAL]: "#0072B2",      // blue
+  [STATUS_VERIFYING]: "#56B4E9",     // sky blue
+  [STATUS_IN_PROGRESS]: "#E69F00",   // orange
+  [STATUS_ANALYZING]: "#CC79A7",     // reddish purple
+  [STATUS_READY]: "#F0E442",         // yellow
+  [STATUS_BACKLOG]: "#999999",
+  [STATUS_OTHER]: "#cccccc",
+  [STATUS_ALARM]: "#D55E00",         // vermillion
+};
+
+export const STATUS_FALLBACK_COLORS_CVD = [
+  "#0072B2",
+  "#E69F00",
+  "#009E73",
+  "#CC79A7",
+  "#56B4E9",
+  "#D55E00",
+  "#F0E442",
+  "#666666",
+];
+
 const normalize = (label) => String(label || "").toLowerCase().trim();
 
+const forMode = (color) => (color && isColorblindActive() ? CVD_BY_STATUS[color] || color : color);
+
 // Charts: always return a colour, falling back to the rotation for unknowns.
-export const getStatusColor = (label, fallbackIndex = 0) =>
-  STATUS_COLOR_MAP[normalize(label)] ??
-  STATUS_FALLBACK_COLORS[fallbackIndex % STATUS_FALLBACK_COLORS.length];
+export const getStatusColor = (label, fallbackIndex = 0) => {
+  const mapped = STATUS_COLOR_MAP[normalize(label)];
+  if (mapped) return forMode(mapped);
+  const rotation = isColorblindActive() ? STATUS_FALLBACK_COLORS_CVD : STATUS_FALLBACK_COLORS;
+  return rotation[fallbackIndex % rotation.length];
+};
 
 // Metric bars: return null for unknowns so the caller can skip tinting.
 export const getMappedStatusColor = (label) =>
-  STATUS_COLOR_MAP[normalize(label)] || null;
+  forMode(STATUS_COLOR_MAP[normalize(label)]) || null;

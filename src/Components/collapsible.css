@@ -1,16 +1,11 @@
 .app-collapsible {
   margin-top: 1.25rem;
-  border: 1px solid #dde7e9;
-  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface);
   width: 100%;
-  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.05), 0 6px 16px rgba(15, 49, 51, 0.06);
-  transition: box-shadow 0.18s ease;
-}
-
-.app-collapsible:hover {
-  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.06), 0 10px 22px rgba(15, 49, 51, 0.09);
+  box-shadow: var(--shadow-sm);
 }
 
 .app-collapsible--spaced {
@@ -28,7 +23,7 @@
 }
 
 .app-collapsible--compact .app-collapsible-title {
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 
 .app-collapsible--compact .app-collapsible-body {
@@ -43,7 +38,7 @@
 .app-collapsible--input .ui.segment {
   border-radius: 0;
   border: none;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-line);
   margin: 0;
   box-shadow: none;
 }
@@ -53,16 +48,17 @@
   width: 100%;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.75rem 1rem;
-  background: linear-gradient(135deg, #f6f9fa 0%, #eaf0f2 100%);
+  padding: 0.85rem 1.1rem;
+  background: var(--color-band);
   border: none;
+  box-shadow: inset 4px 0 0 var(--color-band-marker);
   cursor: pointer;
   text-align: left;
   transition: background 0.15s;
 }
 
 .app-collapsible-header:hover {
-  background: linear-gradient(135deg, #eef4f5 0%, #e0eaec 100%);
+  background: var(--color-band-hover);
 }
 
 .app-collapsible-title-wrap {
@@ -74,32 +70,40 @@
 }
 
 .app-collapsible-title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #0F3133;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.app-collapsible-icon {
+  display: inline-flex;
+  color: var(--lm-link-teal);
+  font-size: 1.05em;
 }
 
 .app-collapsible-subtitle {
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 500;
-  color: #5f767a;
+  color: var(--color-muted);
   line-height: 1.35;
 }
 
 .app-collapsible-badge {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  color: #2f4a4e;
-  background: #ffffff;
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.1);
 }
 
 .app-collapsible-chevron {
-  font-size: 1.25rem;
-  color: #5f767a;
+  font-size: var(--text-xl);
+  color: var(--color-muted-2);
   transform: rotate(90deg);
   transition: transform 0.18s;
   line-height: 1;
@@ -112,5 +116,5 @@
 
 .app-collapsible-body {
   padding: 1.25rem;
-  border-top: 1px solid #dde7e9;
+  border-top: 1px solid var(--color-band-line);
 }

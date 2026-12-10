@@ -1017,7 +1017,7 @@ const ProjectManagers = () => {
   return (
     <Container className={`project-managers-page${tab === "gantt" ? " project-managers-page--gantt" : ""}`}>
       <Header as="h1">
-        <span aria-hidden="true">📐</span> Project Managers
+        Project Managers
       </Header>
 
       <div className="pm-tab-bar">

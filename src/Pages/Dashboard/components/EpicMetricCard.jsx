@@ -63,7 +63,7 @@ const EpicMetricCard = ({ epic, jiraBaseUrl, dueByDate, chartVariant }) => {
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: "#94a3b8",
+              color: "var(--color-muted-2)",
               fontSize: "1.1rem",
               lineHeight: 1,
               padding: "0.1rem 0.25rem",

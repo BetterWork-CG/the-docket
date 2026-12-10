@@ -70,7 +70,7 @@ const TeamPriorityDemoSection = () => {
           await loadStatus();
         });
       }} /> Use team DB</label>
-      <p style={{ marginTop: 0, color: "#475569", fontSize: "0.9rem" }}>
+      <p style={{ marginTop: 0, color: "var(--color-muted)", fontSize: "0.9rem" }}>
         {statusLine} Link a Work Week slot to a shared program — priority changes push to the team database
         immediately. Use <strong>Import team priorities</strong> above with target{" "}
         <strong>Team database</strong> for CSV imports, or push and pull between local
@@ -137,7 +137,7 @@ const TeamPriorityDemoSection = () => {
         </Button>
       </div>
       {programs.length > 0 ? (
-        <p style={{ marginTop: "0.75rem", color: "#334155", fontSize: "0.9rem" }}>
+        <p style={{ marginTop: "0.75rem", color: "var(--color-text-2)", fontSize: "0.9rem" }}>
           Programs: {programs.map((p) => p.displayName || p.slug).join(", ")}.
         </p>
       ) : null}

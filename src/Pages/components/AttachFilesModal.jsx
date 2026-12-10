@@ -93,7 +93,7 @@ const AttachFilesModal = ({ issueKey, siteContext, issueSummary = "", browseUrl 
       <Modal.Header>
         Attach files to {issueKey}
         {issueSummary ? (
-          <div style={{ fontSize: "0.85rem", fontWeight: 400, color: "#64748b", marginTop: "0.2rem" }}>
+          <div style={{ fontSize: "0.85rem", fontWeight: 400, color: "var(--color-muted)", marginTop: "0.2rem" }}>
             {issueSummary}
           </div>
         ) : null}
@@ -104,7 +104,7 @@ const AttachFilesModal = ({ issueKey, siteContext, issueSummary = "", browseUrl 
           <Message positive size="small">
             Attached {result.uploaded.length} file{result.uploaded.length === 1 ? "" : "s"} to {issueKey}.
             {result.failed?.length ? (
-              <ul style={{ margin: "0.4rem 0 0", paddingLeft: "1.2rem", color: "#991b1b" }}>
+              <ul style={{ margin: "0.4rem 0 0", paddingLeft: "1.2rem", color: "var(--color-danger)" }}>
                 {result.failed.map((item) => (
                   <li key={item.filename}>{item.error}</li>
                 ))}
@@ -127,16 +127,16 @@ const AttachFilesModal = ({ issueKey, siteContext, issueSummary = "", browseUrl 
             Already on this issue
           </div>
           {loadingExisting ? (
-            <p style={{ fontSize: "0.82rem", color: "#64748b" }}>Loading…</p>
+            <p style={{ fontSize: "0.82rem", color: "var(--color-muted)" }}>Loading…</p>
           ) : existingError ? (
-            <p style={{ fontSize: "0.82rem", color: "#b91c1c" }}>{existingError}</p>
+            <p style={{ fontSize: "0.82rem", color: "var(--color-danger)" }}>{existingError}</p>
           ) : existing.length === 0 ? (
-            <p style={{ fontSize: "0.82rem", color: "#64748b" }}>No attachments yet.</p>
+            <p style={{ fontSize: "0.82rem", color: "var(--color-muted)" }}>No attachments yet.</p>
           ) : (
             <ul style={{ margin: 0, paddingLeft: "1.1rem", fontSize: "0.82rem", maxHeight: 140, overflowY: "auto" }}>
               {existing.map((item) => (
                 <li key={item.id}>
-                  {item.filename} <span style={{ color: "#64748b" }}>({formatBytes(item.size)})</span>
+                  {item.filename} <span style={{ color: "var(--color-muted)" }}>({formatBytes(item.size)})</span>
                 </li>
               ))}
             </ul>
@@ -162,7 +162,7 @@ const AttachFilesModal = ({ issueKey, siteContext, issueSummary = "", browseUrl 
           primary
           disabled={uploading || files.length === 0}
           onClick={handleUpload}
-          style={{ backgroundColor: "#0c93d9" }}
+          style={{ backgroundColor: "var(--color-brand)" }}
         >
           {uploading
             ? `Uploading ${Math.round((progress || 0) * 100)}%`

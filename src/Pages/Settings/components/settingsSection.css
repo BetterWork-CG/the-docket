@@ -1,5 +1,11 @@
 .settings-section-collapsible {
   margin-bottom: 1.25rem;
+  scroll-margin-top: 1rem;
+}
+
+.settings-section-collapsible.is-focused > .settings-section-toggle {
+  outline: 2px solid var(--color-band-marker);
+  outline-offset: 2px;
 }
 
 .settings-section-toggle {
@@ -9,10 +15,10 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.85rem 1rem;
-  border: 1px solid #dde7e9;
+  border: 1px solid var(--color-line);
   border-radius: 10px;
-  background: linear-gradient(135deg, #f6f9fa 0%, #eaf0f2 100%);
-  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.05), 0 6px 16px rgba(15, 49, 51, 0.06);
+  background: var(--color-band);
+  box-shadow: inset 4px 0 0 var(--color-band-marker), var(--shadow-sm);
   cursor: pointer;
   text-align: left;
   transition: box-shadow 0.18s ease, background 0.15s ease;
@@ -23,28 +29,28 @@
 }
 
 .settings-section-toggle:hover {
-  background: linear-gradient(135deg, #eef4f5 0%, #e0eaec 100%);
-  box-shadow: 0 1px 2px rgba(15, 49, 51, 0.06), 0 10px 22px rgba(15, 49, 51, 0.09);
+  background: var(--color-band-hover);
+  box-shadow: inset 4px 0 0 var(--color-band-marker), var(--shadow-md);
 }
 
 .settings-section-title {
   display: block;
   font-weight: 700;
-  font-size: 1rem;
-  color: #0F3133;
+  font-size: var(--text-md);
+  color: var(--color-ink);
 }
 
 .settings-section-description {
   display: block;
-  font-size: 0.8rem;
-  color: #5f767a;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
   font-weight: 400;
   margin-top: 0.15rem;
 }
 
 .settings-section-chevron {
-  font-size: 1rem;
-  color: #5f767a;
+  font-size: var(--text-md);
+  color: var(--color-muted);
   display: inline-block;
   transition: transform 0.18s;
   line-height: 1;
@@ -61,11 +67,11 @@
 }
 
 .settings-section-body {
-  border: 1px solid #dde7e9;
+  border: 1px solid var(--color-line);
   border-top: none;
   border-radius: 0 0 10px 10px;
   padding: 1.25rem;
-  background: #ffffff;
+  background: var(--color-surface);
   box-shadow: 0 6px 16px rgba(15, 49, 51, 0.06);
 }
 
@@ -82,9 +88,9 @@
   gap: 0.35rem;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: #e8f5fd;
-  color: #0c93d9;
-  font-size: 0.82rem;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-size: var(--text-xs);
 }
 
 .settings-name-chip-remove {
@@ -92,7 +98,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: var(--text-md);
   line-height: 1;
   padding: 0;
 }
@@ -114,3 +120,9 @@
 .issue-import-table small { display: block; margin: 0.3rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .issue-import-choice { display: flex; align-items: center; gap: 0.4rem; margin: 0.4rem 0; }
 .issue-import-table .is-excluded { opacity: 0.5; }
+
+.settings-appearance-note {
+  margin: 0.25rem 0 0.9rem;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}

@@ -410,7 +410,7 @@ const Dashboard = () => {
                         showTimingBadge={false}
                       />
                       {dueByIssueSplit.upcoming.length >= 200 ? (
-                        <p style={{ fontSize: "0.82rem", color: "#64748b", marginTop: "0.5rem" }}>
+                        <p style={{ fontSize: "0.82rem", color: "var(--color-muted)", marginTop: "0.5rem" }}>
                           Results capped at 200. Narrow your date range to see all.
                         </p>
                       ) : null}

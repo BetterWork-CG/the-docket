@@ -1,4 +1,5 @@
 import React from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button, Container, Header, Message, Segment } from "semantic-ui-react";
 import {
   fetchAppSettings,
@@ -20,9 +21,13 @@ import ChatAssistantSection from "./components/ChatAssistantSection";
 import JiraInstancesSection from "./components/JiraInstancesSection";
 import TeamPriorityImportSection from "./components/TeamPriorityImportSection";
 import TeamPriorityDemoSection from "./components/TeamPriorityDemoSection";
+import AppearanceSection from "./components/AppearanceSection";
+import { getRequestedSettingsSection, SETTINGS_SECTIONS } from "../../utils/settingsNavigation.js";
 
 const Settings = () => {
   const { presets: epicPresets, reloadPresets } = useEpicFilters();
+  const [searchParams] = useSearchParams();
+  const requestedSection = getRequestedSettingsSection(searchParams);
 
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState("");
@@ -94,6 +99,8 @@ const Settings = () => {
 
       {error ? <Message negative content={error} /> : null}
 
+      <AppearanceSection />
+
       <Segment>
         <Header as="h2">Jira connection</Header>
         <p>Verify that the API credentials in <code>.env</code> are working before changing other settings.</p>
@@ -122,7 +129,11 @@ const Settings = () => {
 
       <DirectReportsSection watchedAssignees={watchedAssignees} setWatchedAssignees={setWatchedAssignees} onError={setError} />
 
-      <WorkWeekHeaderSection headerPrefs={headerPrefs} setHeaderPrefs={setHeaderPrefs} />
+      <WorkWeekHeaderSection
+        headerPrefs={headerPrefs}
+        setHeaderPrefs={setHeaderPrefs}
+        focused={requestedSection === SETTINGS_SECTIONS.workWeekHeader}
+      />
 
       <TeamPriorityImportSection />
 

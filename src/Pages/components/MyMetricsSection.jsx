@@ -1,4 +1,5 @@
 import React from "react";
+import { FiBarChart2 } from "react-icons/fi";
 import CollapsibleSection from "../../Components/CollapsibleSection";
 import JqlRunMetrics from "./JqlRunMetrics";
 import ProjectReportPanel from "./ProjectReportPanel";
@@ -26,7 +27,7 @@ const MyMetricsSection = ({ run, jiraRowPriorities, jqlRuns, scope, combinedMetr
   }
 
   return (
-    <CollapsibleSection title="📊 My Metrics" badge={`${totalOpen} open`} storageKey={scope === "combined-work" ? "docket:combined-work:my-metrics-open" : MY_METRICS_KEY} defaultOpen>
+    <CollapsibleSection title="My Metrics" icon={<FiBarChart2 />} badge={`${totalOpen} open`} storageKey={scope === "combined-work" ? "docket:combined-work:my-metrics-open" : MY_METRICS_KEY} defaultOpen>
       <div key={`run-summary-${run.index}`} className="ww-run-summary">
         <div className="ww-run-summary-label">{run.label || `Run ${(run.index || 0) + 1}`}</div>
         <JqlRunMetrics run={run} jiraRowPriorities={jiraRowPriorities} scope={scope} combinedMetrics={combinedMetrics} />

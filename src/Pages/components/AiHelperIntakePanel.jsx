@@ -8,14 +8,14 @@ import {
 const inputStyle = {
   width: "100%",
   padding: "0.5em 0.8em",
-  border: "1px solid #e2e8f0",
+  border: "1px solid var(--color-line)",
   borderRadius: "6px",
   fontFamily: "inherit",
   fontSize: "0.9rem",
   lineHeight: 1.45,
 };
 
-const hintStyle = { fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" };
+const hintStyle = { fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" };
 
 const IntakeField = ({ field, value, disabled, missing, onChange }) => {
   const borderColor = missing ? "#dc2626" : "#e2e8f0";
@@ -33,7 +33,7 @@ const IntakeField = ({ field, value, disabled, missing, onChange }) => {
       {field.multiline ? <textarea rows={2} {...shared} /> : <input type="text" {...shared} />}
       {field.hint ? <p style={hintStyle}>{field.hint}</p> : null}
       {missing ? (
-        <p style={{ ...hintStyle, color: "#991b1b" }}>Required before the AI helper can draft.</p>
+        <p style={{ ...hintStyle, color: "var(--color-danger)" }}>Required before the AI helper can draft.</p>
       ) : null}
     </Form.Field>
   );
@@ -59,14 +59,14 @@ const AiHelperIntakePanel = ({
   return (
     <div
       style={{
-        border: "1px solid #dbeafe",
-        background: "#f8fbff",
+        border: "1px solid var(--color-line)",
+        background: "var(--color-surface-alt)",
         borderRadius: "8px",
         padding: "0.9rem 1rem 0.6rem",
         marginBottom: "1rem",
       }}
     >
-      <p style={{ margin: "0 0 0.75rem", fontSize: "0.85rem", color: "#475569" }}>
+      <p style={{ margin: "0 0 0.75rem", fontSize: "0.85rem", color: "var(--color-muted)" }}>
         Answer the basic ask and the AI writes the title and description from your words. Everything
         below the divider is optional — skip what you do not know yet.
       </p>
@@ -84,12 +84,12 @@ const AiHelperIntakePanel = ({
 
       <div
         style={{
-          borderTop: "1px dashed #cbd5e1",
+          borderTop: "1px dashed var(--color-line-strong)",
           margin: "0.4rem 0 0.9rem",
           paddingTop: "0.75rem",
           fontSize: "0.82rem",
           fontWeight: 600,
-          color: "#64748b",
+          color: "var(--color-muted)",
         }}
       >
         Optional detail — improves the draft, but never blocks it

@@ -1,4 +1,5 @@
 import { fetchJiraMyself } from "../../services/jiraClient.js";
+import { FiCalendar } from "react-icons/fi";
 import { getSiteContext } from "../../utils/siteContextStore.js";
 import React from "react";
 import { Button } from "semantic-ui-react";
@@ -26,8 +27,6 @@ import {
 import { useApiConnection, OFFLINE_REASON } from "../../hooks/useApiConnection.jsx";
 import { isConfiguredJqlRun } from "../../utils/workWeekStorage.js";
 import { buildWeekPlanProjects, describePlanScope, pickPlanPriorities } from "../../utils/weekPlanProjects.js";
-
-const WEEKLY_PLAN_KEY = "ww-weekly-plan-open";
 
 const FOCUS_OPTIONS = [
   { value: "balance", label: "Balance across projects" },
@@ -238,7 +237,7 @@ const WeeklyPlanPanel = ({ jqlRuns, jiraRowPriorities, localRowPriorities, teamE
   };
 
   return (
-    <CollapsibleSection title="🗓️ Help me plan my week" storageKey={WEEKLY_PLAN_KEY}>
+    <CollapsibleSection title="Help me plan my week" icon={<FiCalendar />} defaultOpen={false}>
       <div className="ww-weekly-plan-body">
         {!hasRuns ? (
           <p className="ww-plan-intro">Run JQL queries first to load your tasks, then generate a week plan.</p>

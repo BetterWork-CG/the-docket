@@ -60,9 +60,9 @@ const DatabricksConnectionPanel = () => {
 
   return (
     <>
-      <div style={{ borderTop: "1px solid #e2e8f0", margin: "1.25rem 0 1rem" }} />
+      <div style={{ borderTop: "1px solid var(--color-line)", margin: "1.25rem 0 1rem" }} />
       <Header as="h4" style={{ margin: "0 0 0.5rem" }}>Databricks connection</Header>
-      <p style={{ fontSize: "0.85rem", color: "#475569", marginBottom: "0.75rem" }}>
+      <p style={{ fontSize: "0.85rem", color: "var(--color-muted)", marginBottom: "0.75rem" }}>
         This panel only reports what is configured. Values are saved by the setup command, never typed here.
       </p>
 
@@ -73,7 +73,7 @@ const DatabricksConnectionPanel = () => {
             <li key={row.variable} style={{ marginBottom: "0.5rem" }}>
               {row.set ? "✓" : "✗"} {row.label} (<code>{row.variable}</code>){row.set ? " is set" : " is not set"}
               {row.set ? null : (
-                <div style={{ fontSize: "0.85rem", color: "#475569" }}>{row.guide}</div>
+                <div style={{ fontSize: "0.85rem", color: "var(--color-muted)" }}>{row.guide}</div>
               )}
             </li>
           ))}

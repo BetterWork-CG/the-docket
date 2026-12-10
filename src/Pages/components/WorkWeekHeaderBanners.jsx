@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { buildWorkWeekHref } from "../../utils/workWeekNavigation.js";
+import { buildSettingsHref, SETTINGS_SECTIONS } from "../../utils/settingsNavigation.js";
 import MentionsCalloutBanner from "./MentionsCalloutBanner";
 
 const WorkWeekHeaderBanners = ({
@@ -23,37 +24,47 @@ const WorkWeekHeaderBanners = ({
 
   return (
     <div className="ww-header-banner-wrap">
-      <div className="ww-header-banner-controls">
-        <span className="ww-header-banner-controls-label">Header banners</span>
-        <label className="ww-header-banner-toggle">
-          <input
-            type="checkbox"
-            checked={showJokeTicker}
-            onChange={(event) => onShowJokeTickerChange(event.target.checked)}
-          />
-          Joke ticker
-        </label>
-        <label className="ww-header-banner-toggle">
-          <input
-            type="checkbox"
-            checked={showUpcomingDueBanner}
-            onChange={(event) => onShowUpcomingDueBannerChange(event.target.checked)}
-          />
-          My upcoming due dates
-        </label>
-        {mentionCallout ? (
-          <label className="ww-header-banner-toggle">
-            <input
-              type="checkbox"
-              checked={showMentionsBanner}
-              onChange={(event) => mentionCallout.onEnabledChange(event.target.checked)}
-            />
-            Mentions of me
-            {showMentionsBanner && mentionCallout.mentions.newCount > 0 ? (
-              <span className="ww-mentions-badge">{mentionCallout.mentions.newCount}</span>
+      <div className="ww-header-banner-options">
+        <details>
+          <summary>Header options</summary>
+          <div className="ww-header-banner-controls" role="group" aria-label="Header banners">
+            <label className="ww-header-banner-toggle">
+              <input
+                type="checkbox"
+                checked={showJokeTicker}
+                onChange={(event) => onShowJokeTickerChange(event.target.checked)}
+              />
+              Joke ticker
+            </label>
+            <label className="ww-header-banner-toggle">
+              <input
+                type="checkbox"
+                checked={showUpcomingDueBanner}
+                onChange={(event) => onShowUpcomingDueBannerChange(event.target.checked)}
+              />
+              My upcoming due dates
+            </label>
+            {mentionCallout ? (
+              <label className="ww-header-banner-toggle">
+                <input
+                  type="checkbox"
+                  checked={showMentionsBanner}
+                  onChange={(event) => mentionCallout.onEnabledChange(event.target.checked)}
+                />
+                Mentions of me
+                {showMentionsBanner && mentionCallout.mentions.newCount > 0 ? (
+                  <span className="ww-mentions-badge">{mentionCallout.mentions.newCount}</span>
+                ) : null}
+              </label>
             ) : null}
-          </label>
-        ) : null}
+            <Link
+              to={buildSettingsHref(SETTINGS_SECTIONS.workWeekHeader)}
+              className="ww-header-banner-edit"
+            >
+              Edit header settings…
+            </Link>
+          </div>
+        </details>
       </div>
 
       {showBannerArea ? (
@@ -65,17 +76,6 @@ const WorkWeekHeaderBanners = ({
                 {tickerJokes[jokeIndex % tickerJokes.length]}
               </span>
             </div>
-          ) : null}
-
-          {showMentionsBanner ? (
-            <MentionsCalloutBanner
-              mentions={mentionCallout.mentions}
-              open={mentionCallout.open}
-              onOpenChange={mentionCallout.onOpenChange}
-              lookbackDays={mentionCallout.lookbackDays}
-              showSeen={mentionCallout.showSeen}
-              onShowSeenChange={mentionCallout.onShowSeenChange}
-            />
           ) : null}
 
           {showUpcomingDueBanner ? (
@@ -124,6 +124,17 @@ const WorkWeekHeaderBanners = ({
                 </ul>
               )}
             </div>
+          ) : null}
+
+          {showMentionsBanner ? (
+            <MentionsCalloutBanner
+              mentions={mentionCallout.mentions}
+              open={mentionCallout.open}
+              onOpenChange={mentionCallout.onOpenChange}
+              lookbackDays={mentionCallout.lookbackDays}
+              showSeen={mentionCallout.showSeen}
+              onShowSeenChange={mentionCallout.onShowSeenChange}
+            />
           ) : null}
         </div>
       ) : null}

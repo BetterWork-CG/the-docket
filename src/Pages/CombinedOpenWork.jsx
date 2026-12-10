@@ -145,16 +145,16 @@ export default function CombinedOpenWork() {
         />
       )}
       {loading && <p role="status">Loading open work…</p>}
-      {result && <>
+      {result && <div className="combined-open-work-results">
         {editableSites.map((site) => <CombinedSiteEditor key={`${result.fetchedAt}:${site.instanceId}`} site={site} onModel={onModel}
           confirmedIssues={confirmedIssues[site.sourceContext.siteHost]} onConfirmedIssue={onConfirmedIssue}
           confirmedTeam={confirmedTeam[site.sourceContext.siteHost]} onConfirmedTeam={onConfirmedTeam} />)}
         {editableSites.length > 0 && <>
           <MyMetricsSection run={{ ...metrics, label: "Combined Work" }} scope="combined-work" combinedMetrics={metrics}
             combinedSites={metricSites} jiraRowPriorities={table.jiraRowPriorities} />
-          <div className="ui buttons" aria-label="Combined work presentation">
-            <button type="button" className="ui button" aria-pressed={mode === "managed"} onClick={() => setMode("managed")}>Managed tasks</button>
-            <button type="button" className="ui button" aria-pressed={mode === "list"} onClick={() => setMode("list")}>List</button>
+          <div className="combined-open-work-mode" role="group" aria-label="Combined work presentation">
+            <button type="button" className="combined-open-work-mode-btn" aria-pressed={mode === "managed"} onClick={() => setMode("managed")}>Managed tasks</button>
+            <button type="button" className="combined-open-work-mode-btn" aria-pressed={mode === "list"} onClick={() => setMode("list")}>List</button>
           </div>
           {saves.some((job) => !job.id.includes(":note-autosave:")) && <p role="status">Saving source changes. Wait for the result before refreshing or changing sites.</p>}
           {metricSites.filter((site) => site.sourceContext && !site.hydrationReady && !site.hydrationError).map((site) => <p key={site.instanceId} role="status">{site.displayName}: Loading source metadata and inherited dates before editing…</p>)}
@@ -182,7 +182,7 @@ export default function CombinedOpenWork() {
             </tr>))}</tbody>
           </table>
         </div>}
-      </>}
+      </div>}
     </section>
   );
 }

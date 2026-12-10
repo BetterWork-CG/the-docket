@@ -616,7 +616,7 @@ const CompletedTodosPanel = () => {
           <Table.Body>
             {items.map((item) => (
               <Table.Row key={item.id}>
-                <Table.Cell style={{ textDecoration: "line-through", color: "#64748b" }}>{item.text}</Table.Cell>
+                <Table.Cell style={{ textDecoration: "line-through", color: "var(--color-muted)" }}>{item.text}</Table.Cell>
                 <Table.Cell>P{item.priority}</Table.Cell>
                 <Table.Cell>{item.dueDate ? formatDate(item.dueDate + "T00:00:00") : "—"}</Table.Cell>
                 <Table.Cell>{item.createdAt ? formatDate(item.createdAt) : "—"}</Table.Cell>

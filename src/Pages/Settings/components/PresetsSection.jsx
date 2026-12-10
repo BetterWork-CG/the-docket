@@ -198,7 +198,7 @@ const PresetsSection = ({ epicPresets, onPresetsChanged, onError }) => {
         <Button type="button" onClick={() => teamPackInputRef.current?.click()}>Import team pack</Button>
         <input ref={teamPackInputRef} type="file" accept="application/json,.json" style={{ display: "none" }}
           onChange={(event) => void handleImportTeamPackFile(event)} />
-        <span style={{ fontSize: "0.82rem", color: "#64748b" }}>
+        <span style={{ fontSize: "0.82rem", color: "var(--color-muted)" }}>
           Share epic/JQL presets as JSON. Import merges by default; choose Replace to overwrite.
         </span>
       </div>
@@ -216,28 +216,28 @@ const PresetsSection = ({ epicPresets, onPresetsChanged, onError }) => {
         {epicForm.presetType === "jql" ? (
           <>
             <div style={{ marginBottom: "0.75rem" }}>
-              <label htmlFor="jql-template-select" style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", marginBottom: "0.4rem", color: "#334155" }}>
+              <label htmlFor="jql-template-select" style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", marginBottom: "0.4rem", color: "var(--color-text-2)" }}>
                 Starter template library
               </label>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
                 <select id="jql-template-select" value={selectedJqlTemplateKey}
                   onChange={(e) => setSelectedJqlTemplateKey(e.target.value)}
-                  style={{ padding: "0.4rem 0.6rem", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "0.85rem", minWidth: "260px" }}>
+                  style={{ padding: "0.4rem 0.6rem", borderRadius: "6px", border: "1px solid var(--color-line-strong)", fontSize: "0.85rem", minWidth: "260px" }}>
                   <option value="">Pick a starter template...</option>
                   {JQL_PRESET_TEMPLATES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
                 </select>
                 <Button type="button" size="small" onClick={handleApplyJqlTemplate} disabled={!selectedJqlTemplateKey}>Load template</Button>
               </div>
               {selectedJqlTemplateKey ? (
-                <p style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "0.25rem" }}>{getJqlPresetTemplateByKey(selectedJqlTemplateKey)?.description || ""}</p>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted)", marginTop: "0.25rem" }}>{getJqlPresetTemplateByKey(selectedJqlTemplateKey)?.description || ""}</p>
               ) : (
-                <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>Select a template to prefill label and JQL, then click Add preset.</p>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>Select a template to prefill label and JQL, then click Add preset.</p>
               )}
             </div>
             <Form.Input label="Label" placeholder="My open tasks" value={epicForm.epicName}
               onChange={(_e, { value }) => handleEpicFormChange("epicName", value)} />
             <div style={{ marginBottom: "0.75rem" }}>
-              <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", marginBottom: "0.4rem", color: "#334155" }}>
+              <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", marginBottom: "0.4rem", color: "var(--color-text-2)" }}>
                 Option A — Import from a Jira filter
               </label>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -252,21 +252,21 @@ const PresetsSection = ({ epicPresets, onPresetsChanged, onError }) => {
                         if (!epicForm.epicName) handleEpicFormChange("epicName", selected.name || "");
                       }
                     }}
-                    style={{ padding: "0.4rem 0.6rem", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "0.85rem", minWidth: "220px" }}>
+                    style={{ padding: "0.4rem 0.6rem", borderRadius: "6px", border: "1px solid var(--color-line-strong)", fontSize: "0.85rem", minWidth: "220px" }}>
                     <option value="">Pick a Jira filter…</option>
                     {jiraFilters.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
                 ) : null}
               </div>
               {epicForm.jiraFilterId ? (
-                <p style={{ fontSize: "0.78rem", color: "#22c55e", marginTop: "0.25rem" }}>✓ Filter ID {epicForm.jiraFilterId} selected — JQL loaded below.</p>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-success)", marginTop: "0.25rem" }}>✓ Filter ID {epicForm.jiraFilterId} selected — JQL loaded below.</p>
               ) : (
-                <p style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "0.25rem" }}>Click "Browse Jira filters" to load filters you own or that are shared with you, then pick one to auto-fill the JQL.</p>
+                <p style={{ fontSize: "0.78rem", color: "var(--color-muted-2)", marginTop: "0.25rem" }}>Click "Browse Jira filters" to load filters you own or that are shared with you, then pick one to auto-fill the JQL.</p>
               )}
             </div>
             <div style={{ marginBottom: "0.5rem" }}>
-              <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", marginBottom: "0.25rem", color: "#334155" }}>Option B — Enter manually</label>
-              <p style={{ fontSize: "0.78rem", color: "#64748b", marginBottom: "0.4rem" }}>
+              <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", marginBottom: "0.25rem", color: "var(--color-text-2)" }}>Option B — Enter manually</label>
+              <p style={{ fontSize: "0.78rem", color: "var(--color-muted)", marginBottom: "0.4rem" }}>
                 Paste a Jira epic key (e.g. <code>ODI-19898</code>), a JQL query, or a filter ID. JQL takes precedence over the filter ID when both are set.
               </p>
             </div>

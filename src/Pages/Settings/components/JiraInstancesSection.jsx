@@ -188,7 +188,7 @@ const JiraInstancesSection = () => {
         Add Jira site
       </Button>
       {instances.length >= MAX_JIRA_INSTANCES ? (
-        <span style={{ fontSize: "0.82rem", color: "#64748b", marginLeft: "0.75rem" }}>
+        <span style={{ fontSize: "0.82rem", color: "var(--color-muted)", marginLeft: "0.75rem" }}>
           Maximum of {MAX_JIRA_INSTANCES} Jira sites.
         </span>
       ) : null}
