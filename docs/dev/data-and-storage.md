@@ -11,7 +11,7 @@ By default, data lives in the launched checkout's `data/` directory. `TASK_MANAG
 | `instances-meta.sqlite` | Saved Jira registry, active entry, registry metadata, app-wide `jira_instance_meta.use_team_db` preference |
 | `workweek-<instanceId>.sqlite` | Saved entry's local notes/planning, presets/settings, metrics, ordinary reports, and other site data |
 | `workweek.sqlite` | Legacy single-site store when no registry entry is active |
-| `personal-todos.sqlite` | App-wide `todos` and `todo_migration_ledger`, independent of Jira and Team |
+| `personal-todos.sqlite` | App-wide `todos`, `todo_migration_ledger` and the My Tracker tables (`tracker_categories`, `tracker_entries`, `tracker_meta`), independent of Jira and Team |
 | `docket-combined.sqlite` | Combined Work `app_settings`, `generated_reports`, and archive index only |
 | `note-images-<instanceId>/` / `note-images/` | Saved-entry / legacy local note images |
 
@@ -91,7 +91,11 @@ Notable snapshot fields used by the UI and Chat context:
 | `done` | INTEGER | 0/1 |
 | `updated_at` | TEXT | ISO 8601 |
 
-**`todos`** — current personal To Dos in `personal-todos.sqlite` (older site copies remain migration sources)
+**`todos`** — current personal To Dos in `personal-todos.sqlite` (older site copies remain migration sources). `show_on_task_management` (default 1) controls whether a to-do appears on Task Management; My Tracker lists all of them.
+
+**`tracker_categories`** — My Tracker items in `personal-todos.sqlite`: `name` (unique, case-insensitive), `unit` (default `hours`), `goal_type` (`none` | `minimum` | `limit`), `goal_amount`, `period_start`, `period_end`, `archived`, `sort_order`. A goal type without an amount or valid period behaves like `none`. "Training" and "Time off" are seeded once (recorded in `tracker_meta`).
+
+**`tracker_entries`** — dated amounts per category: `category_id`, `entry_date`, `amount` (> 0), `note`. Categories with entries are archived rather than deleted. Pace logic lives in `server/lib/personalTracker.mjs` (`computeCategoryStatus`, linear across the goal period).
 
 | Column | Type | Notes |
 |--------|------|-------|

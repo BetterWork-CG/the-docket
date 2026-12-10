@@ -26,6 +26,7 @@ import { registerTaskExportRoutes } from "./routes/taskExportRoutes.mjs";
 import { registerCombinedOpenWorkRoutes } from "./routes/combinedOpenWorkRoutes.mjs";
 import { registerCombinedFlowReportRoute } from "./routes/combinedFlowReportRoute.mjs";
 import { registerTodoRoutes } from "./routes/todoRoutes.mjs";
+import { registerTrackerRoutes } from "./routes/trackerRoutes.mjs";
 import { registerAttachmentRoutes } from "./routes/attachmentRoutes.mjs";
 import { createLogger } from "./lib/logger.mjs";
 import { createJiraRouteContext } from "./lib/jiraRouteContext.mjs";
@@ -279,6 +280,7 @@ const routeCtx = {
   dataDir: dbDir,
   metaDb,
   getCombinedWorkDb: () => combinedWorkDb,
+  getPersonalDb: () => todoDb,
   withSiteOperation: combinedWorkOperations.withCombinedWorkOperation,
 };
 
@@ -294,6 +296,7 @@ registerCapacityPlanningRoutes(app, routeCtx);
 registerTeamPriorityRoutes(app, routeCtx);
 registerPmAsksRoutes(app, routeCtx);
 registerTodoRoutes(app, { getDb: () => todoDb, getMigrationStatus: () => todoMigrationStatus });
+registerTrackerRoutes(app, { getDb: () => todoDb });
 registerAttachmentRoutes(app, routeCtx);
 registerAppConfigRoutes(app, routeCtx);
 registerDashboardRoutes(app, routeCtx);

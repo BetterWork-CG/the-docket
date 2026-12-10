@@ -26,7 +26,56 @@ export function openTodoDatabase(dataDir) {
       PRIMARY KEY (source_id, source_table, source_record_id)
     );
   `);
+  initTrackerSchema(db);
   return db;
+}
+
+const addColumnIfMissing = (db, table, column, definition) => {
+  if (!db.prepare(`PRAGMA table_info(${table})`).all().some((col) => col.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+};
+
+export function initTrackerSchema(db) {
+  addColumnIfMissing(db, "todos", "show_on_task_management", "INTEGER NOT NULL DEFAULT 1");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS tracker_categories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      unit TEXT NOT NULL DEFAULT 'hours',
+      goal_type TEXT NOT NULL DEFAULT 'none' CHECK (goal_type IN ('none', 'minimum', 'limit')),
+      goal_amount REAL,
+      period_start TEXT,
+      period_end TEXT,
+      archived INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS tracker_categories_name_nocase ON tracker_categories (name COLLATE NOCASE);
+    CREATE TABLE IF NOT EXISTS tracker_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      category_id INTEGER NOT NULL REFERENCES tracker_categories(id),
+      entry_date TEXT NOT NULL,
+      amount REAL NOT NULL CHECK (amount > 0),
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS tracker_entries_category_date ON tracker_entries (category_id, entry_date);
+    CREATE TABLE IF NOT EXISTS tracker_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  `);
+  const seeded = db.prepare("SELECT value FROM tracker_meta WHERE key = 'seeded_default_categories'").get();
+  if (!seeded) {
+    db.transaction(() => {
+      if (db.prepare("SELECT COUNT(*) AS n FROM tracker_categories").get().n === 0) {
+        const insert = db.prepare("INSERT INTO tracker_categories (name, unit, goal_type, sort_order) VALUES (?, 'hours', ?, ?)");
+        insert.run("Training", "minimum", 0);
+        insert.run("Time off", "limit", 1);
+      }
+      db.prepare("INSERT INTO tracker_meta (key, value) VALUES ('seeded_default_categories', '1')").run();
+    })();
+  }
 }
 
 export function listTodoSources(metaDb, dataDir) {

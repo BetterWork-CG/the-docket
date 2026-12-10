@@ -1,4 +1,5 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
+import { buildTrackerReportContext } from "../lib/personalTracker.mjs";
 // Dashboard AI reports from the latest stored snapshot + configured LLM.
 
 import {
@@ -264,7 +265,7 @@ const createStatements = (db) => ({
   ),
 });
 
-export const registerReportRoutes = (app, { withSiteOperation = (handler) => handler, getDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport }) => {
+export const registerReportRoutes = (app, { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport }) => {
   // ─── Flow report: how a person's assigned work moves (throughput, lead/cycle time, aging) ─────
   app.post("/api/reports/flow", withSiteOperation(async (req, res) => {
     if (!ensureEnvOrRespond(res)) return;
@@ -715,6 +716,15 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
         JSON.stringify(summary.sources || []), "### Coverage notices", JSON.stringify(summary.notices || []));
     }
 
+    const includeTracker = Boolean(careerReportType && req.body?.includeTracker === true && getPersonalDb);
+    if (includeTracker) {
+      try {
+        contextLines.push("", buildTrackerReportContext(getPersonalDb(), { reportType: careerReportType, pwbPeriod }));
+      } catch (error) {
+        log.warn("Skipped personal tracking section", errorMessage(error));
+      }
+    }
+
     let systemPromptBase;
     let archiveReportType = "work_week_project_report";
     const archiveMeta = { summary, jql: jql || undefined, ...(combined ? {
@@ -742,6 +752,10 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     if (includeStrengthsGrowth) {
       systemParts.push(STRENGTHS_GROWTH_INSTRUCTION);
       archiveMeta.includeStrengthsGrowth = true;
+    }
+    if (includeTracker) {
+      systemParts.push("The context includes a Personal tracking section with the user's own records (such as training and time off) and their goals. Summarize progress toward those goals briefly and factually; do not speculate about reasons for time off.");
+      archiveMeta.includeTracker = true;
     }
     if (customInstructions) systemParts.push(`\nAdditional instructions:\n${customInstructions}`);
     try {

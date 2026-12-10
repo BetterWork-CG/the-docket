@@ -100,7 +100,8 @@ const siteHeaders = ( context ) => context?.kind === "combined-work" ? {
 } : {};
 
 const requestJson = async ( path, options = {} ) => {
-  if ( path === "/api/health" || /^\/api\/todos(?:[/?]|$)/.test( path ) ) return requestJsonNow( path, options );
+  // Personal data (to-dos, My Tracker) is site-independent: no site headers, never queued behind site saves.
+  if ( path === "/api/health" || /^\/api\/(?:todos|tracker)(?:[/?]|$)/.test( path ) ) return requestJsonNow( path, options );
   const context = options.siteContext || await initializeSiteContext();
   const method = options.method || "GET";
   const registryMutation = path.startsWith( "/api/jira/instances" ) && method !== "GET" && !path.endsWith( "/test" );
@@ -641,8 +642,8 @@ export const fetchCompletedTodos = async ( days = 90 ) => {
 export const clearCompletedTodos = async () =>
   requestJson("/api/todos/completed", { method: "DELETE" });
 
-export const createTodo = async ( { clientId, text, priority, dueDate } ) => {
-  return postJson( "/api/todos", { clientId, text, priority, dueDate } );
+export const createTodo = async ( { clientId, text, priority, dueDate, showOnTaskManagement } ) => {
+  return postJson( "/api/todos", { clientId, text, priority, dueDate, showOnTaskManagement } );
 };
 
 export const updateTodo = async (id, fields) => {
@@ -652,6 +653,56 @@ export const updateTodo = async (id, fields) => {
     body: JSON.stringify(fields),
   });
   return data;
+};
+
+// ─── My Tracker ──────────────────────────────────────────────────────────────
+const sendTrackerJson = ( path, method, body ) => requestJson( path, {
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify( body ?? {} ),
+} );
+
+export const fetchTrackerCategories = async ( { includeArchived = false } = {} ) =>
+  ( await requestJson( `/api/tracker/categories${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
+export const createTrackerCategory = ( category ) => sendTrackerJson( "/api/tracker/categories", "POST", category );
+export const updateTrackerCategory = ( id, patch ) => sendTrackerJson( `/api/tracker/categories/${ id }`, "PUT", patch );
+export const deleteTrackerCategory = async ( id ) =>
+  ( await requestJson( `/api/tracker/categories/${ id }`, { method: "DELETE" } ) )?.result;
+
+export const fetchTrackerEntries = async ( { from = "", to = "", categoryIds = [] } = {} ) => {
+  const params = new URLSearchParams();
+  if ( from ) params.set( "from", from );
+  if ( to ) params.set( "to", to );
+  if ( categoryIds.length ) params.set( "categoryId", categoryIds.join( "," ) );
+  const query = params.toString();
+  return ( await requestJson( `/api/tracker/entries${ query ? `?${ query }` : "" }` ) )?.items || [];
+};
+export const createTrackerEntry = ( entry ) => sendTrackerJson( "/api/tracker/entries", "POST", entry );
+export const updateTrackerEntry = ( id, patch ) => sendTrackerJson( `/api/tracker/entries/${ id }`, "PUT", patch );
+export const deleteTrackerEntry = ( id ) => requestJson( `/api/tracker/entries/${ id }`, { method: "DELETE" } );
+
+export const fetchTrackerSummary = async ( { includeArchived = false } = {} ) =>
+  ( await requestJson( `/api/tracker/summary${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
+
+export const downloadTrackerExport = async ( { from, to, categoryIds } ) => {
+  let response;
+  try {
+    response = await fetch( buildApiUrl( "/api/tracker/export" ), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
+      body: JSON.stringify( { from, to, categoryIds } ),
+    } );
+  } catch {
+    throw new Error( "Cannot reach the local API. Start it with npm run dev:api or npm run dev:all (proxy on port 8787)." );
+  }
+  if ( !response.ok ) {
+    const data = await response.json().catch( () => ( {} ) );
+    throw new Error( data?.error || `Export failed (${ response.status }).` );
+  }
+  if ( !response.headers.get( "Content-Type" )?.includes( "spreadsheetml" ) ) {
+    throw new Error( "API did not return an XLSX workbook. Restart the local API and retry." );
+  }
+  return response.blob();
 };
 
 export const deleteTodo = async ( id ) => {
@@ -908,6 +959,7 @@ export const generateProjectReport = async ({
   combinedSources,
   reportQueryScope,
   includeStrengthsGrowth,
+  includeTracker,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -923,6 +975,7 @@ export const generateProjectReport = async ({
       combinedSources,
       reportQueryScope,
       includeStrengthsGrowth,
+      ...( includeTracker ? { includeTracker: true } : {} ),
       ...( aiPath ? { aiPath } : {} ),
       ...getLocalTimestampPayload(),
     },

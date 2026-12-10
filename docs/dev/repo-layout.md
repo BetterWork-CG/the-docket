@@ -10,7 +10,7 @@ taskManager/
 │   ├── jiraProxy.mjs         # Entry point — mounts all route modules
 │   ├── db/
 │   │   ├── schema.mjs        # Site SQLite schema + reused goals/report schemas
-│   │   ├── todoDatabase.mjs  # App-wide personal To Dos + migration ledger
+│   │   ├── todoDatabase.mjs  # App-wide personal To Dos + migration ledger + My Tracker tables
 │   │   └── team/             # Explicit PostgreSQL migrations
 │   ├── lib/
 │   │   ├── savedSiteOperations.mjs # Captured saved-entry revision checks and source DB handles

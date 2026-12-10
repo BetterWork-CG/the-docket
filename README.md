@@ -32,6 +32,7 @@ The server reads credentials from its environment and authenticates requests to 
 | Tab | Use it for | Key outputs |
 |-----|------------|-------------|
 | Task Management | Daily JQL runs, Combined Open Work, issue edits, notes, priorities, personal To Dos | My Metrics, reports, week plans, task workbooks |
+| My Tracker | Training hours, time off and your own tracked items with optional goals; the full To-Do list | Goal pace per item, Excel export, Add to chat, optional 1:1/PWB report input |
 | Metrics | Project and contributor health across saved epics/JQL presets | Metrics snapshot, audience reports, weekly digest |
 | Project Managers | Capacity planning from Contributor Metrics entries, Gantt timelines, and stakeholder Asks | Capacity cards, `.md` / `.csv` exports, saved reports, Asks CSV |
 | Past Reports | Site archives, Combined Work reports, saved Chat replies, completed To Dos | View, copy, download, or delete local report records |
@@ -39,6 +40,8 @@ The server reads credentials from its environment and authenticates requests to 
 | Settings | Jira setup, presets, field mappings, report/chat preferences | Shared preset packs and connection checks |
 
 **Task Management** is the daily driver. Use **Combined Open Work → Managed tasks** to edit assigned work across saved Jira entries, or **List** for a compact overview. My Metrics includes Status Report, 1:1 Prep, and PWB Review, with separate Combined Work goals and archive. Run up to five saved JQL queries, update status or assignee, set P1–P20 priority, write notes, push notes to Jira, attach screenshots and recordings, create issues, and generate AI reports or week plans from the loaded work.
+
+**My Tracker** is a personal logbook for non-Jira records such as training and time off. Each item can have a minimum to reach or an allowance not to exceed over a date range, and shows whether you are on pace. Export it to Excel, add it to Chat, or tick **Include My Tracker** on 1:1 Prep and PWB Review reports. It also holds the full To-Do list, where each to-do can be shown on or hidden from Task Management. Details are in the [end-user guide](docs/user/my-tracker.md).
 
 **Metrics** is the project view. Pick saved Epic/JQL presets, refresh a Jira snapshot, review overall/project/contributor metrics, inspect due-date lists, and generate leadership or team-facing reports.
 
@@ -173,6 +176,7 @@ Collection is sequential with the existing Jira request timeout plus `DOCKET_EXP
 | On-page reports/plans (Task Management + Metrics) | Browser `localStorage` | Generated through the selected AI provider; may be included in Chat context |
 | **Past Reports** archive | Site SQLite; Combined Work uses `data/docket-combined.sqlite` | Stored locally; generation context goes to the selected AI provider |
 | Personal To Dos + completed history | `data/personal-todos.sqlite` (local file) | No |
+| My Tracker items and entries | `data/personal-todos.sqlite` (local file) | Only when you tick **Include My Tracker** on a report or press **Add to chat** |
 | Per-issue notes + P1–P20 priority | Site SQLite (local file) | Selected values may be sent as report/Chat context or explicitly saved to Team; notes can be pushed to Jira |
 | Start date (ad-hoc, for Gantt views) | Site SQLite (local file) | Selected planning context may be sent to AI or explicitly saved to Team |
 | Status/assignee changes | Jira (your Atlassian instance) | Yes — visible in Jira to anyone with access |

@@ -16,11 +16,13 @@ const WorkWeekTasks = React.lazy(() => import("./Pages/WorkWeekTasks.jsx"));
 const Dashboard = React.lazy(() => import("./Pages/Dashboard.jsx"));
 const Chat = React.lazy(() => import("./Pages/Chat.jsx"));
 const ReportArchive = React.lazy(() => import("./Pages/ReportArchive.jsx"));
+const MyTracker = React.lazy(() => import("./Pages/MyTracker.jsx"));
 const ProjectManagers = React.lazy(() => import("./Pages/ProjectManagers.jsx"));
 const Settings = React.lazy(() => import("./Pages/Settings.jsx"));
 
 const NAV_LINKS = [
   { to: "/work-week", label: "Task Management" },
+  { to: "/my-tracker", label: "My Tracker" },
   { to: "/dashboard", label: "Metrics" },
   { to: "/project-managers", label: "Project Managers" },
   { to: "/reports", label: "Past Reports" },
@@ -96,6 +98,7 @@ const router = createHashRouter([
       { path: "/", element: <WorkWeekTasks /> },
       { path: "/work-week", element: <WorkWeekTasks /> },
       { path: "/combined-open-work", element: <Navigate to="/work-week?tab=combined-open-work" replace /> },
+      { path: "/my-tracker", element: <MyTracker /> },
       { path: "/dashboard", element: <Dashboard /> },
       { path: "/project-managers", element: <ProjectManagers /> },
       { path: "/reports", element: <ReportArchive /> },

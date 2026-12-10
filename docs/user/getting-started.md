@@ -46,10 +46,10 @@ With the site open: **File → Add to Dock** (label may vary by macOS version).
 ---
 
 
-## The six tabs
+## The tabs
 
 ```
-Task Management  |  Metrics  |  Project Managers  |  Past Reports  |  Chat  |  Settings
+Task Management  |  My Tracker  |  Metrics  |  Project Managers  |  Past Reports  |  Chat  |  Settings
 ```
 
 Navigate between them using the menu at the top of the screen.
