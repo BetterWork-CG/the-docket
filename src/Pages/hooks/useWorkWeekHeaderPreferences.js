@@ -2,6 +2,8 @@ import { usePersistedState } from "./usePersistedState.js";
 import {
   DEFAULT_NEWS_TICKER_REGION,
   NEWS_TICKER_REGIONS,
+  NEWS_TICKER_SOURCES,
+  DEFAULT_NEWS_TICKER_SOURCE,
   NEWS_TICKER_TOPIC_IDS,
   MAX_COMPANY_NAME_LENGTH,
   MAX_LOCAL_AREA_LENGTH,
@@ -28,6 +30,7 @@ const DEFAULT_HEADER_PREFS = {
   newsRegion: DEFAULT_NEWS_TICKER_REGION,
   newsArea: "",
   newsUnit: "auto",
+  newsSources: DEFAULT_NEWS_TICKER_SOURCE,
 };
 
 export const sanitizeHeaderPreferences = (value) => ({
@@ -50,6 +53,7 @@ export const sanitizeHeaderPreferences = (value) => ({
     : DEFAULT_NEWS_TICKER_REGION,
   newsArea: String(value?.newsArea || "").slice(0, MAX_LOCAL_AREA_LENGTH),
   newsUnit: NEWS_TEMPERATURE_UNITS.includes(value?.newsUnit) ? value.newsUnit : "auto",
+  newsSources: NEWS_TICKER_SOURCES.some((source) => source.id === value?.newsSources) ? value.newsSources : DEFAULT_NEWS_TICKER_SOURCE,
 });
 
 export const useWorkWeekHeaderPreferences = () =>

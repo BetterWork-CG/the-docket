@@ -19,7 +19,7 @@ export const NEWS_TOPIC_LABELS = { company: "Company", telecom: "Telecom", ai: "
 
 // Practical alternative to the joke ticker: headlines and weather from the local API server
 // (Google News RSS + Open-Meteo, cached there). Rotates every 12 seconds unless paused (hover or focus).
-export const useNewsTicker = (enabled, { newsTopics, newsCompany, newsRegion, newsArea, newsUnit }) => {
+export const useNewsTicker = (enabled, { newsTopics, newsCompany, newsRegion, newsArea, newsUnit, newsSources }) => {
   const [items, setItems] = React.useState([]);
   const [index, setIndex] = React.useState(0);
   const [status, setStatus] = React.useState("idle");
@@ -47,6 +47,7 @@ export const useNewsTicker = (enabled, { newsTopics, newsCompany, newsRegion, ne
         region: newsRegion,
         area,
         unit: newsUnit === "auto" ? "" : newsUnit,
+        sources: newsSources,
       });
       const next = (Array.isArray(data?.items) ? data.items : []).filter((item) => item?.text);
       setItems(next);
@@ -56,7 +57,7 @@ export const useNewsTicker = (enabled, { newsTopics, newsCompany, newsRegion, ne
       // API server unreachable: keep what we have.
       setStatus((prev) => (prev === "ready" ? prev : "empty"));
     }
-  }, [topicKey, company, newsRegion, area, newsUnit]);
+  }, [topicKey, company, newsRegion, area, newsUnit, newsSources]);
 
   React.useEffect(() => {
     if (!enabled) return undefined;

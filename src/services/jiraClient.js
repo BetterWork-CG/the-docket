@@ -1230,7 +1230,7 @@ export const fetchTickerJokes = async () => requestJson("/api/jokes", { timeoutM
 
 // ─── News ticker ─────────────────────────────────────────────────────────────
 
-export const fetchNewsTicker = async ({ topics = [], company = "", region = "", area = "", unit = "" } = {}) => {
-  const params = new URLSearchParams({ topics: topics.join(","), company, region, area, unit });
+export const fetchNewsTicker = async ({ topics = [], company = "", region = "", area = "", unit = "", sources = "" } = {}) => {
+  const params = new URLSearchParams({ topics: topics.join(","), company, region, area, unit, sources });
   return requestJson(`/api/news-ticker?${params}`, { timeoutMs: 15000 });
 };

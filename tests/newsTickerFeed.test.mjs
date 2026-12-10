@@ -64,6 +64,27 @@ describe("news ticker request", () => {
     assert.match(new URL(local.url).searchParams.get("q"), /"Dallas"/);
   });
 
+  it("defaults to trusted outlets, with trade press only for its own topic", () => {
+    const q = (query) => buildNewsQueries(sanitizeNewsTickerRequest(query)).map(({ url }) => new URL(url).searchParams.get("q"));
+    const [company, telecom, ai, weather] = q({ topics: "company,telecom,ai,weather", company: "Acme" });
+    for (const query of [company, telecom, ai, weather]) {
+      assert.match(query, /\(site:apnews\.com OR site:reuters\.com OR site:bbc\.com OR site:bloomberg\.com OR site:axios\.com/);
+      assert.match(query, /\) when:\d+d$/);
+    }
+    assert.match(telecom, /site:lightreading\.com/);
+    assert.doesNotMatch(telecom, /technologyreview/);
+    assert.match(ai, /site:technologyreview\.com/);
+    assert.doesNotMatch(company, /lightreading|technologyreview/);
+    assert.equal(sanitizeNewsTickerRequest({ sources: "bogus" }).source.id, "trusted");
+  });
+
+  it("limits searches to AP, or AP + Reuters, and never searches unfiltered", () => {
+    const q = (sources) => new URL(buildNewsQueries(sanitizeNewsTickerRequest({ topics: "ai", sources }))[0].url).searchParams.get("q");
+    assert.match(q("ap"), / site:apnews\.com when:2d$/);
+    assert.match(q("wire"), / \(site:apnews\.com OR site:reuters\.com\) when:2d$/);
+    assert.match(q("all"), /site:apnews\.com OR site:reuters\.com OR site:bbc\.com/);
+  });
+
   it("has a city and a unit for every region", () => {
     for (const region of NEWS_TICKER_REGIONS) {
       assert.ok(region.cities.length > 0, region.id);
@@ -193,6 +214,10 @@ describe("news ticker preferences", () => {
     assert.deepEqual(defaults.newsTopics, ["company", "telecom", "ai", "weather"]);
     assert.equal(defaults.newsCompany, "");
     assert.equal(defaults.newsRegion, "us");
+    assert.equal(defaults.newsSources, "trusted");
+    assert.equal(sanitizeHeaderPreferences({ newsSources: "wire" }).newsSources, "wire");
+    assert.equal(sanitizeHeaderPreferences({ newsSources: "all" }).newsSources, "trusted");
+    assert.equal(sanitizeHeaderPreferences({ newsSources: "bogus" }).newsSources, "trusted");
     const prefs = sanitizeHeaderPreferences({
       tickerMode: "news", newsTopics: ["ai", "nope"], newsRegion: "atlantis", newsUnit: "K", newsCompany: "x".repeat(200),
     });

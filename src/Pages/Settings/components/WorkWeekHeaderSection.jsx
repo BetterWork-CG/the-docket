@@ -4,6 +4,7 @@ import SettingsSection from "./SettingsSection";
 import { MENTION_LOOKBACK_OPTIONS } from "../../hooks/useWorkWeekHeaderPreferences";
 import {
   NEWS_TICKER_REGIONS,
+  NEWS_TICKER_SOURCES,
   NEWS_TICKER_TOPICS,
   MAX_COMPANY_NAME_LENGTH,
   MAX_LOCAL_AREA_LENGTH,
@@ -22,6 +23,8 @@ const regionOptions = NEWS_TICKER_REGIONS.map((region) => ({
   value: region.id,
   text: region.group === "Countries" || region.id === "world" ? region.label : `${region.label} (continent)`,
 }));
+
+const sourceOptions = NEWS_TICKER_SOURCES.map((source) => ({ key: source.id, value: source.id, text: source.label }));
 
 const unitOptions = [
   { key: "auto", value: "auto", text: "Match region" },
@@ -81,6 +84,17 @@ const WorkWeekHeaderSection = ({ headerPrefs, setHeaderPrefs, focused = false })
               />
             ))}
           </Form.Group>
+          <Form.Select
+            label="News sources"
+            options={sourceOptions}
+            value={headerPrefs.newsSources}
+            onChange={(_e, { value }) => setHeaderPrefs((prev) => ({ ...prev, newsSources: value }))}
+            style={{ maxWidth: "30rem" }}
+          />
+          <p style={{ fontSize: "0.8rem", color: "var(--color-muted)", marginTop: "-0.5rem" }}>
+            Trusted outlets are picked for factual reporting, not politics: AP, Reuters, BBC, Bloomberg and Axios,
+            plus telecom and AI trade press. Headlines from any other site are left out.
+          </p>
           <Form.Input
             label="Company name"
             placeholder="Your company, as it appears in the news"

@@ -78,3 +78,35 @@ export const NEWS_TICKER_TOPIC_IDS = NEWS_TICKER_TOPICS.map((topic) => topic.id)
 
 export const MAX_COMPANY_NAME_LENGTH = 80;
 export const MAX_LOCAL_AREA_LENGTH = 80;
+
+// Which outlets headlines may come from, applied as Google News site: filters. "Trusted" (the default)
+// is a fixed allowlist chosen for factual reliability, not politics: wire services and outlets that
+// independent raters (Ad Fontes Media, Media Bias/Fact Check) score as high-factual with a minimal or
+// center bias, plus established trade press for telecom and AI. No filter can promise zero errors.
+// Per G (2026-12-10): no right-leaning or strongly left-leaning outlets, and no unfiltered option.
+const WIRE_SITES = ["apnews.com", "reuters.com"];
+const TRUSTED_GENERAL_SITES = [...WIRE_SITES, "bbc.com", "bloomberg.com", "axios.com"];
+const TRUSTED_TOPIC_SITES = {
+  telecom: ["lightreading.com", "fierce-network.com", "rcrwireless.com"],
+  ai: ["technologyreview.com", "spectrum.ieee.org", "arstechnica.com"],
+};
+
+export const NEWS_TICKER_SOURCES = [
+  { id: "trusted", label: "Trusted outlets (wire services, BBC, Bloomberg, Axios, trade press)", sites: TRUSTED_GENERAL_SITES, topicSites: TRUSTED_TOPIC_SITES },
+  { id: "wire", label: "Wire services only (AP + Reuters)", sites: WIRE_SITES },
+  { id: "ap", label: "AP only", sites: ["apnews.com"] },
+];
+
+export const DEFAULT_NEWS_TICKER_SOURCE = "trusted";
+
+export const findNewsTickerSource = (id) =>
+  NEWS_TICKER_SOURCES.find((source) => source.id === id)
+  || NEWS_TICKER_SOURCES.find((source) => source.id === DEFAULT_NEWS_TICKER_SOURCE);
+
+// The site: filter for one topic, e.g. "(site:apnews.com OR site:reuters.com)".
+export const newsSourceFilter = (source, topic) => {
+  const sites = [...source.sites, ...(source.topicSites?.[topic] || [])];
+  if (!sites.length) return "";
+  const terms = sites.map((site) => `site:${site}`);
+  return terms.length === 1 ? terms[0] : `(${terms.join(" OR ")})`;
+};

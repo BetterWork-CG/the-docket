@@ -1,7 +1,8 @@
 // News ticker feed: the practical alternative to the joke ticker. Fetched server-side so the renderer
 // CSP (connect-src 'self') needs no third-party hosts. Neither source needs an API key:
 //   - Google News RSS search (https://news.google.com/rss/search) for company, telecom, AI and weather
-//     headlines, using the picked region's English edition when it has one.
+//     headlines, using the picked region's English edition when it has one, limited by default to
+//     a trusted-outlet allowlist with site: filters (see NEWS_TICKER_SOURCES).
 //   - Open-Meteo (https://open-meteo.com) for current conditions in the picked region or local area,
 //     with its geocoding API to look up a typed city.
 // The company name comes from the user's local settings on each request; nothing company-specific is
@@ -9,6 +10,8 @@
 
 import {
   findNewsTickerRegion,
+  findNewsTickerSource,
+  newsSourceFilter,
   NEWS_TICKER_TOPIC_IDS,
   MAX_COMPANY_NAME_LENGTH,
   MAX_LOCAL_AREA_LENGTH,
@@ -48,6 +51,7 @@ export const sanitizeNewsTickerRequest = (query = {}) => {
     area,
     region,
     unit,
+    source: findNewsTickerSource(String(query.sources || "")),
   };
 };
 
@@ -56,17 +60,19 @@ export const googleNewsUrl = (query, edition = "US") => {
   return `${GOOGLE_NEWS_SEARCH_URL}?${params}`;
 };
 
-export const buildNewsQueries = ({ topics, company, area, region }) => {
+export const buildNewsQueries = ({ topics, company, area, region, source = findNewsTickerSource("") }) => {
   const edition = region.edition || "US";
   // A region without its own edition is searched in the US edition with its name in the query.
   const place = area || (region.edition || region.id === "world" ? "" : region.label);
   const quotedPlace = place ? ` "${place.replace(/"/g, "")}"` : "";
   return topics.map((topic) => {
-    if (topic === "company") return { topic, url: googleNewsUrl(`"${company}" when:7d`, edition) };
+    const filter = newsSourceFilter(source, topic);
+    const outlets = filter ? ` ${filter}` : "";
+    if (topic === "company") return { topic, url: googleNewsUrl(`"${company}"${outlets} when:7d`, edition) };
     if (topic === "weather") {
-      return { topic, url: googleNewsUrl(`(weather OR forecast OR storm)${quotedPlace} when:1d`, edition) };
+      return { topic, url: googleNewsUrl(`(weather OR forecast OR storm)${quotedPlace}${outlets} when:1d`, edition) };
     }
-    return { topic, url: googleNewsUrl(TOPIC_QUERIES[topic], edition) };
+    return { topic, url: googleNewsUrl(TOPIC_QUERIES[topic].replace(/ when:/, `${outlets} when:`), edition) };
   });
 };
 
