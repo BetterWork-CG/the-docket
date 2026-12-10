@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import express from "express";
 import { createJokeFeed, pickSafeJokeApiLines, JOKEAPI_URL, DAD_JOKE_URL } from "../server/lib/jokeFeed.mjs";
 import { registerJokeRoutes } from "../server/routes/jokeRoutes.mjs";
+import { findBlockedJokeTerm, isKidFriendlyJoke, JOKE_BLOCKED_TERM_GROUPS, JOKE_BLOCKED_TERM_TOPICS } from "../server/lib/jokeBlockedTerms.mjs";
+import { readFileSync } from "node:fs";
 
 const clean = { nsfw: false, religious: false, political: false, racist: false, sexist: false, explicit: false };
 const joke = (text, extra = {}) => ({ type: "single", category: "Programming", joke: text, safe: true, flags: clean, ...extra });
@@ -86,5 +88,74 @@ describe("joke feed", () => {
     } finally {
       server.close();
     }
+  });
+});
+
+describe("kid-friendly joke filter", () => {
+  // Samples are built from the encoded lists so the tests don't spell out offensive words.
+  const sampleTerm = (term) => term.replace(/\*$/, "");
+
+  it("covers every topic, and blocks every term of every topic inside a sentence", () => {
+    assert.deepEqual(Object.keys(JOKE_BLOCKED_TERM_GROUPS), Object.keys(JOKE_BLOCKED_TERM_TOPICS));
+    for (const [topic, terms] of Object.entries(JOKE_BLOCKED_TERM_GROUPS)) {
+      assert.ok(terms.length > 0, `${topic} has no terms`);
+      for (const term of terms) {
+        const sample = sampleTerm(term);
+        assert.ok(findBlockedJokeTerm(`Why did the ${sample} cross the road?`), `${topic}: should block a listed term`);
+        assert.ok(findBlockedJokeTerm(`${sample.toUpperCase()} walks into a function.`), `${topic}: should ignore case`);
+      }
+    }
+  });
+
+  it("matches whole words only, so ordinary words and code terms still pass", () => {
+    for (const text of [
+      "Why do programmers prefer dark mode? Because light attracts bugs.",
+      "Hello world: this class will assert the passing test.",
+      "Knock knock. Race condition. Who's there?",
+      "Homogeneous arrays make the transaction stable.",
+      "A SQL query walks into a bar, walks up to two tables and asks: can I join you?",
+      "I'm reading a book on anti-gravity. It's impossible to put down!",
+      "There are 10 types of people: those who understand binary and those who don't.",
+      "I sent the bug to the nerds at the help desk after the build crashed.",
+    ]) {
+      assert.equal(findBlockedJokeTerm(text), null, `should allow: ${text}`);
+    }
+  });
+
+  it("covers plurals, possessives, prefixes, curly apostrophes and accents", () => {
+    const allTerms = Object.values(JOKE_BLOCKED_TERM_GROUPS).flat();
+    const word = allTerms.find((term) => /^[a-z]{4,}$/.test(term) && !term.endsWith("s"));
+    const prefix = allTerms.find((term) => /^[a-z]{3,}\*$/.test(term));
+    assert.ok(findBlockedJokeTerm(`Two ${word}s`));
+    assert.ok(findBlockedJokeTerm(`the ${word}\u2019s laptop`));
+    assert.ok(findBlockedJokeTerm(`${sampleTerm(prefix)}ness`));
+    const accented = word.replace(/e/, "\u00e9");
+    if (accented !== word) assert.ok(findBlockedJokeTerm(accented));
+  });
+
+  it("has no duplicate or empty terms", () => {
+    const terms = Object.values(JOKE_BLOCKED_TERM_GROUPS).flat();
+    assert.equal(new Set(terms).size, terms.length);
+    assert.ok(terms.every((term) => term.trim() === term && term.replace("*", "").length > 1));
+  });
+
+  it("drops blocked jokes from every API source", async () => {
+    const feed = createJokeFeed({ fetchImpl: async (url) => url === JOKEAPI_URL
+      ? jsonResponse({ error: false, jokes: [joke(`My ${JOKE_BLOCKED_TERM_GROUPS.gender[0]} writes Java.`), joke("Recursion: see recursion.")] })
+      : jsonResponse({ joke: "unused" }) });
+    assert.deepEqual((await feed.getJokes()).jokes, ["Recursion: see recursion."]);
+
+    const dadOnly = createJokeFeed({ fetchImpl: async (url) => url === JOKEAPI_URL
+      ? jsonResponse({}, 500)
+      : jsonResponse({ joke: `Why did the ${sampleTerm(JOKE_BLOCKED_TERM_GROUPS.religion.at(-1))} cross the road?` }) });
+    assert.deepEqual((await dadOnly.getJokes()).jokes, []);
+  });
+
+  it("keeps the ticker's built-in jokes kid-friendly", () => {
+    const source = readFileSync(new URL("../src/Pages/hooks/useJokeTicker.js", import.meta.url), "utf8");
+    const list = source.match(/const JOKE_TICKER_ITEMS = \[([\s\S]*?)\];/)[1];
+    const builtIns = [...list.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((match) => match[1]);
+    assert.ok(builtIns.length >= 5);
+    for (const text of builtIns) assert.ok(isKidFriendlyJoke(text), `built-in joke blocked: ${text}`);
   });
 });

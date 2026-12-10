@@ -1,7 +1,10 @@
 // Joke ticker feed: fetches clean jokes server-side so the renderer CSP needs no third-party hosts.
 // JokeAPI (https://v2.jokeapi.dev, 120 req/min per client) is the primary source, in safe mode with
 // every blacklist flag set; icanhazdadjoke (clean dad jokes only) is the backup. The ticker's built-in
-// jokes stay in the client as the offline fallback.
+// jokes stay in the client as the offline fallback. Every line from every source must also pass the
+// kid-friendly blocked-terms filter (jokeBlockedTerms.mjs).
+
+import { isKidFriendlyJoke } from "./jokeBlockedTerms.mjs";
 
 export const JOKE_BLACKLIST_FLAGS = ["nsfw", "religious", "political", "racist", "sexist", "explicit"];
 export const JOKEAPI_URL = "https://v2.jokeapi.dev/joke/Programming,Misc,Pun"
@@ -16,7 +19,7 @@ const HEADERS = { Accept: "application/json", "User-Agent": "TheDocket joke tick
 
 const cleanLine = (value) => {
   const text = String(value || "").replace(/\s+/g, " ").trim();
-  return text && text.length <= MAX_JOKE_LENGTH ? text : "";
+  return text && text.length <= MAX_JOKE_LENGTH && isKidFriendlyJoke(text) ? text : "";
 };
 
 // Belt and braces: JokeAPI's safe mode already filters, but drop anything it still marks unsafe or flagged.

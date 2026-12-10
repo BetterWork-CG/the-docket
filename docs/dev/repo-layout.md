@@ -29,6 +29,7 @@ taskManager/
 │   │   ├── jiraCommentText.mjs   # ADF → plain text; bulk latest comments
 │   │   ├── jiraMentions.mjs      # @-mention call-out: find comments/descriptions tagging you
 │   │   ├── jokeFeed.mjs          # Joke ticker: cached safe-mode JokeAPI fetch + backup source
+│   │   ├── jokeBlockedTerms.mjs  # Joke ticker: kid-friendly blocked-terms filter (encoded lists; edit via scripts/joke-terms.mjs)
 │   │   ├── reportArchive.mjs     # generated_reports CRUD + source filters
 │   │   ├── weeklyDigest.mjs  # Snapshot → markdown weekly digest
 │   │   └── jiraSearch*.mjs   # Jira REST helpers
