@@ -689,6 +689,27 @@ export const deleteGoal = ( id ) => requestJson( `/api/tracker/goals/${ id }`, {
 export const fetchProfile = () => requestJson( "/api/tracker/profile" );
 export const saveProfile = ( profile ) => sendTrackerJson( "/api/tracker/profile", "PUT", profile );
 
+// Imported calendars (.ics file or published link).
+export const fetchCalendarSources = async () => ( await requestJson( "/api/tracker/calendar/sources" ) )?.items || [];
+export const importCalendarFile = async ( file, { name = "", sourceId = null } = {} ) => {
+  const params = new URLSearchParams();
+  if ( name ) params.set( "name", name );
+  if ( sourceId ) params.set( "sourceId", String( sourceId ) );
+  return requestJson( `/api/tracker/calendar/import?${ params }`, {
+    method: "POST",
+    headers: { "Content-Type": "text/calendar" },
+    body: await file.text(),
+    timeoutMs: 60000,
+  } );
+};
+export const addCalendarLink = ( { name, url } ) => sendTrackerJson( "/api/tracker/calendar/sources", "POST", { name, url } );
+export const refreshCalendar = ( id ) => requestJson( `/api/tracker/calendar/sources/${ id }/refresh`, { method: "POST", timeoutMs: 60000 } );
+export const removeCalendar = ( id ) => requestJson( `/api/tracker/calendar/sources/${ id }`, { method: "DELETE" } );
+export const fetchCalendarEvents = async ( { from, to } ) =>
+  ( await requestJson( `/api/tracker/calendar/events?${ new URLSearchParams( { from, to } ) }` ) )?.items || [];
+export const logMeetingToTracker = ( id, { categoryId, note = "" } ) =>
+  sendTrackerJson( `/api/tracker/calendar/events/${ id }/log`, "POST", { categoryId, note } );
+
 // Settings > Connect an AI tool (The Docket MCP server).
 export const fetchMcpStatus = () => requestJson( "/api/tracker/mcp" );
 export const createMcpKey = () => requestJson( "/api/tracker/mcp/key", { method: "POST" } );

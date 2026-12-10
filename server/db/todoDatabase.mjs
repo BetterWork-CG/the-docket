@@ -101,6 +101,30 @@ export function initTrackerSchema(db) {
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS praise_entries_received ON praise_entries (received_date);
+    CREATE TABLE IF NOT EXISTS calendar_sources (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('file', 'url')),
+      url TEXT NOT NULL DEFAULT '',
+      imported_at TEXT,
+      event_count INTEGER NOT NULL DEFAULT 0,
+      last_error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS calendar_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source_id INTEGER NOT NULL REFERENCES calendar_sources(id),
+      uid TEXT NOT NULL DEFAULT '',
+      title TEXT NOT NULL,
+      location TEXT NOT NULL DEFAULT '',
+      organizer TEXT NOT NULL DEFAULT '',
+      start_at TEXT NOT NULL,
+      end_at TEXT NOT NULL,
+      all_day INTEGER NOT NULL DEFAULT 0,
+      busy INTEGER NOT NULL DEFAULT 1,
+      logged_entry_id INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS calendar_events_start ON calendar_events (start_at);
     CREATE TABLE IF NOT EXISTS mcp_activity (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,

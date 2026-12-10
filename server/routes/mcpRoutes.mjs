@@ -8,8 +8,9 @@ import { createEntry, isIsoDate, listCategories, localToday } from "../lib/perso
 import { createPraise, listPraiseTypes } from "../lib/personalPraise.mjs";
 import { formatProfileForReport, getProfile, listGoals } from "../lib/personalGoals.mjs";
 import { normalizeIssueKey, queueUpdate } from "../lib/taskUpdates.mjs";
-import { weekRange } from "../lib/workActivity.mjs";
 import { buildWeekMarkdownFor, collectActivityForRange } from "../lib/weekReview.mjs";
+import { listEvents } from "../lib/personalCalendar.mjs";
+import { addDays, validateRange, weekRange } from "../lib/workActivity.mjs";
 import {
   createMcpKey,
   getMcpStatus,
@@ -248,6 +249,14 @@ export const registerMcpRoutes = (app, context) => {
       goalId,
     });
     return { result: saved, detail: `${type.name} received ${saved.receivedDate}` };
+  }));
+
+  app.get("/api/mcp/meetings", mcp("get_my_meetings", {}, (req, { personal }) => {
+    const from = isIsoDate(req.query?.from) ? req.query.from : localToday();
+    const to = isIsoDate(req.query?.to) ? req.query.to : addDays(from, 6);
+    validateRange({ from, to });
+    const items = listEvents(personal, { from, to }).map(({ id, loggedEntryId, ...event }) => event);
+    return { result: { from, to, items }, detail: `${items.length} meeting${items.length === 1 ? "" : "s"} ${from} to ${to}` };
   }));
 
   app.get("/api/mcp/goals", mcp("get_my_goals", {}, (_req, { personal }) => {

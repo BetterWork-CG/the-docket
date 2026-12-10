@@ -4,7 +4,7 @@ import { isIsoDate, localToday } from "../lib/personalTracker.mjs";
 import { formatProfileForReport, getProfile } from "../lib/personalGoals.mjs";
 import { saveEodNote } from "../lib/eodNotes.mjs";
 import { addDays, buildEndOfDayMarkdown, weekRange } from "../lib/workActivity.mjs";
-import { buildWeekMarkdownFor, collectActivityForRange, todosBetween, todosDueBy } from "../lib/weekReview.mjs";
+import { buildWeekMarkdownFor, collectActivityForRange, meetingsLineFor, todosBetween, todosDueBy } from "../lib/weekReview.mjs";
 import { buildReviewPolishSystemPrompt, REVIEW_POLISH_KINDS } from "../lib/aiInstructions.mjs";
 import { insertGeneratedReport, REPORT_SOURCES } from "../lib/reportArchive.mjs";
 
@@ -86,6 +86,7 @@ export const registerReviewRoutes = (app, context) => {
         activity,
         todosDone: todosBetween(personal, date, date),
         todosDueNext: todosDueBy(personal, addDays(date, 1)),
+        meetingsLine: meetingsLineFor(personal, date),
       }),
       notices: activity.notices,
     };

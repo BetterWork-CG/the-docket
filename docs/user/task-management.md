@@ -120,6 +120,10 @@ On **shared projects**, link a Task Management slot to a **Shared program** (whe
 
 [← User Guide index](../END_USER_GUIDE.md)
 
+## Today's meetings
+
+**📅 Today's meetings** appears once you import a calendar on [My Tracker](my-tracker.md#calendar). It lists today's meetings with their times, marks the one happening **Now** and the **Next** one, and refreshes every minute. Meetings marked as free are dimmed.
+
 ## End of day
 
 **End of day**, under today's date at the top of Task Management, drafts a short update when you click **Build**:
@@ -127,6 +131,7 @@ On **shared projects**, link a Task Management slot to a **Shared program** (whe
 - **Done today**: issues you resolved or moved to a new status today, To-Dos you completed, and issues where you left a comment.
 - **Next**: open issues you touched today and To-Dos due by tomorrow.
 - **Blockers**: your open issues that are blocked or flagged.
+- **Meetings**: how many meetings you had and for how long, if you [imported a calendar](my-tracker.md#calendar).
 
 It's plain text with no AI. **Polish with AI** tidies it (and sends it to your AI provider), **Copy** puts it on the clipboard for Teams or email, and **Save for Week in review** keeps it so that week's [Week in review](my-tracker.md#week-in-review) includes it. Nothing is posted anywhere for you.
 

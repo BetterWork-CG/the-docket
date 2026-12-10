@@ -3,6 +3,7 @@ import { listPraise } from "./personalPraise.mjs";
 import { listGoals } from "./personalGoals.mjs";
 import { listEodNotes } from "./eodNotes.mjs";
 import { buildWeekInReviewMarkdown, collectJiraActivity } from "./workActivity.mjs";
+import { formatMeetingsForDay, formatMeetingsForWeek, listEvents } from "./personalCalendar.mjs";
 
 // Shared by the Week in review dialog (reviewRoutes) and The Docket MCP server (mcpRoutes).
 
@@ -34,4 +35,7 @@ export const buildWeekMarkdownFor = (personal, range, activity) => buildWeekInRe
   trackerCategories: listCategories(personal, { includeArchived: true }),
   praise: listPraise(personal, range),
   eodNotes: listEodNotes(personal, range),
+  meetingLines: formatMeetingsForWeek(listEvents(personal, range)),
 });
+
+export const meetingsLineFor = (personal, date) => formatMeetingsForDay(listEvents(personal, { from: date, to: date }));

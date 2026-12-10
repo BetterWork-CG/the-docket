@@ -194,7 +194,7 @@ const localSections = ({ todosDone = [], trackerEntries = [], trackerCategories 
 };
 
 /** Plain Markdown week in review. No AI. */
-export const buildWeekInReviewMarkdown = ({ activity, goals = [], eodNotes = [], ...local }) => {
+export const buildWeekInReviewMarkdown = ({ activity, goals = [], eodNotes = [], meetingLines = [], ...local }) => {
   const { from, to, resolved = [], progressed = [], touched = [], blockers = [], commentsByKey = {}, notices = [] } = activity;
   const lines = [`## Week in review: ${from} to ${to}`];
   const byGoal = new Map();
@@ -231,6 +231,7 @@ export const buildWeekInReviewMarkdown = ({ activity, goals = [], eodNotes = [],
     lines.push("", "No Jira activity found for this week.");
   }
   lines.push(...localSections(local));
+  lines.push(...meetingLines);
   if (eodNotes.length) {
     lines.push("", "### End-of-day notes");
     for (const note of eodNotes) lines.push(`- ${note.noteDate}: ${note.text.replace(/\s+/g, " ").slice(0, 400)}`);
@@ -246,7 +247,7 @@ export const buildWeekInReviewMarkdown = ({ activity, goals = [], eodNotes = [],
 };
 
 /** Plain Markdown end-of-day draft for one date. No AI. */
-export const buildEndOfDayMarkdown = ({ activity, todosDone = [], todosDueNext = [] }) => {
+export const buildEndOfDayMarkdown = ({ activity, todosDone = [], todosDueNext = [], meetingsLine = "" }) => {
   const { from: date, resolved = [], progressed = [], touched = [], open = [], blockers = [], commentsByKey = {}, notices = [] } = activity;
   const lines = [`**End of day, ${date}**`, "", "**Done today**"];
   const done = [
@@ -259,6 +260,7 @@ export const buildEndOfDayMarkdown = ({ activity, todosDone = [], todosDueNext =
     if (notes.length) done.push(`- ${issue.key}: ${issue.summary} (update: ${notes[0].text})`);
   }
   lines.push(...(done.length ? done : ["- Nothing recorded yet"]));
+  if (meetingsLine) lines.push("", meetingsLine);
 
   const resolvedKeys = new Set(resolved.map((issue) => issue.key));
   const touchedOpen = [...progressed, ...touched].filter((issue) => !resolvedKeys.has(issue.key) && issue.statusCategory !== "done");

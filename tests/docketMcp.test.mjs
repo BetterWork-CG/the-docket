@@ -200,7 +200,7 @@ test("the MCP server lists the tools and has no way to post to Jira", async () =
     try {
       const { tools } = await client.listTools();
       assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-        "add_todo", "get_issue", "get_my_goals", "get_my_work", "get_week_activity", "log_praise", "log_tracker_entry", "queue_task_update",
+        "add_todo", "get_issue", "get_my_goals", "get_my_meetings", "get_my_work", "get_week_activity", "log_praise", "log_tracker_entry", "queue_task_update",
       ]);
       assert.ok(!tools.some((tool) => /post|comment|transition/i.test(tool.name)));
 

@@ -40,6 +40,7 @@ Praise is included in **Add to chat** (this calendar year), gets its own **Prais
 
 - Jira issues assigned to you that you resolved that week, moved to a new status, or updated and commented on (with your own comments from that week).
 - To-Dos you completed, tracked time, praise received and any [End of day](task-management.md#end-of-day) notes you saved that week.
+- Meeting time from your [imported calendar](#calendar): total hours, hours per day, repeating meetings grouped (for example "Team standup ×5") and one-off meetings listed.
 - Work linked to [one of your goals](#my-goals) is grouped under that goal.
 - Anything currently blocked or flagged.
 
@@ -50,6 +51,22 @@ The draft is plain text with no AI. Edit it freely, then:
 - **Save to Past Reports** stores it as "Week of <date>". Saving the same week again replaces the earlier version after you confirm.
 
 1:1 Prep and PWB Review have **Include my saved Week in review notes for this period** (on by default), so work from earlier in the year still counts even if a live Jira query no longer finds it.
+
+## Calendar
+
+**📅 Calendar** brings in your meetings from an .ics calendar file or a published calendar link. Nothing is read from your mail account, and nothing leaves this computer. With a calendar imported:
+
+- Task Management shows **Today's meetings**.
+- [End of day](task-management.md#end-of-day) and [Week in review](#week-in-review) count your meeting time.
+- **Log to tracker** on a past meeting adds its length as hours to a My Tracker category, for example a training session to Training. Each meeting can be logged once.
+- An AI tool you [connected to The Docket](connect-ai-tool.md) can read your meetings.
+
+To import:
+
+- **Import .ics file**: export your calendar and pick the file. In Outlook for Windows (classic): Calendar, then File → Save Calendar → More Options, choose a date range (for example the last 12 months) and Full details. In Apple Calendar: File → Export → Export. In Google Calendar: Settings → Import & export → Export. To update it later, export again and use **Import file again**; that calendar's meetings are replaced.
+- **Add a calendar link**: paste an https:// or webcal:// ICS link, such as one from Outlook on the web (Settings → Calendar → Shared calendars → Publish a calendar) if your organization allows publishing. Click **Refresh** to update it. A published link is private, so after you add it The Docket shows only its site name.
+
+The Docket keeps meetings from about 13 months back to 3 months ahead. Repeating meetings, moved or cancelled single meetings, all-day events and Outlook time zones are supported. Meetings marked as free (for example focus time) and all-day events are listed but not counted as meeting time.
 
 ## Tracking
 

@@ -14,6 +14,7 @@ The Docket includes an MCP server, so an AI tool on your computer (Claude Deskto
 | `add_todo` | Adds a To-Do. |
 | `log_tracker_entry` | Logs time (for example training hours) in a My Tracker category. |
 | `log_praise` | Saves praise or feedback you received, with the date received. |
+| `get_my_meetings` | Lists meetings from your [imported calendar](my-tracker.md#calendar) (default: today and the next 6 days). |
 | `get_my_goals` | Reads your goals and success criteria, About me, My Tracker categories and praise types. |
 | `get_week_activity` | Builds your [Week in review](my-tracker.md#week-in-review) notes. Read only; nothing is saved. |
 
@@ -22,6 +23,7 @@ Things to try once it is connected:
 - "What's on my plate this week? Anything past due?"
 - "Summarize what I changed in this branch and queue an update on ABC-123."
 - "Log 1.5 hours of training today: the security course."
+- "How much of this week is already booked with meetings?"
 - "Save this thank-you from Pat, received yesterday, under my automation goal."
 
 ## Set it up

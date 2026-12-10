@@ -1,0 +1,34 @@
+/* Calendar: My Tracker > Calendar and Task Management > Today's meetings. */
+.cal-panel .mt-toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0; }
+.cal-howto { margin: 0.4rem 0 0.6rem; font-size: 0.9rem; color: #3f4145; }
+.cal-howto summary { cursor: pointer; color: #3d6d6f; font-weight: 600; }
+.cal-howto ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.cal-howto li { margin: 0.25rem 0; }
+.cal-link-form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; margin-bottom: 0.6rem; }
+.cal-link-form label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; color: #3f4145; }
+.cal-link-form input { padding: 0.35rem 0.5rem; border: 1px solid #d0d4d9; border-radius: 6px; }
+.cal-link-url { flex: 1 1 22rem; }
+.cal-sources, .cal-today, .cal-day ul { list-style: none; margin: 0; padding: 0; }
+.cal-sources { display: grid; gap: 0.4rem; margin: 0.4rem 0 0.8rem; }
+.cal-sources li, .cal-row, .cal-today-item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem;
+  padding: 0.45rem 0.7rem; border: 1px solid #e2e5e9; border-radius: 8px; background: #fff;
+}
+.cal-title { font-weight: 600; color: #1f2933; }
+.cal-meta { color: #5a5f66; font-size: 0.85rem; }
+.cal-time { color: #3f4145; font-variant-numeric: tabular-nums; min-width: 9.5rem; font-size: 0.9rem; }
+.cal-error { color: #b3261e; font-size: 0.85rem; flex-basis: 100%; }
+.cal-actions { margin-left: auto; display: flex; gap: 0.4rem; align-items: center; }
+.cal-actions select { padding: 0.25rem 0.4rem; border: 1px solid #d0d4d9; border-radius: 6px; }
+.cal-logged { color: #1a7f4b; font-size: 0.85rem; font-weight: 600; }
+.cal-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.4rem 0 0.6rem; font-size: 0.9rem; }
+.cal-filters select, .cal-filters input { margin-left: 0.35rem; padding: 0.3rem 0.45rem; border: 1px solid #d0d4d9; border-radius: 6px; }
+.cal-days { display: grid; gap: 0.75rem; }
+.cal-day h4 { margin: 0 0 0.35rem; font-size: 0.92rem; color: #0f3133; }
+.cal-day ul { display: grid; gap: 0.3rem; }
+.cal-row.is-free, .cal-today-item.is-free { opacity: 0.75; }
+.cal-today { display: grid; gap: 0.3rem; }
+.cal-today-item.is-past { opacity: 0.6; }
+.cal-today-item.is-now { border-color: #0f3133; box-shadow: inset 3px 0 0 #fb8429; }
+.cal-badge { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 0.1rem 0.45rem; border-radius: 999px; background: #0f3133; color: #fff; }
+.cal-badge-next { background: #e4e7eb; color: #1f2933; }

@@ -145,6 +145,22 @@ export const createDocketMcpServer = (client, { version = "1.0.0" } = {}) => {
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, run((args) => client.call("/api/mcp/praise", { method: "POST", body: args })));
 
+  server.registerTool("get_my_meetings", {
+    title: "My meetings",
+    description: "List meetings from the calendars the person imported into The Docket (an .ics export or link): title, time, length, organizer and location. Default: today and the next 6 days; at most 31 days.",
+    inputSchema: {
+      from: z.string().regex(ISO_DATE).optional().describe("First date, YYYY-MM-DD; default today."),
+      to: z.string().regex(ISO_DATE).optional().describe("Last date, YYYY-MM-DD; default 6 days after from."),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, run(({ from, to }) => {
+    const params = new URLSearchParams();
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    const query = params.toString();
+    return client.call(`/api/mcp/meetings${query ? `?${query}` : ""}`);
+  }));
+
   server.registerTool("get_my_goals", {
     title: "My goals and About me",
     description: "Read the person's goals with success criteria, their About me (role, level, focus), My Tracker category names and praise types.",

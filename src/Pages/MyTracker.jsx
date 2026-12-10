@@ -9,6 +9,7 @@ import MyGoals from "./components/goals/MyGoals";
 import QuickLogDialog from "./components/praise/QuickLogDialog";
 import PraiseList from "./components/praise/PraiseList";
 import ReviewDraftDialog from "./components/review/ReviewDraftDialog";
+import CalendarPanel from "./components/calendar/CalendarPanel";
 import { formatPraiseText } from "../../shared/praiseText.mjs";
 import {
   createTrackerCategory,
@@ -239,6 +240,10 @@ const MyTracker = () => {
             />
           ))}
         </div>
+      </CollapsibleSection>
+
+      <CollapsibleSection title="📅 Calendar" storageKey="my-tracker-calendar-open" defaultOpen>
+        <CalendarPanel categories={allCategories} onLogged={() => void load()} />
       </CollapsibleSection>
 
       <CollapsibleSection title="✅ To-Dos" storageKey="my-tracker-todos-open" defaultOpen>
