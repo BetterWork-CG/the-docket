@@ -54,7 +54,8 @@ const getSnapshot = () => {
   if (snapshot.items !== store.items || snapshot.error !== store.error) snapshot = { items: store.items, error: store.error };
   return snapshot;
 };
-const useTaskUpdates = () => React.useSyncExternalStore(subscribe, getSnapshot);
+// getSnapshot doubles as the server snapshot so server rendering (and the table tests) work.
+const useTaskUpdates = () => React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 const sameKey = (a, b) => String(a || "").trim().toUpperCase() === String(b || "").trim().toUpperCase();
 
 const UpdateCard = ({ update, onChanged }) => {
