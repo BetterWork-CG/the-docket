@@ -26,6 +26,8 @@ import {
   sortIssues,
 } from "./jiraResultsTableUtils.js";
 
+import { TaskUpdateRowButton } from "./updates/UpdatesToReview";
+
 const IssueLinkLine = ({ linkType, linkedKey, browseUrl }) => (
   <span className="ww-issue-link-line">
     {linkType ? `${linkType} ` : ""}
@@ -901,6 +903,7 @@ const JiraResultsTable = ({
                           ) : (
                             issue.key
                           )}
+                          <TaskUpdateRowButton issueKey={issue.key} summary={summary} compact />
                         </td>
                         <td>
                           <span className="ww-summary-clamp" title={summary}>
@@ -1267,8 +1270,10 @@ const JiraResultsTable = ({
                                           >
                                             Attach files
                                           </button>
+                                          <TaskUpdateRowButton issueKey={issue.key} summary={summary} />
                                         </div>
                                       )}
+                                      {disableEditing ? <TaskUpdateRowButton issueKey={issue.key} summary={summary} compact /> : null}
                                       {push.error && <p className="ww-inline-error">{push.error}</p>}
                                       {push.success && <p className="ww-inline-success">{push.success}</p>}
                                       {rowUpdate.error && <p className="ww-inline-error">{rowUpdate.error}</p>}

@@ -2,7 +2,7 @@
 
 The Docket includes an MCP server, so an AI tool on your computer (Claude Desktop, Claude Code, VS Code with Copilot, Cursor, or any tool that supports MCP) can work with The Docket while you code or chat.
 
-**An AI tool can never post to Jira through The Docket.** When it writes a task update, the update waits in [Updates to review](task-management.md#updates-to-review) on Task Management until you edit it and click **Post to Jira** yourself.
+**An AI tool can never post to Jira through The Docket.** When it writes a task update, the update waits on that issue's row in the Task Management results table ([Updates to review](task-management.md#updates-to-review)) until you edit it and click **Post to Jira** yourself.
 
 ## What the AI tool can do
 

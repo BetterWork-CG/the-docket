@@ -5,7 +5,7 @@
 // open Jira work and goals from The Docket and add things to it: task updates (queued for
 // your review), to-dos, My Tracker entries and praise.
 //
-// It never posts to Jira. queue_task_update only adds a draft to "Updates to review" in
+// It never posts to Jira. queue_task_update only adds a draft for review (on the issue's results-table row) in
 // Task Management, where you edit it and click Post yourself.
 //
 // Needs The Docket running on this computer, and the access key from
@@ -99,7 +99,7 @@ export const createDocketMcpServer = (client, { version = "1.0.0" } = {}) => {
 
   server.registerTool("queue_task_update", {
     title: "Queue a Jira task update for review",
-    description: "Queue a task update (a Jira comment) for the person to review in The Docket. It is NOT posted to Jira: the person edits it and clicks Post in Task Management > Updates to review. Use it after coding or a chat to summarize what changed on an issue.",
+    description: "Queue a task update (a Jira comment) for the person to review in The Docket. It is NOT posted to Jira: the person edits it and clicks Post on the issue's row in the Task Management results table. Use it after coding or a chat to summarize what changed on an issue.",
     inputSchema: {
       issueKey: z.string().regex(ISSUE_KEY).describe("Jira issue key, for example ABC-123."),
       text: z.string().min(1).max(8000).describe("The update, in plain language: what changed, why it matters, what is next, blockers."),

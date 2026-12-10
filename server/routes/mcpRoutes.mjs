@@ -26,7 +26,7 @@ import {
 // requests (anything sending an Origin header) are refused.
 //
 // Rule: an AI tool can never post to Jira from here. queue_task_update only adds a
-// draft to "Updates to review"; the user edits and posts it from Task Management.
+// draft for review; the user edits and posts it from the issue's row on Task Management.
 
 const log = createLogger("mcp");
 const MCP_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../mcp/docket-mcp.mjs");
@@ -36,7 +36,7 @@ const UPDATE_TEXT_MAX = 8000;
 const DESCRIPTION_MAX = 4000;
 const COMMENT_MAX = 1500;
 const QUEUED_MESSAGE = "Queued in The Docket for review. Nothing was posted to Jira. "
-  + "Ask the person to open Task Management > Updates to review to edit and post it.";
+  + "Ask the person to open the issue's row in the Task Management results table to edit and post it.";
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const badRequest = (message) => fail(400, message);

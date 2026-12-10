@@ -68,7 +68,7 @@ const ConnectAiToolSection = () => {
         <p>
           The Docket MCP server lets an AI tool on this computer read your open Jira work, goals and week, and add
           to-dos, My Tracker time and praise. It can <strong>queue</strong> a task update, but it can never post to Jira:
-          queued updates wait in <em>Task Management &gt; Updates to review</em> until you edit them and click Post.
+          queued updates wait on that issue's row in the Task Management results table until you edit them and click Post.
         </p>
 
         {error ? <Message negative size="small" content={error} /> : null}

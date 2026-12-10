@@ -1,20 +1,8 @@
-/* Updates to review (Task Management) and the Draft a Jira update dialog. */
+/* Per-issue Jira updates: results-table row button, pending strip and the dialog. */
 .updates-hint {
   color: var(--color-muted, #475569);
   font-size: 0.88rem;
   margin: 0 0 0.6rem;
-}
-
-.updates-panel .mt-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-
-.updates-panel .mt-toolbar .updates-hint {
-  margin: 0;
 }
 
 .updates-list {
@@ -43,7 +31,7 @@
 .updates-source {
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  background: #b2fff6;
+  background: var(--color-info-strong, #b2fff6);
   color: var(--color-ink, #0f3133);
   font-size: 0.78rem;
 }
@@ -78,4 +66,90 @@
   font-size: 0.85rem;
   font-weight: 600;
   margin-bottom: 0.7rem;
+}
+
+.updates-dialog-summary {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--color-muted, #475569);
+}
+
+.updates-section-label {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted, #475569);
+}
+
+.updates-list + .updates-section-label {
+  margin-top: 1.1rem;
+}
+
+/* Small pill next to the issue key when updates are waiting. */
+.ww-updates-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--color-brand, #3d6d6f);
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-brand, #3d6d6f);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.ww-updates-badge:hover {
+  background: var(--color-brand, #3d6d6f);
+  color: var(--color-surface, #fff);
+}
+
+.ww-save-btn.has-pending {
+  border-color: var(--color-brand, #3d6d6f);
+  color: var(--color-brand, #3d6d6f);
+  font-weight: 700;
+}
+
+/* Above the results table: every issue with an update waiting, including ones not in these results. */
+.ww-updates-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--color-info-line, #8ff0e4);
+  border-radius: 10px;
+  background: var(--color-info-soft, #ecfffc);
+  color: var(--color-ink, #0f3133);
+  font-size: 0.85rem;
+}
+
+.ww-updates-strip-label {
+  font-weight: 600;
+}
+
+.ww-updates-strip-chip {
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--color-brand, #3d6d6f);
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-brand, #3d6d6f);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ww-updates-strip-chip:hover {
+  background: var(--color-brand, #3d6d6f);
+  color: var(--color-surface, #fff);
 }

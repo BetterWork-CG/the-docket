@@ -1,7 +1,6 @@
 import React from "react";
 import { FiEdit3 } from "react-icons/fi";
 import { Modal } from "semantic-ui-react";
-import CollapsibleSection from "../../../Components/CollapsibleSection";
 import {
   dismissTaskUpdate,
   draftTaskUpdate,
@@ -22,60 +21,41 @@ const sourceLabel = (update) => (update.source === "mcp"
   ? `From ${update.sourceLabel || "an AI tool"}`
   : "Drafted from pasted text");
 
-const DraftDialog = ({ open, onClose, onDrafted }) => {
-  const [issueKey, setIssueKey] = React.useState("");
-  const [pasted, setPasted] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState("");
-
-  React.useEffect(() => {
-    if (open) { setError(""); setBusy(false); }
-  }, [open]);
-
-  const draft = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      await draftTaskUpdate({ issueKey, pasted });
-      setIssueKey("");
-      setPasted("");
-      onDrafted();
-      onClose();
-    } catch (draftError) {
-      setError(draftError.message);
-    } finally {
-      setBusy(false);
+// One shared list of pending updates for every row button, loaded once and refreshed
+// every minute so updates queued by an AI tool show up while the page is open.
+const store = { items: [], error: "", listeners: new Set(), timer: null, loaded: false };
+const emit = () => store.listeners.forEach((listener) => listener());
+export const reloadTaskUpdates = async () => {
+  try {
+    store.items = await fetchTaskUpdates();
+    store.error = "";
+  } catch (loadError) {
+    store.error = loadError.message;
+  }
+  store.loaded = true;
+  emit();
+};
+const subscribe = (listener) => {
+  store.listeners.add(listener);
+  if (!store.timer) {
+    void reloadTaskUpdates();
+    store.timer = window.setInterval(() => { void reloadTaskUpdates(); }, 60_000);
+  }
+  return () => {
+    store.listeners.delete(listener);
+    if (!store.listeners.size && store.timer) {
+      window.clearInterval(store.timer);
+      store.timer = null;
     }
   };
-
-  return (
-    <Modal open={open} onClose={busy ? undefined : onClose} size="small" className="updates-dialog">
-      <Modal.Header>Draft a Jira update</Modal.Header>
-      <Modal.Content>
-        <p className="updates-hint">
-          Paste what you did: a list of commits, a pull or merge request description, your notes, or a summary from an AI coding assistant.
-          The Docket drafts a short update for the issue and adds it to <strong>Updates to review</strong>. Nothing is posted until you click Post.
-          Obvious secrets such as tokens and passwords are removed before the text is sent to your AI provider.
-        </p>
-        <label className="updates-field">
-          Issue key
-          <input type="text" value={issueKey} placeholder="ABC-123" onChange={(e) => setIssueKey(e.target.value)} />
-        </label>
-        <label className="updates-field">
-          What you did
-          <textarea rows={10} maxLength={20000} value={pasted} placeholder={"git log --oneline, a PR/MR description, or a chat summary"} onChange={(e) => setPasted(e.target.value)} />
-        </label>
-        {error ? <p className="ww-todo-error" role="alert">{error}</p> : null}
-      </Modal.Content>
-      <Modal.Actions>
-        <button type="button" className="mt-button" onClick={onClose} disabled={busy}>Cancel</button>
-        <button type="button" className="mt-button mt-button-primary" onClick={draft} disabled={busy || !issueKey.trim() || !pasted.trim()}>
-          {busy ? "Drafting…" : "Draft update"}
-        </button>
-      </Modal.Actions>
-    </Modal>
-  );
 };
+let snapshot = { items: store.items, error: store.error };
+const getSnapshot = () => {
+  if (snapshot.items !== store.items || snapshot.error !== store.error) snapshot = { items: store.items, error: store.error };
+  return snapshot;
+};
+const useTaskUpdates = () => React.useSyncExternalStore(subscribe, getSnapshot);
+const sameKey = (a, b) => String(a || "").trim().toUpperCase() === String(b || "").trim().toUpperCase();
 
 const UpdateCard = ({ update, onChanged }) => {
   const [text, setText] = React.useState(update.draftText);
@@ -126,43 +106,115 @@ const UpdateCard = ({ update, onChanged }) => {
   );
 };
 
-/** Task Management: drafted Jira updates waiting for the user's review. Posting always needs a click. */
-const UpdatesToReview = () => {
-  const [items, setItems] = React.useState([]);
+/** Draft and review Jira updates for one issue. Posting always needs a click and a confirm. */
+export const TaskUpdatesDialog = ({ issueKey, summary = "", open, onClose }) => {
+  const { items } = useTaskUpdates();
+  const pending = items.filter((update) => sameKey(update.issueKey, issueKey));
+  const [pasted, setPasted] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
-  const [drafting, setDrafting] = React.useState(false);
 
-  const load = React.useCallback(async () => {
-    try {
-      setItems(await fetchTaskUpdates());
-      setError("");
-    } catch (loadError) {
-      setError(loadError.message);
-    }
-  }, []);
   React.useEffect(() => {
-    void load();
-    // Updates queued by an AI tool arrive while the page is open.
-    const timer = window.setInterval(() => { void load(); }, 60_000);
-    return () => window.clearInterval(timer);
-  }, [load]);
+    if (open) { setError(""); setBusy(false); }
+  }, [open]);
+
+  const draft = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await draftTaskUpdate({ issueKey, pasted });
+      setPasted("");
+      await reloadTaskUpdates();
+    } catch (draftError) {
+      setError(draftError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <CollapsibleSection icon={<FiEdit3 />} title={`Updates to review${items.length ? ` (${items.length})` : ""}`} storageKey="ww-updates-to-review-open" defaultOpen>
-      <div className="updates-panel">
-        <div className="mt-toolbar">
-          <button type="button" className="mt-button mt-button-primary" onClick={() => setDrafting(true)}>+ Draft an update</button>
-          <span className="updates-hint">Turn your commits, PR notes or an AI chat summary into a Jira comment. You review every update before it's posted.</span>
-        </div>
+    <Modal open={open} onClose={busy ? undefined : onClose} size="small" className="updates-dialog">
+      <Modal.Header>Jira update for {issueKey}{summary ? <span className="updates-dialog-summary">{summary}</span> : null}</Modal.Header>
+      <Modal.Content scrolling>
+        {pending.length ? (
+          <>
+            <p className="updates-section-label">Waiting for your review ({pending.length})</p>
+            <ul className="updates-list">
+              {pending.map((update) => <UpdateCard key={`${update.id}-${update.updatedAt}`} update={update} onChanged={reloadTaskUpdates} />)}
+            </ul>
+          </>
+        ) : null}
+        <p className="updates-section-label">{pending.length ? "Draft another update" : "Draft an update"}</p>
+        <p className="updates-hint">
+          Paste what you did: a list of commits, a pull or merge request description, your notes, or a summary from an AI coding assistant.
+          The Docket drafts a short comment for {issueKey} for you to review here. Nothing is posted until you click Post to Jira.
+          Obvious secrets such as tokens and passwords are removed before the text is sent to your AI provider.
+        </p>
+        <label className="updates-field">
+          What you did
+          <textarea rows={8} maxLength={20000} value={pasted} placeholder={"git log --oneline, a PR/MR description, or a chat summary"} onChange={(e) => setPasted(e.target.value)} />
+        </label>
         {error ? <p className="ww-todo-error" role="alert">{error}</p> : null}
-        {!items.length && !error ? <p className="updates-hint">Nothing waiting for review.</p> : null}
-        <ul className="updates-list">
-          {items.map((update) => <UpdateCard key={`${update.id}-${update.updatedAt}`} update={update} onChanged={load} />)}
-        </ul>
-      </div>
-      <DraftDialog open={drafting} onClose={() => setDrafting(false)} onDrafted={load} />
-    </CollapsibleSection>
+      </Modal.Content>
+      <Modal.Actions>
+        <button type="button" className="mt-button" onClick={onClose} disabled={busy}>Close</button>
+        <button type="button" className="mt-button mt-button-primary" onClick={draft} disabled={busy || !pasted.trim()}>
+          {busy ? "Drafting…" : "Draft update"}
+        </button>
+      </Modal.Actions>
+    </Modal>
   );
 };
 
-export default UpdatesToReview;
+/** Results table row button: "Draft update", or "Review updates (N)" when some are waiting. */
+export const TaskUpdateRowButton = ({ issueKey, summary, className = "ww-save-btn", compact = false }) => {
+  const { items } = useTaskUpdates();
+  const [open, setOpen] = React.useState(false);
+  const count = items.filter((update) => sameKey(update.issueKey, issueKey)).length;
+  if (compact && !count) return null;
+  const label = count ? `${count} update${count === 1 ? "" : "s"} to review` : "Draft update";
+  return (
+    <>
+      <button
+        type="button"
+        className={`${compact ? "ww-updates-badge" : className}${count ? " has-pending" : ""}`}
+        title={count ? `Review the Jira updates waiting for ${issueKey}` : `Draft a Jira comment for ${issueKey} from your commits, PR notes or an AI chat summary`}
+        aria-label={`${label} for ${issueKey}`}
+        onClick={() => setOpen(true)}
+      >
+        {compact ? <><FiEdit3 aria-hidden="true" /> {count}</> : label}
+      </button>
+      {open ? <TaskUpdatesDialog issueKey={issueKey} summary={summary} open={open} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+};
+
+/**
+ * Pending updates for issues that may not be in the loaded results (for example, queued by an
+ * AI tool). Hidden when nothing is waiting.
+ */
+export const PendingTaskUpdatesStrip = () => {
+  const { items, error } = useTaskUpdates();
+  const [openKey, setOpenKey] = React.useState("");
+  const keys = [...new Set(items.map((update) => String(update.issueKey || "").toUpperCase()).filter(Boolean))];
+  if (!keys.length && !error) return null;
+  return (
+    <div className="ww-updates-strip" role="status">
+      <FiEdit3 aria-hidden="true" />
+      {error ? <span className="ww-todo-error">Couldn't load Jira updates: {error}</span> : (
+        <>
+          <span className="ww-updates-strip-label">Jira updates to review:</span>
+          {keys.map((key) => {
+            const count = items.filter((update) => sameKey(update.issueKey, key)).length;
+            return (
+              <button key={key} type="button" className="ww-updates-strip-chip" onClick={() => setOpenKey(key)}>
+                {key}{count > 1 ? ` (${count})` : ""}
+              </button>
+            );
+          })}
+        </>
+      )}
+      {openKey ? <TaskUpdatesDialog issueKey={openKey} open onClose={() => setOpenKey("")} /> : null}
+    </div>
+  );
+};
