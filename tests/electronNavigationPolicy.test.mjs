@@ -80,7 +80,7 @@ for (const packaged of [false, true]) {
     const userData = path.join(directory, "user-data");
     fs.mkdirSync(userData);
     fs.writeFileSync(path.join(directory, ".env"), "JIRA_ALLOWED_HOSTS=root.example.test\nDOCKET_EXTERNAL_HOSTS=root-links.example.test\n");
-    fs.writeFileSync(path.join(userData, ".env"), "JIRA_ALLOWED_HOSTS=user.example.test\nDOCKET_EXTERNAL_HOSTS=user-links.example.test\n");
+    fs.writeFileSync(path.join(userData, ".env"), "JIRA_ALLOWED_HOSTS=user.example.test\nDOCKET_EXTERNAL_HOSTS=user-links.example.test\nDATABRICKS_HOST=https://workspace.example.test\n");
     const expectedAppOrigin = packaged ? "http://127.0.0.1:59187" : appOrigin;
     let windowOptions;
     let openHandler;
@@ -114,18 +114,33 @@ for (const packaged of [false, true]) {
     assert.equal(loadedUrl, expectedAppOrigin);
     assert.deepEqual(Array.from(windowOptions.webPreferences.additionalArguments), ["--api-port=59187"]);
     assert.equal(typeof openHandler, "function");
-    for (const url of ["https://lumen.atlassian.net/browse/TEST-1", "https://auth.atlassian.com/authorize?client_id=fixture", "https://user.example.test/browse/TEST-1", "https://user-links.example.test/report", "https://root.example.test", "https://root-links.example.test", "https://process.example.test", "https://evil.test", `${expectedAppOrigin}/reports`, "file:///tmp/fixture", "javascript:alert(1)"]) {
+    for (const url of ["https://lumen.atlassian.net/browse/TEST-1", "https://auth.atlassian.com/authorize?client_id=fixture", "https://user.example.test/browse/TEST-1", "https://user-links.example.test/report", "https://workspace.example.test/settings/user/developer/access-tokens", "https://root.example.test", "https://root-links.example.test", "https://process.example.test", "https://evil.test", `${expectedAppOrigin}/reports`, "file:///tmp/fixture", "javascript:alert(1)"]) {
       assert.equal(openHandler({ url }).action, "deny");
     }
-    assert.deepEqual(externalUrls, ["https://lumen.atlassian.net/browse/TEST-1", "https://auth.atlassian.com/authorize?client_id=fixture", "https://user.example.test/browse/TEST-1", "https://user-links.example.test/report"]);
+    assert.deepEqual(externalUrls, ["https://lumen.atlassian.net/browse/TEST-1", "https://auth.atlassian.com/authorize?client_id=fixture", "https://user.example.test/browse/TEST-1", "https://user-links.example.test/report", "https://workspace.example.test/settings/user/developer/access-tokens"]);
     let prevented = false;
     handlers["will-navigate"]({ preventDefault: () => { prevented = true; } }, `${expectedAppOrigin}/reports`);
     assert.equal(prevented, false);
     handlers["will-navigate"]({ preventDefault: () => { prevented = true; } }, "https://evil.test");
     assert.equal(prevented, true);
-    assert.equal(externalUrls.length, 4);
+    assert.equal(externalUrls.length, 5);
     prevented = false;
     handlers["will-redirect"]({ preventDefault: () => { prevented = true; } }, "https://evil.test");
     assert.equal(prevented, true);
+  });
+}
+
+for (const [value, expected] of [
+  ["https://example.cloud.databricks.com", "example.cloud.databricks.com"],
+  ["Example.Cloud.Databricks.com/", "example.cloud.databricks.com"],
+  ["https://example.cloud.databricks.com/?o=1", "example.cloud.databricks.com"],
+  ["http://example.cloud.databricks.com", ""],
+  ["https://user:pass@example.cloud.databricks.com", ""],
+  ["https://example.cloud.databricks.com:8443", ""],
+  ["", ""],
+  [undefined, ""],
+]) {
+  test(`Databricks hostname for ${JSON.stringify(value)} is ${JSON.stringify(expected)}`, () => {
+    assert.equal(policy.getDatabricksHostname(value), expected);
   });
 }

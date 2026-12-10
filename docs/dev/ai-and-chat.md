@@ -83,6 +83,13 @@ Ad-hoc Chat saves use `saveAdHocReport()` → `POST /api/reports/archive` (not a
 ---
 
 
+## Databricks guided setup
+
+- `shared/databricksSetupGuide.mjs` holds the setup copy and `ACCESS_TOKENS_PATH` (`/settings/user/developer/access-tokens`); `tokenPageUrl(host)` joins it to a cleaned workspace origin.
+- `scripts/setup-databricks.mjs` (`npm run setup:databricks`) prints the token page and, on a direct run, opens it with `openInBrowser` (`open`, `rundll32 url.dll,FileProtocolHandler` or `xdg-open`, spawned without a shell, https only). `runSetup` takes `openUrl` so tests inject a fake; it never opens a browser by default.
+- `GET /api/databricks/status` returns `tokenSet`, `hostConfigured`, `endpointConfigured` and `tokenPageUrl` (built from a valid `DATABRICKS_HOST`, else `null`). The workspace address is not a secret; the token is never returned.
+- `DatabricksConnectionPanel.jsx` shows **Open Databricks token page** as a `target="_blank"` link. In Electron, `setWindowOpenHandler` sends it to `shell.openExternal`, and `electron/main.cjs` adds the `DATABRICKS_HOST` hostname (`getDatabricksHostname` in `electron/navigationPolicy.cjs`) to the external-link allowlist, read from the same `.env` files as `DOCKET_EXTERNAL_HOSTS`.
+
 ## Adding a new AI report type
 
 1. Add a new route in `server/routes/reportRoutes.mjs` following the `app.post("/api/report/project", ...)` pattern — call `callLLMForReport({ systemPrompt, context, label })` (pass a human-readable `label` string so the info log reads correctly) and return `res.json({ report, label })`.
