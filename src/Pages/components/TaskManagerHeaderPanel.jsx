@@ -14,6 +14,9 @@ const TaskManagerHeaderPanel = ({
   onShowUpcomingDueBannerChange,
   tickerJokes,
   jokeIndex,
+  tickerMode,
+  onTickerModeChange,
+  newsTicker,
   dueBannerLoading,
   dueBannerError,
   dueByDate,
@@ -38,6 +41,9 @@ const TaskManagerHeaderPanel = ({
         onShowUpcomingDueBannerChange={onShowUpcomingDueBannerChange}
         tickerJokes={tickerJokes}
         jokeIndex={jokeIndex}
+        tickerMode={tickerMode}
+        onTickerModeChange={onTickerModeChange}
+        newsTicker={newsTicker}
         dueBannerLoading={dueBannerLoading}
         dueBannerError={dueBannerError}
         dueByDate={dueByDate}

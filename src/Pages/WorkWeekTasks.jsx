@@ -15,6 +15,7 @@ import WeeklyPlanPanel from "./components/WeeklyPlanPanel";
 import MyMetricsSection from "./components/MyMetricsSection";
 import { useEpicFilters } from "../context/EpicFiltersContext.jsx";
 import { useJokeTicker } from "./hooks/useJokeTicker";
+import { useNewsTicker } from "./hooks/useNewsTicker";
 import { useCalendarData } from "./hooks/useCalendarData";
 import { useWorkWeekHeaderPreferences } from "./hooks/useWorkWeekHeaderPreferences";
 import { useUpcomingDueBanner } from "./hooks/useUpcomingDueBanner";
@@ -60,7 +61,9 @@ const WorkWeekTasks = () => {
   const [headerPrefs, setHeaderPrefs] = useWorkWeekHeaderPreferences();
   const showJokeTicker = headerPrefs.showJokeTicker;
   const showUpcomingDueBanner = headerPrefs.showUpcomingDueBanner;
-  const { tickerJokes, jokeIndex } = useJokeTicker(showJokeTicker);
+  const tickerMode = headerPrefs.tickerMode;
+  const { tickerJokes, jokeIndex } = useJokeTicker(showJokeTicker && tickerMode === "jokes");
+  const newsTicker = useNewsTicker(showJokeTicker && tickerMode === "news", headerPrefs);
   const {
     loading: dueBannerLoading,
     error: dueBannerError,
@@ -364,6 +367,10 @@ const WorkWeekTasks = () => {
     setHeaderPrefs((prev) => ({ ...prev, showJokeTicker: checked }));
   }, [setHeaderPrefs]);
 
+  const handleTickerModeChange = React.useCallback((mode) => {
+    setHeaderPrefs((prev) => ({ ...prev, tickerMode: mode }));
+  }, [setHeaderPrefs]);
+
   const handleShowUpcomingDueBannerChange = React.useCallback((checked) => {
     setHeaderPrefs((prev) => ({ ...prev, showUpcomingDueBanner: checked }));
   }, [setHeaderPrefs]);
@@ -515,6 +522,9 @@ const WorkWeekTasks = () => {
           onShowUpcomingDueBannerChange={handleShowUpcomingDueBannerChange}
           tickerJokes={tickerJokes}
           jokeIndex={jokeIndex}
+          tickerMode={tickerMode}
+          onTickerModeChange={handleTickerModeChange}
+          newsTicker={newsTicker}
           dueBannerLoading={dueBannerLoading}
           dueBannerError={dueBannerError}
           dueByDate={dueByDate}

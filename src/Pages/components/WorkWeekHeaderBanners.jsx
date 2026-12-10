@@ -3,6 +3,50 @@ import { Link } from "react-router-dom";
 import { buildWorkWeekHref } from "../../utils/workWeekNavigation.js";
 import { buildSettingsHref, SETTINGS_SECTIONS } from "../../utils/settingsNavigation.js";
 import MentionsCalloutBanner from "./MentionsCalloutBanner";
+import { NEWS_TOPIC_LABELS } from "../hooks/useNewsTicker";
+
+const NEWS_STATUS_TEXT = {
+  idle: "Loading headlines…",
+  loading: "Loading headlines…",
+  empty: "No headlines right now. They come back when the app can reach Google News and Open-Meteo.",
+  "no-topics": "Pick news topics (and your company name) in Edit header settings.",
+};
+
+const NewsTickerBanner = ({ ticker }) => {
+  const { item, count, index, status } = ticker;
+  return (
+    <div
+      className="ww-header-banner ww-header-banner--joke ww-header-banner--news"
+      role="status"
+      aria-live="polite"
+      onMouseEnter={() => ticker.setPaused(true)}
+      onMouseLeave={() => ticker.setPaused(false)}
+      onFocus={() => ticker.setPaused(true)}
+      onBlur={() => ticker.setPaused(false)}
+    >
+      <span className="ww-header-banner-prefix">
+        {item ? NEWS_TOPIC_LABELS[item.topic] || "News" : "News"}:
+      </span>
+      <span className="ww-header-banner-text">
+        {item ? (
+          <>
+            {item.link ? (
+              <a href={item.link} target="_blank" rel="noreferrer noopener">{item.text}</a>
+            ) : item.text}
+            {item.source && item.link ? <span className="ww-news-source"> · {item.source}</span> : null}
+          </>
+        ) : NEWS_STATUS_TEXT[status] || NEWS_STATUS_TEXT.loading}
+      </span>
+      {count > 1 ? (
+        <span className="ww-news-nav">
+          <button type="button" aria-label="Previous headline" onClick={ticker.previous}>‹</button>
+          <span className="ww-news-count">{(index % count) + 1}/{count}</span>
+          <button type="button" aria-label="Next headline" onClick={ticker.next}>›</button>
+        </span>
+      ) : null}
+    </div>
+  );
+};
 
 const WorkWeekHeaderBanners = ({
   showJokeTicker,
@@ -11,6 +55,9 @@ const WorkWeekHeaderBanners = ({
   onShowUpcomingDueBannerChange,
   tickerJokes,
   jokeIndex,
+  tickerMode = "jokes",
+  onTickerModeChange,
+  newsTicker,
   dueBannerLoading,
   dueBannerError,
   dueByDate,
@@ -34,8 +81,20 @@ const WorkWeekHeaderBanners = ({
                 checked={showJokeTicker}
                 onChange={(event) => onShowJokeTickerChange(event.target.checked)}
               />
-              Joke ticker
+              Ticker
             </label>
+            {onTickerModeChange ? (
+              <select
+                className="ww-header-banner-select"
+                aria-label="Ticker content"
+                value={tickerMode}
+                disabled={!showJokeTicker}
+                onChange={(event) => onTickerModeChange(event.target.value)}
+              >
+                <option value="jokes">Jokes</option>
+                <option value="news">News &amp; weather</option>
+              </select>
+            ) : null}
             <label className="ww-header-banner-toggle">
               <input
                 type="checkbox"
@@ -69,7 +128,9 @@ const WorkWeekHeaderBanners = ({
 
       {showBannerArea ? (
         <div className="ww-header-banners">
-          {showJokeTicker ? (
+          {showJokeTicker && tickerMode === "news" && newsTicker ? (
+            <NewsTickerBanner ticker={newsTicker} />
+          ) : showJokeTicker ? (
             <div className="ww-header-banner ww-header-banner--joke" role="status" aria-live="polite">
               <span className="ww-header-banner-prefix">Office Joke Ticker:</span>
               <span className="ww-header-banner-text">
