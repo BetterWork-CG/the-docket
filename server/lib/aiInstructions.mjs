@@ -107,31 +107,43 @@ export const isValidCareerReportType = (value) =>
 
 export const isValidPwbPeriod = (value) => Object.values(PWB_PERIODS).includes(value);
 
-const buildGoalsSection = ({ userGoals, companyGoals }) => {
+const buildGoalsSection = ({ userGoals, companyGoals, savedGoals = "", profile = "" }) => {
   const lines = [];
+  if (profile) {
+    lines.push("## About the person", profile.trim(), "Use this to pitch the language at their role and level and to connect the work to what they are growing toward. It is context, not evidence: never cite it as an accomplishment.");
+  }
+  if (savedGoals) {
+    if (lines.length) lines.push("");
+    lines.push("## Their goals and success criteria", savedGoals.trim());
+  }
   if (userGoals) {
-    lines.push("## Your stated goals", userGoals.trim());
+    if (lines.length) lines.push("");
+    lines.push(savedGoals ? "## Other goals or notes from them" : "## Your stated goals", userGoals.trim());
   }
   if (companyGoals) {
-    lines.push("", "## Company / team goals", companyGoals.trim());
+    if (lines.length) lines.push("");
+    lines.push("## Company / team goals", companyGoals.trim());
   }
   if (lines.length === 0) {
     return "";
   }
-  return [
-    "",
-    lines.join("\n"),
-    "",
-    userGoals && companyGoals
-      ? "Note where the work below supports these goals, and honestly flag anything that seems disconnected from them - don't force a connection that isn't there."
-      : userGoals
-        ? "Note where the work below supports this goal, and honestly flag anything that seems disconnected from it."
-        : "Note where the work below supports these team/company priorities.",
-  ].join("\n");
+  const personalGoals = Boolean(savedGoals || userGoals);
+  const guidance = [];
+  if (savedGoals) {
+    guidance.push("For each of their goals, say what the data shows against its success criteria: what moved it forward, and whether the criteria look met, on track, or not yet shown. If the data has no evidence for a goal, say so plainly (\"No evidence in this snapshot\") instead of stretching unrelated work to fit.");
+  }
+  if (personalGoals && companyGoals) {
+    guidance.push("Note where the work below supports these goals, and honestly flag anything that seems disconnected from them - don't force a connection that isn't there.");
+  } else if (userGoals && !savedGoals) {
+    guidance.push("Note where the work below supports this goal, and honestly flag anything that seems disconnected from it.");
+  } else if (companyGoals) {
+    guidance.push("Note where the work below supports these team/company priorities.");
+  }
+  return ["", lines.join("\n"), "", ...guidance].join("\n").trimEnd();
 };
 
-export const buildOneOnOneSystemPrompt = ({ label, userGoals, companyGoals }) => {
-  const goalsSection = buildGoalsSection({ userGoals, companyGoals });
+export const buildOneOnOneSystemPrompt = ({ label, userGoals, companyGoals, savedGoals, profile }) => {
+  const goalsSection = buildGoalsSection({ userGoals, companyGoals, savedGoals, profile });
   return [
     `You are helping someone prepare to discuss their work on "${label}" at Lumen with management - a direct manager, a skip-level, or another leader, in a weekly or biweekly 1:1. This is NOT a personal recap or a stand-up update - it's talking points for an upward-facing conversation about how the work is going, written FROM their perspective and FOR their own prep use.
 
@@ -156,9 +168,17 @@ Tone: direct and confident, like someone who has command of their own workload a
     .join("\n\n");
 };
 
-export const buildPwbSystemPrompt = ({ label, period, userGoals, companyGoals }) => {
+const PWB_DEFAULT_STRUCTURE = `Structure it as 3-5 paragraphs of flowing prose (no bullet lists) covering:
+- Key accomplishments and impact over the period
+- Growth demonstrated - skills built, challenges navigated
+- How the work connects to stated goals, if goals are provided below
+- A candid look at what's ahead or what didn't go as planned, if the data supports that`;
+
+const PWB_GOAL_BY_GOAL_STRUCTURE = `Structure it goal by goal, because the person listed their goals and success criteria below. For each goal, in the order given, write one short paragraph that opens with the goal's title in bold, then covers what I did toward it, the evidence (issue keys, dates and any logged praise from the data), and where it stands against its success criteria (met, on track, or not yet shown). After the goals, add one paragraph on other notable work and overall impact, and one on what's next. No bullet lists.`;
+
+export const buildPwbSystemPrompt = ({ label, period, userGoals, companyGoals, savedGoals, profile }) => {
   const periodLabel = PWB_PERIOD_LABELS[period] || "review-period";
-  const goalsSection = buildGoalsSection({ userGoals, companyGoals });
+  const goalsSection = buildGoalsSection({ userGoals, companyGoals, savedGoals, profile });
   const periodTitlePrefix = PWB_PERIOD_TITLE_PREFIXES[period] || PWB_PERIOD_TITLE_PREFIXES[PWB_PERIODS.QUARTERLY];
   const periodGuidance = PWB_PERIOD_GUIDANCE[period] || PWB_PERIOD_GUIDANCE[PWB_PERIODS.QUARTERLY];
 
@@ -170,11 +190,7 @@ Start with a single markdown heading naming the report, in the form "## ${period
 
 ${periodGuidance}
 
-Structure it as 3-5 paragraphs of flowing prose (no bullet lists) covering:
-- Key accomplishments and impact over the period
-- Growth demonstrated - skills built, challenges navigated
-- How the work connects to stated goals, if goals are provided below
-- A candid look at what's ahead or what didn't go as planned, if the data supports that
+${savedGoals ? PWB_GOAL_BY_GOAL_STRUCTURE : PWB_DEFAULT_STRUCTURE}
 
 If any item below is flagged as having recent Jira comment activity despite sitting in Backlog, treat that as genuine effort worth reflecting in the self-assessment - a stale status shouldn't make real work invisible in a formal review - and mention that a status update is worth doing so future snapshots of this work are accurate.
 
@@ -187,6 +203,80 @@ Where the work genuinely reflects one of Lumen's 8 Cultural Behaviors (listed be
     .filter(Boolean)
     .join("\n\n");
 };
+
+// ── Story, audience and length for personal reports (1:1 Prep, PWB Review, Status) ──
+export const REPORT_LENGTHS = { SHORT: "short", STANDARD: "standard", DETAILED: "detailed" };
+export const ONE_ON_ONE_AUDIENCES = { MANAGER: "manager", SKIP_LEVEL: "skip_level" };
+export const STORY_MAX = 1500;
+
+const LENGTH_GUIDANCE = {
+  [REPORT_LENGTHS.SHORT]: "Length: short. Keep the whole report under about 150 words: only the strongest points, each with its evidence.",
+  [REPORT_LENGTHS.DETAILED]: "Length: detailed. Up to about 600 words. Include more specific evidence (issue keys, dates, praise) for each point, still without repeating yourself.",
+};
+
+const AUDIENCE_GUIDANCE = {
+  [ONE_ON_ONE_AUDIENCES.SKIP_LEVEL]: "Audience: a skip-level leader rather than the direct manager. Lead with outcomes and impact on the team or customers, keep task-level detail light, and make any ask concrete and brief.",
+};
+
+export const normalizeReportLength = (value) => (Object.values(REPORT_LENGTHS).includes(value) ? value : REPORT_LENGTHS.STANDARD);
+export const normalizeOneOnOneAudience = (value) => (Object.values(ONE_ON_ONE_AUDIENCES).includes(value) ? value : ONE_ON_ONE_AUDIENCES.MANAGER);
+
+export const EVIDENCE_GAPS_INSTRUCTION = `At the very end, after a line with only "---", add **Evidence gaps (for you, not for submission)**: a short bullet list of goals, success criteria or parts of the story that the data does not yet support, each with one concrete suggestion of what to log or link (for example "link the epic for the migration goal", "log the feedback from the release review"). If nothing is missing, write "None - every goal has supporting evidence."`;
+
+/**
+ * Story / audience / length guidance appended to a personal report's system prompt.
+ * Returns "" when nothing beyond the defaults was chosen.
+ */
+export const buildReportShapeSection = ({ story = "", length, audience, evidenceGaps = false } = {}) => {
+  const parts = [];
+  const trimmedStory = String(story || "").trim().slice(0, STORY_MAX);
+  if (trimmedStory) {
+    parts.push(`## The story they want to tell
+${trimmedStory}
+
+Use this to decide which evidence to lead with, what to group together and how to frame it. It is a lens, not a source: every claim still has to come from the data. If part of the story is not supported by the data, do not claim it${evidenceGaps ? "; note it under Evidence gaps instead" : ""}.`);
+  }
+  const lengthGuidance = LENGTH_GUIDANCE[normalizeReportLength(length)];
+  if (lengthGuidance) parts.push(lengthGuidance);
+  const audienceGuidance = AUDIENCE_GUIDANCE[audience];
+  if (audienceGuidance) parts.push(audienceGuidance);
+  if (evidenceGaps) parts.push(EVIDENCE_GAPS_INSTRUCTION);
+  return parts.join("\n\n");
+};
+
+export const CITE_EVIDENCE_RULE = "When you state an accomplishment, anchor it to the evidence in the data: an issue key, a date, or a quoted piece of logged praise. Prefer concrete outcomes (\"ABC-12 shipped on 2027-03-04\") over activity.";
+
+// ── Week in review / End of day "Polish with AI" ──
+export const REVIEW_POLISH_KINDS = { WEEK: "week", DAY: "day" };
+
+export const buildReviewPolishSystemPrompt = ({ kind, profile = "" }) => {
+  const isDay = kind === REVIEW_POLISH_KINDS.DAY;
+  return [
+    isDay
+      ? `You are tidying someone's end-of-day update so they can paste it into a team chat. Keep the three parts "Done today", "Next" and "Blockers" with bold labels and short bullets. Merge duplicates, drop issue noise that adds nothing, and keep every issue key. Under 120 words. First person, plain and direct.`
+      : `You are turning someone's raw week-in-review notes into a short, readable summary they will keep as evidence for their 1:1s and performance review. Start with "## Week in review: <dates from the notes>". Lead with outcomes (what was completed or moved forward and why it matters), then other notable work, praise received, and anything blocked. Keep goal groupings from the notes as bold lead-ins. Keep every issue key and date that supports a claim. Use short bullets. First person. Under 300 words.`,
+    profile ? `About the person (context only, never evidence):\n${profile}` : "",
+    "Use ONLY what is in the notes. Do not add accomplishments, numbers, names or praise that are not there. If the notes are thin, keep the summary short rather than padding it.",
+    REPORT_WRITING_STYLE_RULES,
+  ].filter(Boolean).join("\n\n");
+};
+
+// ── Draft a Jira task update from pasted commits, PR/MR text or an AI chat summary ──
+export const TASK_UPDATE_STYLE_RULES = `Jira update rules:
+- Write a short comment for the issue, as the person who did the work (first person is fine, or plain statements).
+- Lead with what changed or was completed, then the current state, then the next step. Add "Blocked by: ..." only if the input says so.
+- Keep it under about 120 words. Use 2-5 short bullets or two short paragraphs, whichever reads better.
+- Keep exact identifiers that matter (branch, PR/MR number, file or service names) but drop commit hashes, timestamps and noise.
+- Do not copy secrets, tokens, passwords, internal hostnames or customer data from the input. If the input contains them, leave them out.
+- Do not add work, results or dates that are not in the input. If the input is too thin to say what changed, write the one thing it does show.`;
+
+export const buildTaskUpdateSystemPrompt = ({ profile = "" } = {}) => [
+  "You are helping someone write a progress update on a Jira issue from what they pasted: a list of commits, a pull/merge request description, notes, or a summary from an AI coding assistant. The person will review and edit it before it is posted.",
+  TASK_UPDATE_STYLE_RULES,
+  profile ? `About the person (context only):\n${profile}` : "",
+  REPORT_WRITING_STYLE_RULES,
+  "Return only the comment text, with no heading and no preamble.",
+].filter(Boolean).join("\n\n");
 
 // ── Dashboard AI report audience instructions (Executive Summary, Project Manager Summary, Developer Report, Ad-hoc team report) ──
 export const POSSIBLE_REASONS_INSTRUCTION = `After the numbered sections, add **Possible reasons (hypotheses)**.
@@ -402,7 +492,8 @@ Rules:
 - A task that is stale for more than 90 days (see its "Stale N days" reason) gets a time-boxed triage of at most 1 hour: decide to keep, re-scope or close it. Do not give it a full work block ahead of a blocked or recently active task
 - If a task shows "blocked by <key>", name that key in the plan and schedule follow-up on it before the blocked task. If it shows "blocks <key>", say so
 - Hours next to a task are the suggested time to spend working on that task this week. They are not an estimate of how long the task takes, and the task may need more or less. Label them as suggested working time (for example "Suggested: 2h working time") and state this once at the top of the plan: "Hours are suggested time to spend working on each task, not how long it should take to complete." Never say or imply a task should only take that long
-- Leave about 15% of capacity unplanned for meetings and interruptions`,
+- If "Meetings already booked" is listed, those hours are not available: take each day's booked meeting time out of that day's working time, put focused work in the gaps, and say in the plan when a day is mostly meetings. Do not schedule tasks during a listed meeting. Then leave about 10% of the remaining capacity unplanned for interruptions
+- If no meetings are listed, leave about 15% of capacity unplanned for meetings and interruptions`,
     WEEK_PLAN_SCORE_KEY,
     "Base the plan ONLY on the data provided below.",
     ...(customInstructions ? [`\nAdditional instructions:\n${customInstructions}`] : []),

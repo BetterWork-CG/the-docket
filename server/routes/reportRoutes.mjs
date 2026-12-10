@@ -1,5 +1,15 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
-import { buildTrackerReportContext } from "../lib/personalTracker.mjs";
+import { registerReviewRoutes } from "./reviewRoutes.mjs";
+import { registerTaskUpdateRoutes } from "./taskUpdateRoutes.mjs";
+import { buildTrackerReportContext, getTrackerSummary, localToday } from "../lib/personalTracker.mjs";
+import {
+  formatGoalsForReport,
+  formatProfileForReport,
+  getProfile,
+  selectGoalsForReport,
+} from "../lib/personalGoals.mjs";
+import { formatPraiseText, listPraise } from "../lib/personalPraise.mjs";
+import { reportWindow } from "../../shared/trackerText.mjs";
 // Dashboard AI reports from the latest stored snapshot + configured LLM.
 
 import {
@@ -38,6 +48,11 @@ import {
   isValidPwbPeriod,
   AUDIENCE_CONFIGS,
   STRENGTHS_GROWTH_INSTRUCTION,
+  STORY_MAX,
+  buildReportShapeSection,
+  CITE_EVIDENCE_RULE,
+  normalizeOneOnOneAudience,
+  normalizeReportLength,
   REPORT_WRITING_STYLE_RULES,
 } from "../lib/aiInstructions.mjs";
 import { computeOverallRollup, normalizePastDueLookbackYears } from "../../shared/dashboardMetrics.mjs";
@@ -47,6 +62,7 @@ import { fetchJiraMyself } from "../lib/jiraSearchHelpers.mjs";
 import { FLOW_NARRATIVE_SYSTEM_PROMPT, buildFlowJql, fetchFlowIssues, resolveFlowScope, resolveFlowWindow } from "../lib/flowReport.mjs";
 import { GANTT_REPORT_TYPE, buildGanttPlanHealthMarkdown, isGanttPlanHealthData } from "../../shared/ganttPlanHealth.mjs";
 import { FLOW_REPORT_TYPE, buildFlowNarrativeContext, buildFlowReportMarkdown, computeFlowReport, isFlowReportData } from "../../shared/flowMetrics.mjs";
+import { hasCalendars, listEvents, meetingsOnly } from "../lib/personalCalendar.mjs";
 import { buildWeekPlanContext } from "../lib/weekPlanContext.mjs";
 
 const log = createLogger("report");
@@ -265,7 +281,10 @@ const createStatements = (db) => ({
   ),
 });
 
-export const registerReportRoutes = (app, { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport }) => {
+export const registerReportRoutes = (app, reportContext = {}) => {
+  const { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport } = reportContext;
+  registerReviewRoutes(app, { ...reportContext, withSiteOperation, completeNarrative });
+  registerTaskUpdateRoutes(app, { ...reportContext, withSiteOperation, completeNarrative });
   // ─── Flow report: how a person's assigned work moves (throughput, lead/cycle time, aging) ─────
   app.post("/api/reports/flow", withSiteOperation(async (req, res) => {
     if (!ensureEnvOrRespond(res)) return;
@@ -640,6 +659,10 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     const userGoals = String(req.body?.userGoals || "").trim();
     const companyGoals = String(req.body?.companyGoals || "").trim();
     const includeStrengthsGrowth = Boolean(req.body?.includeStrengthsGrowth);
+    const story = String(req.body?.story || "").trim().slice(0, STORY_MAX);
+    const reportLength = normalizeReportLength(req.body?.reportLength);
+    const audience = careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE ? normalizeOneOnOneAudience(req.body?.audience) : undefined;
+    const includeEvidenceGaps = Boolean(careerReportType && req.body?.includeEvidenceGaps === true);
 
     if (careerReportType === CAREER_REPORT_TYPES.PWB && !isValidPwbPeriod(req.body?.pwbPeriod)) {
       return res.status(400).json({ error: "A valid PWB review period (quarterly, mid_year, or yearly) is required." });
@@ -711,17 +734,68 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       }
     }
 
+    const completed = Array.isArray(summary.completed) ? summary.completed.slice(0, 40) : [];
+    if (completed.length) {
+      contextLines.push("", "### Completed (resolved) issues, newest first");
+      for (const item of completed) {
+        const clip = (value, max) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+        const parent = clip(item?.parent, 160);
+        contextLines.push(`- ${clip(item?.key, 40)}: ${clip(item?.summary, 240)}${item?.type ? ` [${clip(item.type, 40)}]` : ""}${item?.resolved ? ` (resolved ${clip(item.resolved, 10)})` : ""}${parent ? ` - part of ${parent}` : ""}`);
+      }
+    }
+
     if (combined) {
       contextLines.push("", "### Saved source details (entry-local notes and planning are separate; totals deduplicate hostname/issue key)",
         JSON.stringify(summary.sources || []), "### Coverage notices", JSON.stringify(summary.notices || []));
     }
 
     const includeTracker = Boolean(careerReportType && req.body?.includeTracker === true && getPersonalDb);
+    // Saved goals are sent only when the client names which ones (the report panel's goal
+    // checkboxes); the About me profile is sent with every 1:1 Prep / PWB Review once saved.
+    let savedGoals = "";
+    let savedGoalIds;
+    let profile = "";
+    if (careerReportType && getPersonalDb) {
+      try {
+        const personalDb = getPersonalDb();
+        if (Array.isArray(req.body?.goalIds)) {
+          const goals = selectGoalsForReport(personalDb, { ids: req.body.goalIds });
+          savedGoalIds = goals.map((goal) => goal.id);
+          savedGoals = formatGoalsForReport(goals, {
+            trackerSummary: includeTracker ? getTrackerSummary(personalDb) : null,
+          });
+        }
+        profile = formatProfileForReport(getProfile(personalDb));
+      } catch (error) {
+        log.warn("Skipped saved goals / profile", errorMessage(error));
+      }
+    }
     if (includeTracker) {
       try {
         contextLines.push("", buildTrackerReportContext(getPersonalDb(), { reportType: careerReportType, pwbPeriod }));
+        const praiseWindow = reportWindow(careerReportType, pwbPeriod, localToday());
+        contextLines.push("", formatPraiseText(listPraise(getPersonalDb(), praiseWindow), praiseWindow));
       } catch (error) {
         log.warn("Skipped personal tracking section", errorMessage(error));
+      }
+    }
+
+    // Saved Week in review notes inside the report window keep earlier work visible even when
+    // a live JQL no longer returns it.
+    const includeSavedWeeks = Boolean(careerReportType && req.body?.includeSavedWeeks === true);
+    let savedWeekCount = 0;
+    if (includeSavedWeeks) {
+      try {
+        const weekWindow = reportWindow(careerReportType, pwbPeriod, localToday());
+        const weeks = db.prepare(`SELECT content, json_extract(meta_json, '$.weekStart') AS week_start FROM generated_reports
+          WHERE report_type = 'week_in_review' AND json_extract(meta_json, '$.weekEnd') >= ? AND json_extract(meta_json, '$.weekStart') <= ?
+          ORDER BY week_start ASC LIMIT 53`).all(weekWindow.from, weekWindow.to);
+        savedWeekCount = weeks.length;
+        contextLines.push("", `## Saved weekly reviews (${weekWindow.from} to ${weekWindow.to})`);
+        if (!weeks.length) contextLines.push("None saved in this period.");
+        for (const week of weeks) contextLines.push("", String(week.content || "").slice(0, 6000));
+      } catch (error) {
+        log.warn("Skipped saved weekly reviews", errorMessage(error));
       }
     }
 
@@ -732,12 +806,12 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       reportQueryScope: req.body?.reportQueryScope, coverage: summary.notices || [], timestamp: new Date().toISOString(),
     } : {}) };
     if (careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE) {
-      systemPromptBase = buildOneOnOneSystemPrompt({ label, userGoals, companyGoals });
+      systemPromptBase = buildOneOnOneSystemPrompt({ label, userGoals, companyGoals, savedGoals, profile });
       archiveReportType = "work_week_one_on_one";
       archiveMeta.userGoals = userGoals || undefined;
       archiveMeta.companyGoals = companyGoals || undefined;
     } else if (careerReportType === CAREER_REPORT_TYPES.PWB) {
-      systemPromptBase = buildPwbSystemPrompt({ label, period: pwbPeriod, userGoals, companyGoals });
+      systemPromptBase = buildPwbSystemPrompt({ label, period: pwbPeriod, userGoals, companyGoals, savedGoals, profile });
       archiveReportType = "work_week_pwb_review";
       archiveMeta.pwbPeriod = pwbPeriod;
       archiveMeta.userGoals = userGoals || undefined;
@@ -749,12 +823,26 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       systemPromptBase,
       "Base your report ONLY on the data provided. Do not invent metrics or names.",
     ];
+    const shapeSection = buildReportShapeSection({ story, length: reportLength, audience, evidenceGaps: includeEvidenceGaps });
+    if (shapeSection) systemParts.push(shapeSection);
+    if (careerReportType) systemParts.push(CITE_EVIDENCE_RULE);
+    if (story) archiveMeta.story = story;
+    if (reportLength !== "standard") archiveMeta.reportLength = reportLength;
+    if (audience && audience !== "manager") archiveMeta.audience = audience;
+    if (includeEvidenceGaps) archiveMeta.includeEvidenceGaps = true;
+    if (includeSavedWeeks) {
+      archiveMeta.savedWeekCount = savedWeekCount;
+      systemParts.push("The context includes the person's saved weekly reviews for the period. Treat them as their own record of work: use them for accomplishments from earlier in the period, and prefer their issue keys and dates over vague summaries. Do not double count work that appears both there and in the live Jira data.");
+    }
+    if (savedGoalIds?.length) archiveMeta.goalIds = savedGoalIds;
+    if (profile) archiveMeta.includeProfile = true;
     if (includeStrengthsGrowth) {
       systemParts.push(STRENGTHS_GROWTH_INSTRUCTION);
       archiveMeta.includeStrengthsGrowth = true;
     }
     if (includeTracker) {
       systemParts.push("The context includes a Personal tracking section with the user's own records (such as training and time off) and their goals. Summarize progress toward those goals briefly and factually; do not speculate about reasons for time off.");
+      systemParts.push("The context also includes a Praise and feedback received section. Where it supports a point, quote or closely paraphrase it with who it was from and the date received, and tie it to the related goal when one is tagged. Use only praise listed there; never invent or embellish feedback. If none is listed, do not mention praise.");
       archiveMeta.includeTracker = true;
     }
     if (customInstructions) systemParts.push(`\nAdditional instructions:\n${customInstructions}`);
@@ -852,7 +940,16 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
 
     if (projects.length === 0) return res.status(400).json({ error: "No project data provided." });
 
-    const context = buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext });
+    let meetingsForDays = null;
+    try {
+      const personal = getPersonalDb?.();
+      if (personal && hasCalendars(personal)) {
+        meetingsForDays = (date) => meetingsOnly(listEvents(personal, { from: date, to: date }));
+      }
+    } catch (error) {
+      log.warn("week plan: could not read the imported calendar", errorMessage(error));
+    }
+    const context = buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext, meetingsForDays });
 
     const systemPrompt = buildWeekPlanSystemPrompt({ focusStyle, capacityHours, customInstructions });
 

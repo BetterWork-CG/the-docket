@@ -1,16 +1,26 @@
 import React from "react";
-import { FiClock, FiCheckSquare } from "react-icons/fi";
+import { FiCalendar, FiCheckSquare, FiClock, FiStar, FiTarget } from "react-icons/fi";
 import { Container } from "semantic-ui-react";
 import CollapsibleSection from "../Components/CollapsibleSection";
 import TodoList from "./components/TodoList";
 import CategoryForm from "./components/tracker/CategoryForm";
 import CategoryCard from "./components/tracker/CategoryCard";
 import ExportDialog from "./components/tracker/ExportDialog";
+import MyGoals from "./components/goals/MyGoals";
+import QuickLogDialog from "./components/praise/QuickLogDialog";
+import PraiseList from "./components/praise/PraiseList";
+import ReviewDraftDialog from "./components/review/ReviewDraftDialog";
+import CalendarPanel from "./components/calendar/CalendarPanel";
+import { formatPraiseText } from "../../shared/praiseText.mjs";
 import {
   createTrackerCategory,
   createTrackerEntry,
+  deletePraise,
   deleteTrackerCategory,
   deleteTrackerEntry,
+  fetchGoals,
+  fetchPraise,
+  fetchPraiseTypes,
   fetchTrackerCategories,
   fetchTrackerEntries,
   fetchTrackerSummary,
@@ -43,6 +53,23 @@ const MyTracker = () => {
   const [exportOpen, setExportOpen] = React.useState(false);
   const [quick, setQuick] = React.useState({ entryDate: today, categoryId: "", amount: "", note: "" });
   const [quickError, setQuickError] = React.useState("");
+  const [praise, setPraise] = React.useState([]);
+  const [praiseTypes, setPraiseTypes] = React.useState([]);
+  const [goals, setGoals] = React.useState([]);
+  const [praiseDialog, setPraiseDialog] = React.useState({ open: false, entry: null });
+  const [weekOpen, setWeekOpen] = React.useState(false);
+
+  const loadPraise = React.useCallback(async () => {
+    try {
+      const [items, types, nextGoals] = await Promise.all([fetchPraise(), fetchPraiseTypes(), fetchGoals()]);
+      setPraise(items);
+      setPraiseTypes(types);
+      setGoals(nextGoals);
+    } catch (loadError) {
+      setError(`Praise and feedback could not be loaded. ${loadError.message}`);
+    }
+  }, []);
+  React.useEffect(() => { void loadPraise(); }, [loadPraise]);
 
   const load = React.useCallback(async () => {
     try {
@@ -104,10 +131,15 @@ const MyTracker = () => {
       if (row?.hasGoal) return entry.entryDate >= row.category.periodStart && entry.entryDate <= row.category.periodEnd;
       return entry.entryDate >= daysAgo(today, CHAT_LOOKBACK_DAYS);
     };
+    const yearStart = `${today.slice(0, 4)}-01-01`;
+    const praiseThisYear = praise.filter((item) => item.receivedDate >= yearStart && item.receivedDate <= today);
     saveChatSessionArtifact({
       type: "personal_tracker",
       label: "My Tracker",
-      content: formatTrackerText(active, entries.filter(withinWindow), { title: `My Tracker (as of ${today})` }),
+      content: [
+        formatTrackerText(active, entries.filter(withinWindow), { title: `My Tracker (as of ${today})` }),
+        formatPraiseText(praiseThisYear, { from: yearStart, to: today }),
+      ].join("\n\n"),
       meta: { asOf: today },
     });
     setNotice("Added to Chat. Open the Chat tab to ask about it.");
@@ -118,14 +150,37 @@ const MyTracker = () => {
   return (
     <Container fluid className="work-week-page my-tracker-page">
       <h1 className="mt-page-title">My Tracker</h1>
-      <p className="mt-page-intro">Your own records: training, time off and anything else you track. Stored only on this computer.</p>
+      <p className="mt-page-intro">Your goals and your own records: training, time off and anything else you track. Stored only on this computer.</p>
       {error ? <p className="ww-todo-error" role="alert">{error} <button type="button" onClick={() => { setError(""); void load(); }}>Retry</button></p> : null}
       {notice ? <p className="mt-notice" role="status">{notice}</p> : null}
+      <div className="mt-toolbar mt-page-actions">
+        <button type="button" className="mt-button mt-button-primary" onClick={() => setPraiseDialog({ open: true, entry: null })}>+ Quick log</button>
+        <button type="button" className="mt-button" onClick={() => setWeekOpen(true)}>Week in review</button>
+        <span className="mt-card-meta">Log praise, feedback or an award the moment you get it. Build a week in review whenever you want a record of the week.</span>
+      </div>
+
+      <CollapsibleSection title="My goals" icon={<FiTarget />} storageKey="my-tracker-goals-open" defaultOpen>
+        <MyGoals trackerSummary={summary} onChanged={loadPraise} />
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Praise & feedback" icon={<FiStar />} storageKey="my-tracker-praise-open" defaultOpen>
+        <PraiseList
+          entries={praise}
+          types={praiseTypes}
+          goals={goals}
+          yearCount={praise.filter((item) => item.receivedDate.slice(0, 4) === today.slice(0, 4)).length}
+          onEdit={(entry) => setPraiseDialog({ open: true, entry })}
+          onDelete={(entry) => {
+            if (!window.confirm(`Delete the ${entry.typeName.toLowerCase()} received ${entry.receivedDate}? This can’t be undone.`)) return;
+            void run(async () => { await deletePraise(entry.id); await loadPraise(); }, "Deleted.");
+          }}
+        />
+      </CollapsibleSection>
 
       <CollapsibleSection title="Tracking" icon={<FiClock />} storageKey="my-tracker-tracking-open" defaultOpen>
         <div className="mt-toolbar">
           <button type="button" className="mt-button mt-button-primary" onClick={() => setAdding(true)} disabled={adding}>+ Track something new</button>
-          <button type="button" className="mt-button" onClick={addToChat} disabled={!active.length}>Add to chat</button>
+          <button type="button" className="mt-button" onClick={addToChat} disabled={!active.length && !praise.length}>Add to chat</button>
           <button type="button" className="mt-button" onClick={() => setExportOpen(true)} disabled={!allCategories.length}>Export to Excel</button>
           {archivedCategories.length ? (
             <label className="mt-archived-toggle">
@@ -188,6 +243,10 @@ const MyTracker = () => {
         </div>
       </CollapsibleSection>
 
+      <CollapsibleSection title="Calendar" icon={<FiCalendar />} storageKey="my-tracker-calendar-open" defaultOpen>
+        <CalendarPanel categories={allCategories} onLogged={() => void load()} />
+      </CollapsibleSection>
+
       <CollapsibleSection title="To-Dos" icon={<FiCheckSquare />} storageKey="my-tracker-todos-open" defaultOpen>
         <p className="mt-card-meta">Tick “On Task Mgmt” for the to-dos you also want on the Task Management page.</p>
         <div className="ww-reminders-block">
@@ -195,6 +254,16 @@ const MyTracker = () => {
         </div>
       </CollapsibleSection>
 
+      <QuickLogDialog
+        open={praiseDialog.open}
+        entry={praiseDialog.entry}
+        types={praiseTypes}
+        goals={goals}
+        onClose={() => setPraiseDialog({ open: false, entry: null })}
+        onSaved={() => { void loadPraise(); setNotice(praiseDialog.entry ? "Saved." : "Logged."); }}
+        onTypesChanged={loadPraise}
+      />
+      <ReviewDraftDialog open={weekOpen} mode="week" onClose={() => setWeekOpen(false)} />
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} categories={allCategories} />
     </Container>
   );

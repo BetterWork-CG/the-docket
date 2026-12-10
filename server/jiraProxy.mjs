@@ -30,6 +30,8 @@ import { registerTrackerRoutes } from "./routes/trackerRoutes.mjs";
 import { registerAttachmentRoutes } from "./routes/attachmentRoutes.mjs";
 import { registerMentionRoutes } from "./routes/mentionRoutes.mjs";
 import { registerJokeRoutes } from "./routes/jokeRoutes.mjs";
+import { registerMcpRoutes } from "./routes/mcpRoutes.mjs";
+import { registerCalendarRoutes } from "./routes/calendarRoutes.mjs";
 import { createLogger } from "./lib/logger.mjs";
 import { createJiraRouteContext } from "./lib/jiraRouteContext.mjs";
 import { createSavedSiteOperations } from "./lib/savedSiteOperations.mjs";
@@ -301,6 +303,7 @@ registerTeamPriorityRoutes(app, routeCtx);
 registerPmAsksRoutes(app, routeCtx);
 registerTodoRoutes(app, { getDb: () => todoDb, getMigrationStatus: () => todoMigrationStatus });
 registerTrackerRoutes(app, { getDb: () => todoDb });
+registerCalendarRoutes(app, { getDb: () => todoDb });
 registerAttachmentRoutes(app, routeCtx);
 registerAppConfigRoutes(app, routeCtx);
 registerDashboardRoutes(app, routeCtx);
@@ -308,6 +311,7 @@ registerReportRoutes(app, routeCtx);
 registerChatRoutes(app, routeCtx);
 registerDatabricksRoutes(app, routeCtx);
 registerJokeRoutes(app);
+registerMcpRoutes(app, { ...routeCtx, apiPort: port });
 
 // ─── Static (production packaged build) ──────────────────────────────────────
 

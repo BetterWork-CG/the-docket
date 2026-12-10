@@ -4,6 +4,7 @@ import WorkWeekHeaderBanners from "./WorkWeekHeaderBanners";
 import { usePersistedState } from "../hooks/usePersistedState";
 import TodoList from "./TodoList";
 import TrackerOneLiner from "./tracker/TrackerOneLiner";
+import ReviewDraftDialog from "./review/ReviewDraftDialog";
 
 const TODAY_DETAILS_COLLAPSE_KEY = "ww-today-details-open";
 
@@ -28,6 +29,7 @@ const TaskManagerHeaderPanel = ({
   weeklyPlanPanel,
 }) => {
   const [detailsOpen, setDetailsOpen] = usePersistedState(TODAY_DETAILS_COLLAPSE_KEY, true);
+  const [eodOpen, setEodOpen] = React.useState(false);
 
   return (
     <>
@@ -64,6 +66,8 @@ const TaskManagerHeaderPanel = ({
                   <span className={`ww-date-toggle-chevron${detailsOpen ? " open" : ""}`}>›</span>
                 </button>
                 <TrackerOneLiner />
+                <button type="button" className="mt-button ww-eod-button" onClick={() => setEodOpen(true)}>End of day</button>
+                <ReviewDraftDialog open={eodOpen} mode="day" onClose={() => setEodOpen(false)} />
               </div>
 
               {detailsOpen ? (

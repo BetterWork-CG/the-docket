@@ -240,6 +240,23 @@ const migrateDatabase = (db) => {
     )
   `);
 
+  // Jira task updates waiting for the user's review (drafted from pasted text or queued by an AI tool).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS task_update_drafts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      issue_key TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'paste',
+      source_label TEXT NOT NULL DEFAULT '',
+      raw_input TEXT NOT NULL DEFAULT '',
+      draft_text TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'posted', 'dismissed')),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      posted_at TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX IF NOT EXISTS task_update_drafts_status ON task_update_drafts (status, created_at);
+  `);
+
   ensureColumn(db, "pm_asks", "status", "TEXT NOT NULL DEFAULT 'open'");
   ensureColumn(db, "pm_asks", "jira_issue_key", "TEXT NOT NULL DEFAULT ''");
 

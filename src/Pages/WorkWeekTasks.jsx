@@ -5,6 +5,8 @@ import { Button, Container, Divider } from "semantic-ui-react";
 import "./workWeekTaskElements.css";
 import "./priorityScale.css";
 import CollapsibleSection from "../Components/CollapsibleSection";
+import UpdatesToReview from "./components/updates/UpdatesToReview";
+import TodayMeetings from "./components/calendar/TodayMeetings";
 import JiraResultsTable from "./components/JiraResultsTable";
 import TaskManagerHeaderPanel from "./components/TaskManagerHeaderPanel";
 import JiraFilterImportModal from "./components/JiraFilterImportModal";
@@ -528,6 +530,10 @@ const WorkWeekTasks = () => {
             <WeeklyPlanPanel jqlRuns={jqlRuns} jiraRowPriorities={jiraRowPriorities} localRowPriorities={localRowPriorities} teamEnabled={teamEnabled} dueDateDrafts={dueDateDrafts} />
           }
         />
+
+        <TodayMeetings />
+
+        <UpdatesToReview />
 
         <CollapsibleSection title="The Docket" icon={<FiLayers />} storageKey={TASK_MANAGER_KEY} defaultOpen>
           <JqlControlsPanel
