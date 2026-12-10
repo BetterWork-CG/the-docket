@@ -246,6 +246,21 @@ Use this to decide which evidence to lead with, what to group together and how t
 
 export const CITE_EVIDENCE_RULE = "When you state an accomplishment, anchor it to the evidence in the data: an issue key, a date, or a quoted piece of logged praise. Prefer concrete outcomes (\"ABC-12 shipped on 2027-03-04\") over activity.";
 
+// ── Week in review / End of day "Polish with AI" ──
+export const REVIEW_POLISH_KINDS = { WEEK: "week", DAY: "day" };
+
+export const buildReviewPolishSystemPrompt = ({ kind, profile = "" }) => {
+  const isDay = kind === REVIEW_POLISH_KINDS.DAY;
+  return [
+    isDay
+      ? `You are tidying someone's end-of-day update so they can paste it into a team chat. Keep the three parts "Done today", "Next" and "Blockers" with bold labels and short bullets. Merge duplicates, drop issue noise that adds nothing, and keep every issue key. Under 120 words. First person, plain and direct.`
+      : `You are turning someone's raw week-in-review notes into a short, readable summary they will keep as evidence for their 1:1s and performance review. Start with "## Week in review: <dates from the notes>". Lead with outcomes (what was completed or moved forward and why it matters), then other notable work, praise received, and anything blocked. Keep goal groupings from the notes as bold lead-ins. Keep every issue key and date that supports a claim. Use short bullets. First person. Under 300 words.`,
+    profile ? `About the person (context only, never evidence):\n${profile}` : "",
+    "Use ONLY what is in the notes. Do not add accomplishments, numbers, names or praise that are not there. If the notes are thin, keep the summary short rather than padding it.",
+    REPORT_WRITING_STYLE_RULES,
+  ].filter(Boolean).join("\n\n");
+};
+
 // ── Dashboard AI report audience instructions (Executive Summary, Project Manager Summary, Developer Report, Ad-hoc team report) ──
 export const POSSIBLE_REASONS_INSTRUCTION = `After the numbered sections, add **Possible reasons (hypotheses)**.
 These are optional interpretations of the metrics, not confirmed root causes.

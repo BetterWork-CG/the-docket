@@ -1,4 +1,5 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
+import { registerReviewRoutes } from "./reviewRoutes.mjs";
 import { buildTrackerReportContext, getTrackerSummary, localToday } from "../lib/personalTracker.mjs";
 import {
   formatGoalsForReport,
@@ -278,7 +279,9 @@ const createStatements = (db) => ({
   ),
 });
 
-export const registerReportRoutes = (app, { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport }) => {
+export const registerReportRoutes = (app, reportContext = {}) => {
+  const { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport } = reportContext;
+  registerReviewRoutes(app, { ...reportContext, withSiteOperation, completeNarrative });
   // ─── Flow report: how a person's assigned work moves (throughput, lead/cycle time, aging) ─────
   app.post("/api/reports/flow", withSiteOperation(async (req, res) => {
     if (!ensureEnvOrRespond(res)) return;
@@ -774,6 +777,25 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       }
     }
 
+    // Saved Week in review notes inside the report window keep earlier work visible even when
+    // a live JQL no longer returns it.
+    const includeSavedWeeks = Boolean(careerReportType && req.body?.includeSavedWeeks === true);
+    let savedWeekCount = 0;
+    if (includeSavedWeeks) {
+      try {
+        const weekWindow = reportWindow(careerReportType, pwbPeriod, localToday());
+        const weeks = db.prepare(`SELECT content, json_extract(meta_json, '$.weekStart') AS week_start FROM generated_reports
+          WHERE report_type = 'week_in_review' AND json_extract(meta_json, '$.weekEnd') >= ? AND json_extract(meta_json, '$.weekStart') <= ?
+          ORDER BY week_start ASC LIMIT 53`).all(weekWindow.from, weekWindow.to);
+        savedWeekCount = weeks.length;
+        contextLines.push("", `## Saved weekly reviews (${weekWindow.from} to ${weekWindow.to})`);
+        if (!weeks.length) contextLines.push("None saved in this period.");
+        for (const week of weeks) contextLines.push("", String(week.content || "").slice(0, 6000));
+      } catch (error) {
+        log.warn("Skipped saved weekly reviews", errorMessage(error));
+      }
+    }
+
     let systemPromptBase;
     let archiveReportType = "work_week_project_report";
     const archiveMeta = { summary, jql: jql || undefined, ...(combined ? {
@@ -805,6 +827,10 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     if (reportLength !== "standard") archiveMeta.reportLength = reportLength;
     if (audience && audience !== "manager") archiveMeta.audience = audience;
     if (includeEvidenceGaps) archiveMeta.includeEvidenceGaps = true;
+    if (includeSavedWeeks) {
+      archiveMeta.savedWeekCount = savedWeekCount;
+      systemParts.push("The context includes the person's saved weekly reviews for the period. Treat them as their own record of work: use them for accomplishments from earlier in the period, and prefer their issue keys and dates over vague summaries. Do not double count work that appears both there and in the live Jira data.");
+    }
     if (savedGoalIds?.length) archiveMeta.goalIds = savedGoalIds;
     if (profile) archiveMeta.includeProfile = true;
     if (includeStrengthsGrowth) {

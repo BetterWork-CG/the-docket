@@ -705,6 +705,16 @@ export const createPraise = ( entry ) => sendTrackerJson( "/api/tracker/praise",
 export const updatePraise = ( id, patch ) => sendTrackerJson( `/api/tracker/praise/${ id }`, "PUT", patch );
 export const deletePraise = ( id ) => requestJson( `/api/tracker/praise/${ id }`, { method: "DELETE" } );
 
+export const fetchWeekInReview = ( start ) => requestJson( `/api/review/week?start=${ encodeURIComponent( start ) }` );
+export const saveWeekInReview = ( { from, markdown, polished = false } ) =>
+  postJson( "/api/review/week/save", { from, markdown, polished } );
+export const fetchEndOfDay = ( date ) => requestJson( `/api/review/day?date=${ encodeURIComponent( date ) }` );
+export const saveEndOfDay = ( { date, markdown } ) => postJson( "/api/review/day/save", { date, markdown } );
+export const polishReview = ( { kind, markdown } ) => {
+  const aiPath = getPreferredAiPath();
+  return postJson( "/api/review/polish", { kind, markdown, ...( aiPath ? { aiPath } : {} ) }, { timeoutMs: 150_000 } );
+};
+
 export const fetchTrackerSummary = async ( { includeArchived = false } = {} ) =>
   ( await requestJson( `/api/tracker/summary${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
 
@@ -989,6 +999,7 @@ export const generateProjectReport = async ({
   reportLength,
   audience,
   includeEvidenceGaps,
+  includeSavedWeeks,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -1010,6 +1021,7 @@ export const generateProjectReport = async ({
       ...( reportLength ? { reportLength } : {} ),
       ...( audience ? { audience } : {} ),
       ...( includeEvidenceGaps ? { includeEvidenceGaps: true } : {} ),
+      ...( includeSavedWeeks ? { includeSavedWeeks: true } : {} ),
       ...( aiPath ? { aiPath } : {} ),
       ...getLocalTimestampPayload(),
     },

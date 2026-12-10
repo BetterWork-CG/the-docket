@@ -8,6 +8,7 @@ import ExportDialog from "./components/tracker/ExportDialog";
 import MyGoals from "./components/goals/MyGoals";
 import QuickLogDialog from "./components/praise/QuickLogDialog";
 import PraiseList from "./components/praise/PraiseList";
+import ReviewDraftDialog from "./components/review/ReviewDraftDialog";
 import { formatPraiseText } from "../../shared/praiseText.mjs";
 import {
   createTrackerCategory,
@@ -54,6 +55,7 @@ const MyTracker = () => {
   const [praiseTypes, setPraiseTypes] = React.useState([]);
   const [goals, setGoals] = React.useState([]);
   const [praiseDialog, setPraiseDialog] = React.useState({ open: false, entry: null });
+  const [weekOpen, setWeekOpen] = React.useState(false);
 
   const loadPraise = React.useCallback(async () => {
     try {
@@ -151,7 +153,8 @@ const MyTracker = () => {
       {notice ? <p className="mt-notice" role="status">{notice}</p> : null}
       <div className="mt-toolbar mt-page-actions">
         <button type="button" className="mt-button mt-button-primary" onClick={() => setPraiseDialog({ open: true, entry: null })}>+ Quick log</button>
-        <span className="mt-card-meta">Log praise, feedback or an award the moment you get it.</span>
+        <button type="button" className="mt-button" onClick={() => setWeekOpen(true)}>Week in review</button>
+        <span className="mt-card-meta">Log praise, feedback or an award the moment you get it. Build a week in review whenever you want a record of the week.</span>
       </div>
 
       <CollapsibleSection title="🎯 My goals" storageKey="my-tracker-goals-open" defaultOpen>
@@ -254,6 +257,7 @@ const MyTracker = () => {
         onSaved={() => { void loadPraise(); setNotice(praiseDialog.entry ? "Saved." : "Logged."); }}
         onTypesChanged={loadPraise}
       />
+      <ReviewDraftDialog open={weekOpen} mode="week" onClose={() => setWeekOpen(false)} />
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} categories={allCategories} />
     </Container>
   );

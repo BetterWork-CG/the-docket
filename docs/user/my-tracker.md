@@ -34,6 +34,23 @@ The **Praise & feedback** section lists everything newest first, with filters fo
 
 Praise is included in **Add to chat** (this calendar year), gets its own **Praise & feedback** sheet in **Export to Excel** (untick it in the export dialog to leave it out), and is sent with 1:1 Prep and PWB Review when you tick **Include My Tracker**: the report quotes it with who it was from and when, and never adds praise that isn't logged.
 
+## Week in review
+
+**Week in review** at the top of My Tracker builds a summary of any week (Monday to Sunday) when you click **Build**. Nothing runs on a schedule. It pulls:
+
+- Jira issues assigned to you that you resolved that week, moved to a new status, or updated and commented on (with your own comments from that week).
+- To-Dos you completed, tracked time, praise received and any [End of day](task-management.md#end-of-day) notes you saved that week.
+- Work linked to [one of your goals](#my-goals) is grouped under that goal.
+- Anything currently blocked or flagged.
+
+The draft is plain text with no AI. Edit it freely, then:
+
+- **Polish with AI** tidies it into a short summary. It sends the draft to your AI provider; **Undo polish** brings your version back.
+- **Copy** puts it on the clipboard.
+- **Save to Past Reports** stores it as "Week of <date>". Saving the same week again replaces the earlier version after you confirm.
+
+1:1 Prep and PWB Review have **Include my saved Week in review notes for this period** (on by default), so work from earlier in the year still counts even if a live Jira query no longer finds it.
+
 ## Tracking
 
 Each tracked item has its own card showing how far you are toward its goal.

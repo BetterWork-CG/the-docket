@@ -119,3 +119,13 @@ On **shared projects**, link a Task Management slot to a **Shared program** (whe
 ---
 
 [← User Guide index](../END_USER_GUIDE.md)
+
+## End of day
+
+**End of day**, under today's date at the top of Task Management, drafts a short update when you click **Build**:
+
+- **Done today**: issues you resolved or moved to a new status today, To-Dos you completed, and issues where you left a comment.
+- **Next**: open issues you touched today and To-Dos due by tomorrow.
+- **Blockers**: your open issues that are blocked or flagged.
+
+It's plain text with no AI. **Polish with AI** tidies it (and sends it to your AI provider), **Copy** puts it on the clipboard for Teams or email, and **Save for Week in review** keeps it so that week's [Week in review](my-tracker.md#week-in-review) includes it. Nothing is posted anywhere for you.

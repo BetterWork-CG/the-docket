@@ -162,6 +162,7 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   const [reportLength, setReportLength] = usePersistedState("project-report-length", "standard");
   const [audience, setAudience] = usePersistedState("project-report-audience", "manager");
   const [includeEvidenceGaps, setIncludeEvidenceGaps] = usePersistedState("project-report-evidence-gaps", true);
+  const [includeSavedWeeks, setIncludeSavedWeeks] = usePersistedState("project-report-saved-weeks", true, { siteScoped: true });
   const addStoryChip = (text) => setStory((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
   const toggleSavedGoal = (id) => setExcludedGoalIds((prev) => (prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]));
 
@@ -342,6 +343,7 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           reportLength: isCareerReport ? reportLength : undefined,
           audience: reportType === "one_on_one" ? audience : undefined,
           includeEvidenceGaps: isCareerReport && includeEvidenceGaps,
+          includeSavedWeeks: isCareerReport && includeSavedWeeks,
           combinedSources: combined ? combinedSites.map(site => ({ instanceId: site.instanceId, displayName: site.displayName, siteHost: site.siteHost, status: site.status, message: site.message, sourceContext: site.sourceContext })) : undefined,
           reportQueryScope: combined ? { reportScope, months: reportScope === "all_work" ? allWorkMonths : undefined } : undefined,
         }, { siteContext, signal });
@@ -537,6 +539,13 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
               Clear
             </Button>
           ) : null}
+          <Checkbox
+            label="Include my saved Week in review notes for this period"
+            checked={includeSavedWeeks}
+            onChange={(_e, { checked }) => setIncludeSavedWeeks(Boolean(checked))}
+            className="app-report-include-weeks-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
           <Checkbox
             label="Include My Tracker (training, time off and other tracked items)"
             checked={includeTracker}

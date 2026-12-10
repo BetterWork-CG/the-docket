@@ -101,6 +101,12 @@ export function initTrackerSchema(db) {
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS praise_entries_received ON praise_entries (received_date);
+    CREATE TABLE IF NOT EXISTS eod_notes (
+      note_date TEXT PRIMARY KEY,
+      text TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `);
   const praiseSeeded = db.prepare("SELECT value FROM tracker_meta WHERE key = 'seeded_praise_types'").get();
   if (!praiseSeeded) {
