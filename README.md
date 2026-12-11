@@ -63,12 +63,12 @@ The server reads credentials from its environment and authenticates requests to 
 
 ## Who it's for
 
-The Docket is built for **software developers, program and project managers** who work in Jira daily and want a faster, smarter alternative to juggling raw Jira views, spreadsheets, and status-update emails.
+The Docket is built for **engineers, software developers, and program and project managers** who work in Jira daily and want a faster, smarter alternative to juggling raw Jira views, spreadsheets, and status-update emails.
 
 It can be adapted for any team that tracks its work in Jira, such as QA and test, IT operations and support, data and analytics, product, design, and marketing teams. Saved JQL queries, Epic/JQL presets, Jira field mappings and past-due rules all come from Settings, so the app follows your team's own projects and workflow without code changes.
 
 **Primary use cases:**
-- Software developers who need a focused daily view of their assigned work across multiple queries
+- Engineers and software developers who need a focused daily view of their assigned work across multiple queries
 - Program and project managers who track project health across several epics at once
 - Anyone who writes weekly status updates and wants them generated from real data
 - Team leads monitoring individual contributor workloads and deadlines
