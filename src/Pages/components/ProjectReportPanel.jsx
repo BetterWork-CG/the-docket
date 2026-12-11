@@ -9,7 +9,7 @@ import { Button, Checkbox, Form } from "semantic-ui-react";
 import CollapsibleSection from "../../Components/CollapsibleSection";
 import ReportOutput from "../../Components/ReportOutput";
 import GoalsEditor from "./goals/GoalsEditor";
-import { ReportSaveBar, SavedReviewsList } from "./review/CareerReportResult";
+import { parseReportQuestions, ReportQuestions, ReportSaveBar, SavedReviewsList } from "./review/CareerReportResult";
 import "./goals/goals.css";
 import { useApiConnection, OFFLINE_REASON } from "../../hooks/useApiConnection.jsx";
 import { useReportClipboard } from "../../hooks/useReportClipboard";
@@ -170,6 +170,9 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   const [audience, setAudience] = usePersistedState("project-report-audience", "manager");
   const [pwbAudience, setPwbAudience] = usePersistedState("project-report-pwb-audience", "manager");
   const [tone, setTone] = usePersistedState("project-report-tone", "professional");
+  // Let the AI end the draft with follow-up questions, and revise with my answers.
+  const [askQuestions, setAskQuestions] = usePersistedState("project-report-ask-questions", true);
+  const [clarifications, setClarifications] = React.useState([]);
   const [includeEvidenceGaps, setIncludeEvidenceGaps] = usePersistedState("project-report-evidence-gaps", true);
   const [includeSavedWeeks, setIncludeSavedWeeks] = usePersistedState("project-report-saved-weeks", true, { siteScoped: true });
   const addStoryChip = (text) => setStory((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
@@ -226,7 +229,10 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
     },
   });
 
-  const handleGenerate = () => {
+  const handleGenerate = (event, answers = null) => {
+    // A fresh Generate starts over; "Revise with my answers" keeps earlier answers and adds new ones.
+    const nextClarifications = Array.isArray(answers) ? [...clarifications, ...answers].slice(-5) : [];
+    setClarifications(nextClarifications);
     setReportPending(true);
     setError("");
     setReport(null);
@@ -369,6 +375,8 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           audience: reportType === "one_on_one" ? audience : undefined,
           pwbAudience: reportType === "pwb" ? pwbAudience : undefined,
           tone: isCareerReport ? tone : undefined,
+          askQuestions: isCareerReport ? askQuestions : undefined,
+          clarifications: isCareerReport && nextClarifications.length ? nextClarifications : undefined,
           includeEvidenceGaps: isCareerReport && includeEvidenceGaps,
           includeSavedWeeks: isCareerReport && includeSavedWeeks,
           includeMyWork: isCareerReport ? includeMyWork : undefined,
@@ -603,6 +611,13 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
             style={{ display: "block", marginBottom: "0.5rem" }}
           />
           <Checkbox
+            label="Let the AI ask me follow-up questions where the data is thin, then revise with my answers"
+            checked={askQuestions}
+            onChange={(_e, { checked }) => setAskQuestions(Boolean(checked))}
+            className="app-report-ask-questions-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
+          <Checkbox
             label="Include my Quick log wins and praise (emails, chats, feedback, awards)"
             checked={includePraise}
             onChange={(_e, { checked }) => setIncludePraise(Boolean(checked))}
@@ -695,6 +710,13 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           onClear={report ? handleClearReport : undefined}
         />
       </div>
+      {isCareerReport && report?.report ? (
+        <ReportQuestions
+          questions={parseReportQuestions(report.report)}
+          disabled={loading || !online}
+          onRevise={(answers) => handleGenerate(null, answers)}
+        />
+      ) : null}
       {isCareerReport ? (
         <SavedReviewsList
           reportType={reportType}

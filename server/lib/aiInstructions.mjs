@@ -280,6 +280,29 @@ Use this to decide which evidence to lead with, what to group together and how t
   return parts.join("\n\n");
 };
 
+// Let the AI ask for what it is missing instead of filling gaps with generic text.
+export const CLARIFY_HEADING = "Questions for you";
+export const CLARIFY_MAX_ANSWERS = 5;
+export const CLARIFY_ANSWER_MAX = 800;
+export const CLARIFY_INSTRUCTION = `If the data leaves out something that would make the report clearly stronger (the outcome or impact of a piece of work, who benefited, why it mattered, what I specifically did on a shared issue, or how something connects to a goal), do not fill the gap with general statements. Write what the data supports, then at the very end, after a line with only "---", add **${CLARIFY_HEADING}** followed by a numbered list of 1 to 3 short, specific questions for me (name the issue key or goal each one is about). Ask only questions whose answers would change the report. If nothing important is missing, leave this section out.`;
+
+/** Context and instruction lines for answers the person gave to the report's earlier questions. */
+export const formatClarificationAnswers = (items) => {
+  const answers = (Array.isArray(items) ? items : [])
+    .map((item) => ({
+      question: String(item?.question || "").replace(/\s+/g, " ").trim().slice(0, 400),
+      answer: String(item?.answer || "").trim().slice(0, CLARIFY_ANSWER_MAX),
+    }))
+    .filter((item) => item.question && item.answer)
+    .slice(0, CLARIFY_MAX_ANSWERS);
+  if (!answers.length) return null;
+  return {
+    count: answers.length,
+    context: ["## My answers to your questions", ...answers.map((item, index) => `${index + 1}. Q: ${item.question}\n   A: ${item.answer}`)].join("\n"),
+    instruction: "The context includes my answers to questions you asked on an earlier draft. Treat them as my own first-hand statements and use them as evidence alongside the Jira data. Do not ask those questions again; ask a new question only if something important is still missing.",
+  };
+};
+
 export const CITE_EVIDENCE_RULE = "When you state an accomplishment, anchor it to the evidence in the data: an issue key, a date, or a quoted piece of logged praise. Prefer concrete outcomes (\"ABC-12 shipped on 2027-03-04\") over activity.";
 
 // ── Week in review / End of day "Polish with AI" ──

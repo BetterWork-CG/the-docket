@@ -57,6 +57,8 @@ import {
   CITE_EVIDENCE_RULE,
   normalizeOneOnOneAudience,
   normalizePwbAudience,
+  CLARIFY_INSTRUCTION,
+  formatClarificationAnswers,
   normalizeReportTone,
   normalizeReportLength,
   REPORT_WRITING_STYLE_RULES,
@@ -671,6 +673,8 @@ export const registerReportRoutes = (app, reportContext = {}) => {
     const pwbAudience = careerReportType === CAREER_REPORT_TYPES.PWB ? normalizePwbAudience(req.body?.pwbAudience) : undefined;
     const tone = careerReportType ? normalizeReportTone(req.body?.tone) : undefined;
     const includeEvidenceGaps = Boolean(careerReportType && req.body?.includeEvidenceGaps === true);
+    const askQuestions = Boolean(careerReportType && req.body?.askQuestions === true);
+    const clarifications = careerReportType ? formatClarificationAnswers(req.body?.clarifications) : null;
 
     if (careerReportType === CAREER_REPORT_TYPES.PWB && !isValidPwbPeriod(req.body?.pwbPeriod)) {
       return res.status(400).json({ error: "A valid PWB review period (quarterly, mid_year, or yearly) is required." });
@@ -871,6 +875,15 @@ export const registerReportRoutes = (app, reportContext = {}) => {
     const shapeSection = buildReportShapeSection({ story, length: reportLength, audience, pwbAudience, tone, evidenceGaps: includeEvidenceGaps });
     if (shapeSection) systemParts.push(shapeSection);
     if (careerReportType) systemParts.push(CITE_EVIDENCE_RULE);
+    if (clarifications) {
+      contextLines.unshift(clarifications.context, "");
+      systemParts.push(clarifications.instruction);
+      archiveMeta.clarificationCount = clarifications.count;
+    }
+    if (askQuestions) {
+      systemParts.push(CLARIFY_INSTRUCTION);
+      archiveMeta.askQuestions = true;
+    }
     if (story) archiveMeta.story = story;
     if (reportLength !== "standard") archiveMeta.reportLength = reportLength;
     if (audience && audience !== "manager") archiveMeta.audience = audience;

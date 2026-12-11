@@ -4,6 +4,7 @@ import { Button } from "semantic-ui-react";
 import { fetchArchivedReportById, fetchArchivedReports, updateArchivedReport } from "../../../services/jiraClient";
 import { formatTimestamp } from "../../../utils/format";
 import "./careerReport.css";
+export { parseReportQuestions } from "./reportQuestions.js";
 
 // "Save report" bar and "Your saved reviews" list for the 1:1 Prep / PWB Review reports.
 // Every generated report is already kept in Past Reports; Save names it, keeps any edits,
@@ -195,6 +196,38 @@ export const SavedReviewsList = ({ reportType, siteContext, combined, refreshKey
           ))}
         </ul>
       ) : null}
+    </div>
+  );
+};
+
+// ── "Questions for you": the AI's follow-up questions at the end of a 1:1 Prep / PWB Review ──
+
+export const ReportQuestions = ({ questions, disabled, onRevise }) => {
+  const [answers, setAnswers] = React.useState({});
+  React.useEffect(() => { setAnswers({}); }, [questions.join("\n")]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!questions.length) return null;
+  const answered = questions
+    .map((question, index) => ({ question, answer: String(answers[index] || "").trim() }))
+    .filter((item) => item.answer);
+
+  return (
+    <div className="career-report-questions" role="region" aria-label="Questions from the report">
+      <strong>The draft has {questions.length === 1 ? "a question" : `${questions.length} questions`} for you</strong>
+      <p className="career-report-questions-hint">Answer any you can, then revise. Your answers are used as your own words; skip any that don't apply.</p>
+      {questions.map((question, index) => (
+        <label key={question} className="career-report-question">
+          <span>{index + 1}. {question}</span>
+          <textarea
+            rows={2}
+            maxLength={800}
+            value={answers[index] || ""}
+            onChange={(event) => setAnswers((prev) => ({ ...prev, [index]: event.target.value }))}
+          />
+        </label>
+      ))}
+      <Button size="small" primary disabled={disabled || !answered.length} onClick={() => onRevise?.(answered)}>
+        Revise with my answers
+      </Button>
     </div>
   );
 };
