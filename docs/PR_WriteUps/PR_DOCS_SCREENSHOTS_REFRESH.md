@@ -15,7 +15,8 @@ The README, user guide and gallery still showed mockups drawn before the UI refr
 ### Images (`docs/images/`)
 - 17 new `screen-*.png` screenshots: Task Management header and results table (light, dark, color-blind), Header options, My Flow report (light, dark) and Suggestions, Create Issue duplicate check, Combined Open Work across two sites, My Tracker (light, dark), Settings overview, Appearance, Work Week header, Team data.
 - Removed the replaced mockups: Combined Work, Team data, duplicate check (PNG + SVG) and Flow Report.
-- Kept three older mockups (week plan, recovery notice, plan health) because they need an AI provider, a hard-to-reproduce state or a Gantt source. They are labeled as older mockups.
+- Week plan is a real screenshot too: a stand-in for the AI provider wrote the plan text from the app's real ranked list and scores.
+- Kept two older mockups (recovery notice, plan health) because they need a hard-to-reproduce state or a Gantt source. They are labeled as older mockups.
 - `docs/images/README.md` rewritten: what each screenshot shows, its owning code, and how to refresh them with synthetic data.
 
 ### Docs
