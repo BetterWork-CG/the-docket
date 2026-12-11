@@ -1,8 +1,9 @@
 // News ticker feed: the practical alternative to the joke ticker. Fetched server-side so the renderer
 // CSP (connect-src 'self') needs no third-party hosts. Neither source needs an API key:
 //   - Google News RSS search (https://news.google.com/rss/search) for company, telecom, AI and weather
-//     headlines, using the picked region's English edition when it has one, limited by default to
-//     a trusted-outlet allowlist with site: filters (see NEWS_TICKER_SOURCES).
+//     headlines, using the picked region's English edition when it has one. Each topic is searched
+//     once per allowed outlet (one site: term each), and only headlines whose publisher is on the
+//     picked outlet list are kept (see NEWS_TICKER_SOURCES).
 //   - Open-Meteo (https://open-meteo.com) for current conditions in the picked region or local area,
 //     with its geocoding API to look up a typed city.
 // The company name comes from the user's local settings on each request; nothing company-specific is
@@ -11,7 +12,8 @@
 import {
   findNewsTickerRegion,
   findNewsTickerSource,
-  newsSourceFilter,
+  newsSourceSites,
+  isAllowedPublisher,
   NEWS_TICKER_TOPIC_IDS,
   MAX_COMPANY_NAME_LENGTH,
   MAX_LOCAL_AREA_LENGTH,
@@ -26,14 +28,27 @@ const WEATHER_TTL_MS = 20 * 60 * 1000;
 const GEOCODE_TTL_MS = 24 * 60 * 60 * 1000;
 const FAILURE_BACKOFF_MS = 5 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 6000;
-const MAX_CACHE_ENTRIES = 60;
+const MAX_CACHE_ENTRIES = 120;
 const MAX_HEADLINES_PER_TOPIC = 8;
 const MAX_HEADLINE_LENGTH = 220;
 const USER_AGENT = "TheDocket news ticker";
 
 const TOPIC_QUERIES = {
-  telecom: "(telecom OR telecommunications OR 5G OR broadband OR wireless carrier) when:2d",
-  ai: "(\"artificial intelligence\" OR \"generative AI\" OR \"AI model\" OR \"AI agents\") when:2d",
+  telecom: "(telecom OR telecommunications OR 5G OR broadband OR \"wireless carrier\" OR \"fiber network\") when:3d",
+  ai: "(\"artificial intelligence\" OR \"generative AI\" OR \"AI model\" OR \"AI agents\") when:3d",
+};
+
+// A headline must name its topic: some outlets' site: results drift off the search words.
+const TOPIC_HEADLINE_PATTERNS = {
+  telecom: /telecom|\b[456]G\b|broadband|wireless|carrier|fib(?:er|re)|spectrum|cell(?:ular| tower)|mobile network|satellite internet|\bFCC\b|Verizon|AT&T|T-Mobile|Comcast|Charter|Starlink|Nokia|Ericsson|Vodafone|BT\b/i,
+  ai: /\bAI\b|artificial intelligence|machine learning|chatbot|\bLLMs?\b|OpenAI|Anthropic|Claude|ChatGPT|Gemini|DeepMind|Copilot|neural|generative|data cent(?:er|re)|Nvidia/i,
+  weather: /\b(?:weather|forecasts?|storms?|snow\w*|rain(?:s|fall|storms?|y)?|cold|heat(?:wave)?s?|winds?|freez\w*|frost\w*|temperatures?|hurricanes?|tornado\w*|flood\w*|blizzards?|drought\w*|wildfires?|icy|chill\w*|typhoons?|cyclones?)\b/i,
+};
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const headlineMatchesTopic = (text, topic, company = "") => {
+  if (topic === "company") return Boolean(company) && new RegExp(`\\b${escapeRegExp(company)}\\b`, "i").test(text);
+  return TOPIC_HEADLINE_PATTERNS[topic]?.test(text) ?? true;
 };
 
 const clip = (value, max) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -60,19 +75,24 @@ export const googleNewsUrl = (query, edition = "US") => {
   return `${GOOGLE_NEWS_SEARCH_URL}?${params}`;
 };
 
-export const buildNewsQueries = ({ topics, company, area, region, source = findNewsTickerSource("") }) => {
+// One entry per topic, with one search URL per allowed outlet. A single site: term keeps Google News
+// matching the topic words; a grouped (site:a OR site:b) filter does not, and a search with no site:
+// term returns ~100 long-tail results that rarely include the allowed outlets.
+// areaPlace: the typed area as a place name (the geocoded state or province), used for weather news.
+export const buildNewsQueries = ({ topics, company, area, areaPlace, region, source = findNewsTickerSource("") }) => {
   const edition = region.edition || "US";
   // A region without its own edition is searched in the US edition with its name in the query.
-  const place = area || (region.edition || region.id === "world" ? "" : region.label);
+  const place = areaPlace || area || (region.edition || region.id === "world" ? "" : region.label);
   const quotedPlace = place ? ` "${place.replace(/"/g, "")}"` : "";
+  const query = (topic, site) => {
+    const on = ` site:${site}`;
+    if (topic === "company") return `"${company}"${on} when:7d`;
+    if (topic === "weather") return `(weather OR forecast OR storm)${quotedPlace}${on} when:2d`;
+    return TOPIC_QUERIES[topic].replace(/ when:/, `${on} when:`);
+  };
   return topics.map((topic) => {
-    const filter = newsSourceFilter(source, topic);
-    const outlets = filter ? ` ${filter}` : "";
-    if (topic === "company") return { topic, url: googleNewsUrl(`"${company}"${outlets} when:7d`, edition) };
-    if (topic === "weather") {
-      return { topic, url: googleNewsUrl(`(weather OR forecast OR storm)${quotedPlace}${outlets} when:1d`, edition) };
-    }
-    return { topic, url: googleNewsUrl(TOPIC_QUERIES[topic].replace(/ when:/, `${outlets} when:`), edition) };
+    const allowedSites = newsSourceSites(source, topic);
+    return { topic, urls: allowedSites.map((site) => googleNewsUrl(query(topic, site), edition)), allowedSites };
   });
 };
 
@@ -110,6 +130,7 @@ export const parseNewsRss = (xml, topic) => {
   const seen = new Set();
   return items.map((item) => {
     const source = tagText(item, "source");
+    const publisherUrl = item.match(/<source\s[^>]*url="([^"]*)"/i)?.[1] || "";
     let title = tagText(item, "title");
     if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3)).trim();
     const published = Date.parse(tagText(item, "pubDate"));
@@ -119,14 +140,31 @@ export const parseNewsRss = (xml, topic) => {
       source: clip(source, 80),
       link: safeLink(tagText(item, "link")),
       publishedAt: Number.isFinite(published) ? new Date(published).toISOString() : null,
+      publisherUrl: decodeXmlText(publisherUrl),
     };
   }).filter((entry) => {
     const key = entry.text.toLowerCase();
     if (!entry.text || seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
-    .slice(0, MAX_HEADLINES_PER_TOPIC);
+  }).sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")));
+};
+
+// Keep headlines from the allowed outlets only (the site: search can still return syndicated copies),
+// without repeats, newest first, up to 8, and drop the publisher URL.
+export const pickAllowedHeadlines = (items, allowedSites, { topic, company } = {}) => {
+  const seen = new Set();
+  return (items || [])
+    .filter((item) => {
+      const key = item.text.toLowerCase();
+      if (seen.has(key) || !isAllowedPublisher(item.publisherUrl, allowedSites)) return false;
+      if (topic && !headlineMatchesTopic(item.text, topic, company)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
+    .slice(0, MAX_HEADLINES_PER_TOPIC)
+    .map(({ publisherUrl, ...item }) => item);
 };
 
 // WMO weather interpretation codes, as Open-Meteo reports them.
@@ -220,15 +258,19 @@ export const createNewsTickerFeed = ({ fetchImpl = globalThis.fetch, now = () =>
     return accept.includes("json") ? response.json() : response.text();
   };
 
-  const loadHeadlines = ({ topic, url }) =>
-    cached(url, NEWS_TTL_MS, async () => parseNewsRss(await fetchUpstream(url, "application/rss+xml, application/xml"), topic))
-      .then((items) => items || []);
+  // The cache holds every parsed item for a URL; the outlet filter runs per request.
+  const loadFeed = (url, topic) =>
+    cached(url, NEWS_TTL_MS, async () => parseNewsRss(await fetchUpstream(url, "application/rss+xml, application/xml"), topic));
+  const loadHeadlines = async ({ topic, urls, allowedSites }, company) => {
+    const items = (await Promise.all(urls.map((url) => loadFeed(url, topic)))).flatMap((list) => list || []);
+    return pickAllowedHeadlines(items, allowedSites, { topic, company });
+  };
 
   const geocode = (area) => cached(openMeteoGeocodeUrl(area), GEOCODE_TTL_MS, async () => {
     const place = (await fetchUpstream(openMeteoGeocodeUrl(area), "application/json"))?.results?.[0];
     if (!place || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) return null;
     const name = [place.name, place.admin1 && place.admin1 !== place.name ? place.admin1 : ""].filter(Boolean).join(", ");
-    return { name, latitude: place.latitude, longitude: place.longitude };
+    return { name, state: place.admin1 || "", latitude: place.latitude, longitude: place.longitude };
   });
 
   const loadConditions = async ({ area, region, unit }) => {
@@ -242,12 +284,19 @@ export const createNewsTickerFeed = ({ fetchImpl = globalThis.fetch, now = () =>
   const getItems = async (query) => {
     const request = sanitizeNewsTickerRequest(query);
     if (!request.topics.length) return { items: [], region: request.region.id, fetchedAt: null };
+    // A typed area may be a postcode, which finds no news: search weather news by its state or province.
+    const local = request.area && request.topics.includes("weather") ? await geocode(request.area) : null;
+    const queries = buildNewsQueries({ ...request, areaPlace: local?.state || local?.name || "" });
     const [conditions, ...headlineGroups] = await Promise.all([
       request.topics.includes("weather") ? loadConditions(request) : Promise.resolve([]),
-      ...buildNewsQueries(request).map(loadHeadlines),
+      ...queries.map((entry) => loadHeadlines(entry, request.company)),
     ]);
+    // Conditions lead the weather group rather than the whole ticker, so it opens on a headline and
+    // weather takes its turn with the other topics.
+    const groups = queries.map(({ topic }, i) =>
+      (topic === "weather" ? [...conditions, ...headlineGroups[i]] : headlineGroups[i]));
     return {
-      items: [...conditions, ...interleaveByTopic(headlineGroups)],
+      items: interleaveByTopic(groups),
       region: request.region.id,
       fetchedAt: new Date(now()).toISOString(),
     };

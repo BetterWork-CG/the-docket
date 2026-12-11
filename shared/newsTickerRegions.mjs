@@ -79,7 +79,9 @@ export const NEWS_TICKER_TOPIC_IDS = NEWS_TICKER_TOPICS.map((topic) => topic.id)
 export const MAX_COMPANY_NAME_LENGTH = 80;
 export const MAX_LOCAL_AREA_LENGTH = 80;
 
-// Which outlets headlines may come from, applied as Google News site: filters. "Trusted" (the default)
+// Which outlets headlines may come from. Each list is checked against every headline's publisher (the
+// RSS <source url>), not put in the search as site: terms: once a Google News query contains site:
+// terms it stops matching the topic words, so the results were off-topic. "Trusted" (the default)
 // is a fixed allowlist chosen for factual reliability, not politics: wire services and outlets that
 // independent raters (Ad Fontes Media, Media Bias/Fact Check) score as high-factual with a minimal or
 // center bias, plus established trade press for telecom and AI. No filter can promise zero errors.
@@ -103,10 +105,17 @@ export const findNewsTickerSource = (id) =>
   NEWS_TICKER_SOURCES.find((source) => source.id === id)
   || NEWS_TICKER_SOURCES.find((source) => source.id === DEFAULT_NEWS_TICKER_SOURCE);
 
-// The site: filter for one topic, e.g. "(site:apnews.com OR site:reuters.com)".
-export const newsSourceFilter = (source, topic) => {
-  const sites = [...source.sites, ...(source.topicSites?.[topic] || [])];
-  if (!sites.length) return "";
-  const terms = sites.map((site) => `site:${site}`);
-  return terms.length === 1 ? terms[0] : `(${terms.join(" OR ")})`;
+// The outlets allowed for one topic: the source's general list plus any trade press for that topic.
+export const newsSourceSites = (source, topic) => [...source.sites, ...(source.topicSites?.[topic] || [])];
+
+// True when a publisher URL's host is one of the sites or a subdomain of one (www.reuters.com is
+// reuters.com; notreuters.com and reuters.com.example.net are not).
+export const isAllowedPublisher = (publisherUrl, sites) => {
+  let host;
+  try {
+    host = new URL(publisherUrl).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return Boolean(host) && sites.some((site) => host === site || host.endsWith(`.${site}`));
 };

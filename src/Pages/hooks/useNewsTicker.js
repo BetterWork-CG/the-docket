@@ -50,8 +50,8 @@ export const useNewsTicker = (enabled, { newsTopics, newsCompany, newsRegion, ne
         sources: newsSources,
       });
       const next = (Array.isArray(data?.items) ? data.items : []).filter((item) => item?.text);
+      // Keep the position on refresh; the index wraps if the list got shorter.
       setItems(next);
-      setIndex(0);
       setStatus(next.length ? "ready" : "empty");
     } catch {
       // API server unreachable: keep what we have.

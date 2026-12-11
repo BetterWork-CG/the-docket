@@ -8,6 +8,8 @@ import {
   describeWeatherCode,
   interleaveByTopic,
   parseNewsRss,
+  pickAllowedHeadlines,
+  headlineMatchesTopic,
   pickWeatherLines,
   sanitizeNewsTickerRequest,
   GOOGLE_NEWS_SEARCH_URL,
@@ -15,12 +17,12 @@ import {
   OPEN_METEO_GEOCODING_URL,
 } from "../server/lib/newsTickerFeed.mjs";
 import { registerNewsTickerRoutes } from "../server/routes/newsTickerRoutes.mjs";
-import { NEWS_TICKER_REGIONS, findNewsTickerRegion } from "../shared/newsTickerRegions.mjs";
+import { NEWS_TICKER_REGIONS, findNewsTickerRegion, isAllowedPublisher } from "../shared/newsTickerRegions.mjs";
 import { sanitizeHeaderPreferences } from "../src/Pages/hooks/useWorkWeekHeaderPreferences.js";
 
-const rssItem = ({ title, source = "Example News", link = "https://news.google.com/rss/articles/abc", date = "Wed, 09 Dec 2026 12:00:00 GMT" }) =>
+const rssItem = ({ title, source = "Reuters", publisher = "https://www.reuters.com", link = "https://news.google.com/rss/articles/abc", date = "Wed, 09 Dec 2026 12:00:00 GMT" }) =>
   `<item><title>${title} - ${source}</title><link>${link}</link><pubDate>${date}</pubDate>`
-  + `<source url="https://example.com">${source}</source></item>`;
+  + `<source url="${publisher}">${source}</source></item>`;
 const rss = (...items) => `<?xml version="1.0"?><rss><channel><title>feed</title>${items.join("")}</channel></rss>`;
 const textResponse = (body, status = 200) => ({ ok: status < 400, status, text: async () => body, json: async () => JSON.parse(body) });
 const jsonResponse = (data, status = 200) => ({ ok: status < 400, status, json: async () => data, text: async () => JSON.stringify(data) });
@@ -49,40 +51,84 @@ describe("news ticker request", () => {
   it("searches Google News in the region's edition, or the US edition with the region named", () => {
     const uk = buildNewsQueries(sanitizeNewsTickerRequest({ topics: "company,telecom,weather", company: "Acme", region: "gb" }));
     assert.deepEqual(uk.map((query) => query.topic), ["company", "telecom", "weather"]);
-    for (const { url } of uk) {
+    for (const url of uk.flatMap(({ urls }) => urls)) {
       assert.ok(url.startsWith(GOOGLE_NEWS_SEARCH_URL));
       assert.equal(new URL(url).searchParams.get("ceid"), "GB:en");
     }
-    assert.match(new URL(uk[0].url).searchParams.get("q"), /^"Acme"/);
-    assert.doesNotMatch(new URL(uk[2].url).searchParams.get("q"), /United Kingdom/);
+    assert.match(new URL(uk[0].urls[0]).searchParams.get("q"), /^"Acme"/);
+    assert.doesNotMatch(new URL(uk[2].urls[0]).searchParams.get("q"), /United Kingdom/);
 
     const [europe] = buildNewsQueries(sanitizeNewsTickerRequest({ topics: "weather", region: "europe" }));
-    assert.equal(new URL(europe.url).searchParams.get("gl"), "US");
-    assert.match(new URL(europe.url).searchParams.get("q"), /"Europe"/);
+    assert.equal(new URL(europe.urls[0]).searchParams.get("gl"), "US");
+    assert.match(new URL(europe.urls[0]).searchParams.get("q"), /"Europe"/);
 
     const [local] = buildNewsQueries(sanitizeNewsTickerRequest({ topics: "weather", region: "us", area: "Dallas" }));
-    assert.match(new URL(local.url).searchParams.get("q"), /"Dallas"/);
+    assert.match(new URL(local.urls[0]).searchParams.get("q"), /"Dallas"/);
   });
 
-  it("defaults to trusted outlets, with trade press only for its own topic", () => {
-    const q = (query) => buildNewsQueries(sanitizeNewsTickerRequest(query)).map(({ url }) => new URL(url).searchParams.get("q"));
-    const [company, telecom, ai, weather] = q({ topics: "company,telecom,ai,weather", company: "Acme" });
-    for (const query of [company, telecom, ai, weather]) {
-      assert.match(query, /\(site:apnews\.com OR site:reuters\.com OR site:bbc\.com OR site:bloomberg\.com OR site:axios\.com/);
-      assert.match(query, /\) when:\d+d$/);
+  it("searches each topic once per allowed outlet, one site: term each, keeping the topic words", () => {
+    const q = (query) => buildNewsQueries(sanitizeNewsTickerRequest(query))
+      .map(({ topic, urls }) => [topic, urls.map((url) => new URL(url).searchParams.get("q"))]);
+    const queries = Object.fromEntries(q({ topics: "company,telecom,ai,weather", company: "Acme" }));
+    assert.equal(queries.company.length, 5);
+    assert.equal(queries.telecom.length, 8);
+    for (const list of Object.values(queries)) {
+      for (const query of list) {
+        assert.equal(query.match(/site:/g).length, 1, query);
+        assert.doesNotMatch(query, /\(site:/);
+        assert.match(query, / site:[a-z.-]+ when:\d+d$/);
+      }
     }
-    assert.match(telecom, /site:lightreading\.com/);
-    assert.doesNotMatch(telecom, /technologyreview/);
-    assert.match(ai, /site:technologyreview\.com/);
-    assert.doesNotMatch(company, /lightreading|technologyreview/);
-    assert.equal(sanitizeNewsTickerRequest({ sources: "bogus" }).source.id, "trusted");
+    assert.equal(queries.company[0], '"Acme" site:apnews.com when:7d');
+    assert.match(queries.telecom[5], /^\(telecom OR telecommunications OR 5G OR broadband .*\) site:lightreading\.com when:3d$/);
+    assert.match(queries.ai[1], /^\("artificial intelligence" OR "generative AI".*\) site:reuters\.com when:3d$/);
+    assert.equal(queries.weather[0], "(weather OR forecast OR storm) site:apnews.com when:2d");
+    const [{ urls: [localUrl] }] = buildNewsQueries({
+      ...sanitizeNewsTickerRequest({ topics: "weather", area: "80026", sources: "ap" }), areaPlace: "Colorado",
+    });
+    const local = new URL(localUrl).searchParams.get("q");
+    assert.equal(local, '(weather OR forecast OR storm) "Colorado" site:apnews.com when:2d');
   });
 
-  it("limits searches to AP, or AP + Reuters, and never searches unfiltered", () => {
-    const q = (sources) => new URL(buildNewsQueries(sanitizeNewsTickerRequest({ topics: "ai", sources }))[0].url).searchParams.get("q");
-    assert.match(q("ap"), / site:apnews\.com when:2d$/);
-    assert.match(q("wire"), / \(site:apnews\.com OR site:reuters\.com\) when:2d$/);
-    assert.match(q("all"), /site:apnews\.com OR site:reuters\.com OR site:bbc\.com/);
+  it("only keeps headlines that name their topic", () => {
+    assert.equal(headlineMatchesTopic("Verizon debuts 5G core", "telecom"), true);
+    assert.equal(headlineMatchesTopic("Stocks slip as Fed meets", "telecom"), false);
+    assert.equal(headlineMatchesTopic("Britain publishes draft AI safety standards", "ai"), true);
+    assert.equal(headlineMatchesTopic("Coach agrees to lead Michigan football", "ai"), false);
+    assert.equal(headlineMatchesTopic("Heavy rains flood tent camps", "weather"), true);
+    for (const offTopic of ["Training for a role", "Ukraine talks resume", "Police advise protester", "Man detained by ICE"]) {
+      assert.equal(headlineMatchesTopic(offTopic, "weather"), false, offTopic);
+    }
+    assert.equal(headlineMatchesTopic("Acme (ACME) shares rise", "company", "Acme"), true);
+    assert.equal(headlineMatchesTopic("Acmetronics wins bid", "company", "Acme"), false);
+    assert.equal(headlineMatchesTopic("Anything", "company", ""), false);
+  });
+
+  it("allows trusted outlets by default, with trade press only for its own topic", () => {
+    const sites = (query) => Object.fromEntries(
+      buildNewsQueries(sanitizeNewsTickerRequest(query)).map(({ topic, allowedSites }) => [topic, allowedSites]),
+    );
+    const trusted = sites({ topics: "company,telecom,ai,weather", company: "Acme" });
+    const general = ["apnews.com", "reuters.com", "bbc.com", "bloomberg.com", "axios.com"];
+    assert.deepEqual(trusted.company, general);
+    assert.deepEqual(trusted.weather, general);
+    assert.deepEqual(trusted.telecom, [...general, "lightreading.com", "fierce-network.com", "rcrwireless.com"]);
+    assert.deepEqual(trusted.ai, [...general, "technologyreview.com", "spectrum.ieee.org", "arstechnica.com"]);
+    assert.equal(sanitizeNewsTickerRequest({ sources: "bogus" }).source.id, "trusted");
+    assert.deepEqual(sites({ topics: "ai,telecom", sources: "ap" }), { telecom: ["apnews.com"], ai: ["apnews.com"] });
+    assert.deepEqual(sites({ topics: "ai", sources: "wire" }).ai, ["apnews.com", "reuters.com"]);
+    assert.equal(sites({ topics: "ai", sources: "all" }).ai.length, 8, "an unknown list falls back to trusted");
+  });
+
+  it("matches a publisher to an allowed site or its subdomain only", () => {
+    const sites = ["reuters.com", "apnews.com"];
+    assert.equal(isAllowedPublisher("https://www.reuters.com", sites), true);
+    assert.equal(isAllowedPublisher("https://REUTERS.com/world", sites), true);
+    assert.equal(isAllowedPublisher("https://apnews.com", sites), true);
+    assert.equal(isAllowedPublisher("https://notreuters.com", sites), false);
+    assert.equal(isAllowedPublisher("https://reuters.com.example.net", sites), false);
+    assert.equal(isAllowedPublisher("", sites), false);
+    assert.equal(isAllowedPublisher("not a url", sites), false);
   });
 
   it("has a city and a unit for every region", () => {
@@ -110,6 +156,23 @@ describe("news ticker parsing", () => {
     assert.equal(items[0].source, "Telecom Daily");
     assert.equal(items[0].topic, "telecom");
     assert.equal(items[1].link, "");
+    assert.equal(items[0].publisherUrl, "https://www.reuters.com");
+  });
+
+  it("keeps headlines from allowed publishers only, up to 8, without the publisher URL", () => {
+    const items = parseNewsRss(rss(
+      rssItem({ title: "Off-list story", source: "Some Blog", publisher: "https://someblog.example" }),
+      ...Array.from({ length: 10 }, (_, n) => rssItem({ title: `Wire story ${n}` })),
+      rssItem({ title: "Lookalike", source: "Not Reuters", publisher: "https://notreuters.com" }),
+    ), "ai");
+    const kept = pickAllowedHeadlines(items, ["reuters.com"]);
+    assert.equal(kept.length, 8);
+    assert.ok(kept.every((item) => item.text.startsWith("Wire story")));
+    assert.ok(kept.every((item) => !("publisherUrl" in item)));
+    assert.deepEqual(pickAllowedHeadlines(items, ["apnews.com"]), []);
+    assert.deepEqual(pickAllowedHeadlines(items, ["reuters.com"], { topic: "ai" }), [], "off-topic titles dropped");
+    const twice = parseNewsRss(rss(rssItem({ title: "AI story" })), "ai");
+    assert.equal(pickAllowedHeadlines([...twice, ...twice], ["reuters.com"], { topic: "ai" }).length, 1, "no repeats across outlets");
   });
 
   it("turns Open-Meteo results into one line per city", () => {
@@ -132,21 +195,23 @@ describe("news ticker feed", () => {
     throw new Error(`unexpected ${url}`);
   };
 
-  it("puts weather conditions first, then interleaved headlines, and caches each source", async () => {
+  it("opens on a headline, puts conditions at the head of the weather turn, and caches each source", async () => {
     const calls = [];
     const fetchImpl = makeFetch([
       [OPEN_METEO_FORECAST_URL, () => jsonResponse([forecast(10, 3, 12, 5), forecast(20, 0, 22, 15)])],
-      [GOOGLE_NEWS_SEARCH_URL, (url) => textResponse(rss(rssItem({ title: `Story for ${new URL(url).searchParams.get("q").slice(0, 8)}` })))],
+      [GOOGLE_NEWS_SEARCH_URL, (url) => textResponse(rss(rssItem({ title: `Story on ${new URL(url).searchParams.get("q").split(" site:")[0]}` })))],
     ], calls);
     let time = 1000;
     const feed = createNewsTickerFeed({ fetchImpl, now: () => time });
     const first = await feed.getItems({ topics: "ai,weather,telecom", region: "ca" });
     assert.equal(first.region, "ca");
-    assert.deepEqual(first.items.slice(0, 2).map((item) => item.topic), ["weather", "weather"]);
-    assert.match(first.items[0].text, /^Toronto: 10°C, overcast/);
-    assert.deepEqual(first.items.slice(2).map((item) => item.topic), ["telecom", "ai", "weather"]);
+    assert.deepEqual(first.items.map((item) => [item.topic, item.source]), [
+      ["telecom", "Reuters"], ["ai", "Reuters"], ["weather", "Open-Meteo"], ["weather", "Open-Meteo"], ["weather", "Reuters"],
+    ]);
+    assert.match(first.items[2].text, /^Toronto: 10°C, overcast/);
+    assert.match(first.items[3].text, /^Vancouver: 20°C, clear/);
     const callCount = calls.length;
-    assert.equal(callCount, 4);
+    assert.equal(callCount, 1 + 8 + 8 + 5, "one forecast, then one search per topic and outlet");
 
     time += 60 * 1000;
     await feed.getItems({ topics: "ai,weather,telecom", region: "ca" });
@@ -165,6 +230,8 @@ describe("news ticker feed", () => {
     const forecastUrl = new URL(calls.find((url) => url.startsWith(OPEN_METEO_FORECAST_URL)));
     assert.equal(forecastUrl.searchParams.get("latitude"), "32.78");
     assert.equal(forecastUrl.searchParams.get("temperature_unit"), "fahrenheit");
+    const newsQuery = new URL(calls.find((url) => url.startsWith(GOOGLE_NEWS_SEARCH_URL))).searchParams.get("q");
+    assert.match(newsQuery, /"Texas" site:/, "weather news searched by state, not the typed text");
   });
 
   it("keeps the last good headlines when a source fails, and backs off", async () => {
@@ -173,13 +240,13 @@ describe("news ticker feed", () => {
     const calls = [];
     const fetchImpl = makeFetch([[GOOGLE_NEWS_SEARCH_URL, () => {
       if (fail) throw new Error("offline");
-      return textResponse(rss(rssItem({ title: "Still here" })));
+      return textResponse(rss(rssItem({ title: "AI still here" })));
     }]], calls);
     const feed = createNewsTickerFeed({ fetchImpl, now: () => time });
-    assert.equal((await feed.getItems({ topics: "ai" })).items[0].text, "Still here");
+    assert.equal((await feed.getItems({ topics: "ai" })).items[0].text, "AI still here");
     fail = true;
     time += 16 * 60 * 1000;
-    assert.equal((await feed.getItems({ topics: "ai" })).items[0].text, "Still here");
+    assert.equal((await feed.getItems({ topics: "ai" })).items[0].text, "AI still here");
     const afterFailure = calls.length;
     time += 60 * 1000;
     await feed.getItems({ topics: "ai" });
