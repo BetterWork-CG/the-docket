@@ -14,21 +14,21 @@ Captured on 2026-12-10 from `pilot` (after PR 70) in headless Chrome at 1600 px 
 | `screen-flow-report.png`, `-dark` | My Flow report: suggestions call-out, KPIs, throughput, status breakdown | `src/Components/FlowReport/` |
 | `screen-flow-suggestions.png` | Suggestions tab and Suggested Docket queries | `shared/flowSuggestions.mjs`, `src/Components/FlowReport/` |
 | `screen-duplicate-check.png` | Create Issue with the Possible existing issues panel | `src/Pages/components/CreateIssueModal.jsx` |
+| `screen-week-plan.png` | Help me plan my week: a generated plan with suggested working time and the expanded score key. The plan text came from a stand-in for the AI provider that used the app's real ranked list and scores | `src/Pages/components/WeeklyPlanPanel.jsx`, `shared/workPriorityScore.mjs` |
 | `screen-combined-work.png` | Combined Open Work across two saved sites, Managed tasks | `src/Pages/CombinedOpenWork.jsx` |
 | `screen-my-tracker.png`, `-dark` | My Tracker goals with pace status, and the To-Do list | `src/Pages/MyTracker.jsx` |
 | `screen-settings.png` | Settings page overview | `src/Pages/Settings.jsx` |
 | `screen-settings-appearance.png` | Appearance: theme and color-blind-friendly colors | `src/Pages/Settings/components/AppearanceSection.jsx` |
 | `screen-settings-header.png` | Work Week header settings | `src/Pages/Settings/components/WorkWeekHeaderSection.jsx` |
 | `screen-settings-team-data.png` | Team data with **Use team DB** off | `src/Pages/Settings/components/TeamPriorityDemoSection.jsx` |
+| `screen-recovery-notice.png` | **Older browser data has an unknown Jira site** notice with **Dismiss**. Captured at 1240 px wide in a fresh browser profile seeded with unscoped (pre-site) `workWeekTasks*` keys. Dismiss hides the notice without deleting or reassigning that data | `src/utils/siteContextStore.js`, `src/AppRouter.jsx` |
 
 ## Older mockups (`mockup-*`)
 
-These were drawn before the UI refresh and still describe the behavior correctly, but the styling is older. They were kept because the screen needs an AI provider (week plan), a hard-to-reproduce state (recovery notice), or a Gantt source (plan health).
+This was drawn before the UI refresh and still describes the behavior correctly, but the styling is older. It was kept because the screen needs a Gantt source (plan health).
 
 | Visual | PNG | Source | What it explains |
 | --- | --- | --- | --- |
-| Week plan | [PNG](mockup-week-plan.png) | [SVG](mockup-week-plan.svg) | Help me plan my week: only the signed-in user's issues, ordered by suggested-order score with reasons, suggested working time, and the optional Include team priorities box. |
-| Recovery notice | [PNG](mockup-recovery-notice.png) | [SVG](mockup-recovery-notice.svg) | Dismiss acknowledges the notice without deleting or reassigning older browser data. |
 | Plan health | [PNG](mockup-gantt-plan-health.png) | rendered from `src/Components/FlowReport/GanttPlanHealth.jsx` | Gantt Plan health: on-time delivery, overdue buckets, items needing attention. |
 
 ## Refreshing the screenshots
@@ -43,8 +43,10 @@ These were drawn before the UI refresh and still describe the behavior correctly
    ```
 
 2. Seed to-dos, tracker items and presets through the local API (`/api/todos`, `/api/tracker/*`, `/api/epic-presets`), then drive Chrome with Playwright: run JQL, set a few priorities, generate the flow report, and take element screenshots. Set `.app-nav { position: static }` first so the sticky nav does not cover element shots.
-3. Themes are stored in `localStorage` (`docket.appearance.theme` = `light` | `dark` | `system`, `docket.appearance.colorblind` = `on` | `off`); reload after changing them.
-4. Use synthetic content only. Check each image at full size and at README width, and update captions and alt text when the meaning changes.
-5. Commit the images and the documentation that uses them together.
+3. For AI screens (week plan), set a dummy `ANTHROPIC_API_KEY` and have the fetch stub answer `api.anthropic.com/v1/messages` with text built only from the ranked tasks in the request. To show a full Monday–Friday plan, shift the server clock (a `Date` shim loaded with `--import`) and the browser clock (`page.clock.install`) to a Monday.
+4. For the recovery notice, open a fresh browser profile, set an unscoped legacy key such as `workWeekTasksJiraPreferences` in `localStorage`, and reload.
+5. Themes are stored in `localStorage` (`docket.appearance.theme` = `light` | `dark` | `system`, `docket.appearance.colorblind` = `on` | `off`); reload after changing them.
+6. Use synthetic content only. Check each image at full size and at README width, and update captions and alt text when the meaning changes.
+7. Commit the images and the documentation that uses them together.
 
-To edit an older mockup, change its SVG source and export a PNG with the same basename (for example `sips -s format png docs/images/mockup-week-plan.svg --out docs/images/mockup-week-plan.png` on macOS).
+The plan health image is rendered from `GanttPlanHealth.jsx`; re-render it from that component when its layout changes.

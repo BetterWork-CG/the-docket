@@ -18,8 +18,8 @@ When **Use team DB** is on, an **Include team priorities** checkbox appears. Che
 
 Click **Continue →**, then **Generate week plan**. The result is a plan for the working days left in the week (starting today) using your actual issue keys. Copy, download, **Clear report** (removes the plan text from this page only), or **Start over** to reset the questions.
 
-![Week plan with suggested order and score key](../images/mockup-week-plan.png)
-*Older documentation mockup (drawn before the UI refresh): synthetic data; simplified layout.*
+![Week plan for Monday to Friday with suggested working time, Key Risks, Recommended Focus and the score key](../images/screen-week-plan.png)
+*Synthetic data. The plan text comes from your AI provider; for this screenshot a stand-in wrote it from the app's real ranked list and scores.*
 
 **What data the plan uses**
 

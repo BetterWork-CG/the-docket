@@ -28,8 +28,8 @@ Screenshots of the current app, taken on 2026-12-10 from `pilot` with synthetic 
 ![Combined Open Work across two saved Jira sites](images/screen-combined-work.png)
 
 **Help me plan my week: your issues only, in suggested order, with a score key**
-![Week plan documentation mockup](images/mockup-week-plan.png)
-*Older documentation mockup (drawn before the UI refresh): synthetic data; simplified layout. The week plan needs an AI provider, so it was not re-captured.*
+![Week plan for Monday to Friday with suggested working time, Key Risks, Recommended Focus and the score key](images/screen-week-plan.png)
+*The plan text comes from your AI provider. For this screenshot a stand-in wrote it from the app's real ranked list and scores.*
 
 ## Light, dark and color-blind-friendly
 
@@ -63,8 +63,7 @@ Screenshots of the current app, taken on 2026-12-10 from `pilot` with synthetic 
 ![Settings Team data section with Use team DB off](images/screen-settings-team-data.png)
 
 **Older browser data: dismiss the notice while preserving the original data**
-![Recovery notice documentation mockup](images/mockup-recovery-notice.png)
-*Older documentation mockup: synthetic data; simplified layout.*
+![Older browser data notice under the nav, with its Dismiss button](images/screen-recovery-notice.png)
 
 ## Project Managers
 
