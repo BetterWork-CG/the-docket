@@ -2,6 +2,13 @@
 
 > A desktop and browser app for Jira-powered teams — daily task management, PM capacity planning, and AI-generated reports in one local workspace.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screen-task-management-dark.png">
+  <img src="docs/images/screen-task-management.png" alt="The Docket's Task Management screen: joke ticker, Mentions of me call-out, To Do list and calendar">
+</picture>
+
+*Task Management, the daily driver, shown with synthetic Jira data. It follows your GitHub light or dark theme. Every other screen, including the color-blind-friendly palette, is in the [gallery](docs/GALLERY.md).*
+
 ---
 
 ## Documentation
@@ -13,9 +20,6 @@
 | Understand or change the code | [Developer guide](docs/DEVELOPER_GUIDE.md) |
 | Run the optional team database | [Team database guide](docs/TEAM_DATABASE.md) |
 | See the screens | [Screenshots](docs/GALLERY.md) |
-
-![Task Management: joke ticker, Mentions of me call-out, To Do list and calendar](docs/images/screen-task-management.png)
-*Task Management with synthetic Jira data. Dark and color-blind-friendly versions, and every other screen, are in the [gallery](docs/GALLERY.md).*
 
 ---
 
