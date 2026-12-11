@@ -76,7 +76,10 @@ Appears after you Run JQL and get results. Shows:
   - **Status Report** *(default)* — AI-written summary *from your perspective as the assignee*: how the project is tracking, what needs attention, next steps. Reads the scope's label and JQL to frame the report correctly — a closed-work scope gets a completed-work recap instead of being asked about "what needs attention"
   - **1:1 Prep** — talking points for discussing your work with management (direct, skip-level, or otherwise) in a weekly or biweekly 1:1: workload, consistency, completion rate, potential blockers, and items to discuss now vs. coming up. Upward-facing, not a personal daily-standup recap
   - **PWB Review** — first-person self-assessment prose for a quarterly, mid-year, or yearly PWB review (choose the period once selected)
-  - For 1:1 Prep and PWB Review, you can optionally add **your goals** and/or your **company/team goals** — the report will note where your work supports them, and honestly flag anything that seems disconnected. All three report types can reference your organization's cultural behaviors where the work genuinely demonstrates one, never as a forced checklist. Goals you enter are saved automatically (on this machine) so you don't have to retype them next time — each field shows a **Clear** button once it has text, for removing a saved value. Tick **Include My Tracker** to add your [tracked hours and goals](my-tracker.md#in-reports) for the report's period; it is off by default because it sends those records to your AI provider.
+  - For 1:1 Prep and PWB Review, tick which of your [saved goals](my-tracker.md#my-goals) to include (**Edit goals** opens the goals editor), and optionally add other goals or notes and your **company/team goals** — the report will note where your work supports them, and honestly flag anything that seems disconnected. All three report types can reference your organization's cultural behaviors where the work genuinely demonstrates one, never as a forced checklist. Goals you enter are saved automatically (on this machine) so you don't have to retype them next time — each field shows a **Clear** button once it has text, for removing a saved value. Tick **Include My Tracker** to add your [tracked hours and goals](my-tracker.md#in-reports) for the report's period; it is off by default because it sends those records to your AI provider.
+  - **What story do you want to tell?** (1:1 Prep and PWB Review): a sentence on the angle you want, such as "I'm ready for the next level" or "explain a tough quarter". The idea buttons above the box add a starting sentence. The report uses it to choose and frame evidence, never to invent any. Also choose **Length** (short, standard or detailed) and, for 1:1 Prep, whether you're **meeting with** your manager or a skip-level leader.
+  - **List evidence gaps at the end** (on by default): adds a short list, for you only, of goals or parts of your story the data doesn't support yet, with a suggestion of what to log or link. Remove it before sharing the report.
+  - Both reports now list the issues you resolved in the period (newest first, with their parent), so accomplishments are named with issue keys and dates. With saved goals, PWB Review is written goal by goal.
   - **Status hygiene check:** all three report types check whether any of your top-priority Backlog items have a Jira comment within the last 14 days — a sign real work is happening even though the status was never updated. When that happens, the report names the item and suggests updating its status, so workload snapshots and self-assessments (this one and future ones) read accurately at a glance.
 - **Writing style:** generated reports (Status Report, 1:1 Prep, PWB Review and the Metrics audience reports) follow fixed style rules: exact figures instead of "about 12", no vague verbs such as "worked on", every activity paired with its outcome or current status, no filler phrases, and no details that are not in the data. If a report reads vaguely, the data behind it is probably thin. The writing rules are adapted from the ATS jira-comment standards in the [ATS AI Toolkit](https://github.com/LumenTech-Prod/service-assurance-ip-ats-agents-specs-prompts).
 - When a report is showing, use **Clear report** in the report header to remove it from this page only (does not delete copies in **Past Reports**)
@@ -131,3 +134,28 @@ On **shared projects**, link a Task Management slot to a **Shared program** (whe
 ---
 
 [← User Guide index](../END_USER_GUIDE.md)
+
+## Today's meetings
+
+**📅 Today's meetings** appears once you import a calendar on [My Tracker](my-tracker.md#calendar). It lists today's meetings with their times, marks the one happening **Now** and the **Next** one, and refreshes every minute. Meetings marked as free are dimmed.
+
+## End of day
+
+**End of day**, under today's date at the top of Task Management, drafts a short update when you click **Build**:
+
+- **Done today**: issues you resolved or moved to a new status today, To-Dos you completed, and issues where you left a comment.
+- **Next**: open issues you touched today and To-Dos due by tomorrow.
+- **Blockers**: your open issues that are blocked or flagged.
+- **Meetings**: how many meetings you had and for how long, if you [imported a calendar](my-tracker.md#calendar).
+
+It's plain text with no AI. **Polish with AI** tidies it (and sends it to your AI provider), **Copy** puts it on the clipboard for Teams or email, and **Save for Week in review** keeps it so that week's [Week in review](my-tracker.md#week-in-review) includes it. Nothing is posted anywhere for you.
+
+## Updates to review
+
+Jira comments drafted for you live on each task's row in the results table. Nothing is posted until you click **Post to Jira** on an update and confirm.
+
+- **Draft update**: expand a row and click **Draft update** (next to **Attach files**). Paste what you did: a list of commits (for example from `git log --oneline`), a pull or merge request description, your notes, or a summary from an AI coding assistant. The Docket reads the issue's summary and status and drafts a short update (what changed, where it stands, what's next). Obvious secrets such as tokens and passwords are removed before the text is sent to your AI provider.
+- When updates are waiting, the row shows a small pencil badge with the count next to the issue key, and the expanded row's button reads **N updates to review**. Click either to open them.
+- Each update can be edited in place. **Save edits** keeps your changes; **Post to Jira** adds it as a comment on the issue; **Dismiss** removes it.
+- A strip above the results table lists every issue with an update waiting, including issues that aren't in your current results.
+- Updates sent by an AI tool connected to The Docket appear the same way, labeled with the tool's name, and always wait for your review. See [Connect an AI tool](connect-ai-tool.md).

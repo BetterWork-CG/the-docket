@@ -24,6 +24,7 @@ const REPORT_TYPE_LABELS = {
   work_week_project_report: "Project report",
   work_week_one_on_one: "1:1 prep",
   work_week_pwb_review: "PWB review",
+  week_in_review: "Week in review",
   week_plan: "Week plan",
   cowork_weekly_plan: "CoWork file",
   dashboard_report: "Dashboard report",
@@ -136,7 +137,10 @@ const ReportList = ({
             <Table.Row key={item.id} active={selectedId === item.id}>
               <Table.Cell>{formatTimestamp(item.createdAt)}</Table.Cell>
               <Table.Cell>{formatReportType(item)}</Table.Cell>
-              <Table.Cell>{item.label || "Untitled"}</Table.Cell>
+              <Table.Cell>
+                {item.label || "Untitled"}
+                {item.meta?.savedByUser ? <span className="report-archive-saved-badge">Saved</span> : null}
+              </Table.Cell>
               <Table.Cell collapsing>
                 <Button
                   size="mini"
@@ -184,6 +188,7 @@ const ReportArchivePanel = ({
   emptyMessage,
   coworkOnly = false,
   siteContext,
+  initialOpenId = null,
 }) => {
   const [items, setItems] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -307,6 +312,14 @@ const ReportArchivePanel = ({
       setDetailLoading(false);
     }
   }, [siteContext]);
+
+  // Deep link from "Open in Past Reports" (/reports?open=<id>): select it once the list loads.
+  const openedInitial = React.useRef(false);
+  React.useEffect(() => {
+    if (openedInitial.current || loading || !initialOpenId) return;
+    openedInitial.current = true;
+    if (items.some((item) => item.id === initialOpenId)) void handleSelect(initialOpenId);
+  }, [initialOpenId, items, loading, handleSelect]);
 
   const handleSaveToArchive = React.useCallback(
     async (item) => {
@@ -444,7 +457,7 @@ const ReportArchivePanel = ({
     }
     if (
       !window.confirm(
-        `Delete all ${items.length} report${items.length !== 1 ? "s" : ""} in this tab? This cannot be undone.`
+        `Delete all ${items.length} report${items.length !== 1 ? "s" : ""} in this tab? Reports marked Saved and Week in review notes are kept. This cannot be undone.`
       )
     ) {
       return;
@@ -631,12 +644,21 @@ const CompletedTodosPanel = () => {
 };
 
 const ReportArchive = () => {
+  // The app uses a hash router, so "Open in Past Reports" links arrive as #/reports?open=<id>.
+  const [searchParams] = React.useState(() => {
+    if (typeof window === "undefined") return new URLSearchParams();
+    const hash = String(window.location?.hash || "");
+    const query = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : String(window.location?.search || "").replace(/^\?/, "");
+    return new URLSearchParams(query);
+  });
+  const openId = Number(searchParams.get("open")) || null;
+  const openCombined = searchParams.get("scope") === "combined-work";
   const panes = [
     {
       menuItem: "Task Management",
       render: () => (
         <Tab.Pane attached={false}>
-          <ReportArchivePanel key="task-management" source="work_week" title="Task Management reports" />
+          <ReportArchivePanel key="task-management" source="work_week" title="Task Management reports" initialOpenId={openCombined ? null : openId} />
         </Tab.Pane>
       ),
     },
@@ -644,7 +666,7 @@ const ReportArchive = () => {
       menuItem: "Combined Work",
       render: () => (
         <Tab.Pane attached={false}>
-          <ReportArchivePanel key="combined-work" source="work_week" title="Combined Work reports" siteContext={COMBINED_REPORT_CONTEXT} />
+          <ReportArchivePanel key="combined-work" source="work_week" title="Combined Work reports" siteContext={COMBINED_REPORT_CONTEXT} initialOpenId={openCombined ? openId : null} />
         </Tab.Pane>
       ),
     },
@@ -698,7 +720,7 @@ const ReportArchive = () => {
         Every generated report and week plan is saved on this machine. Combined Work has its own archive. Browse previous Work Week, Dashboard,
         and ad-hoc Chat responses below. CoWork weekly plan files from the data folder appear under Files.
       </p>
-      <Tab menu={{ secondary: true, pointing: true }} panes={panes} />
+      <Tab menu={{ secondary: true, pointing: true }} panes={panes} defaultActiveIndex={openId && openCombined ? 1 : 0} />
     </Container>
   );
 };

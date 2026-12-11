@@ -1,5 +1,15 @@
 import { getRequestOperationContext } from "../lib/jiraRouteContext.mjs";
-import { buildTrackerReportContext } from "../lib/personalTracker.mjs";
+import { registerReviewRoutes } from "./reviewRoutes.mjs";
+import { registerTaskUpdateRoutes } from "./taskUpdateRoutes.mjs";
+import { buildTrackerReportContext, getTrackerSummary, localToday } from "../lib/personalTracker.mjs";
+import {
+  formatGoalsForReport,
+  formatProfileForReport,
+  getProfile,
+  selectGoalsForReport,
+} from "../lib/personalGoals.mjs";
+import { formatPraiseText, listPraise } from "../lib/personalPraise.mjs";
+import { reportWindow } from "../../shared/trackerText.mjs";
 // Dashboard AI reports from the latest stored snapshot + configured LLM.
 
 import {
@@ -11,6 +21,7 @@ import {
 import { AI_PATH_LOCAL, AI_PATH_MANAGED, getHostAiMode, isManagedAiReady, resolveAiPath } from "../lib/aiPath.mjs";
 import { loadWeeklyDigestFromDb } from "../lib/weeklyDigest.mjs";
 import { fetchLatestCommentTextBulk } from "../lib/jiraCommentText.mjs";
+import { collectReviewEvidence, formatReviewEvidence, MY_WORK_FOCUS_INSTRUCTION, PRAISE_FOCUS_INSTRUCTION } from "../lib/reviewEvidence.mjs";
 import {
   insertGeneratedReport,
   findLatestGeneratedReport,
@@ -18,6 +29,9 @@ import {
   listGeneratedReports,
   deleteGeneratedReportById,
   deleteGeneratedReportsBySource,
+  updateGeneratedReport,
+  REPORT_CONTENT_MAX,
+  REPORT_LABEL_MAX,
   REPORT_SOURCES,
 } from "../lib/reportArchive.mjs";
 import {
@@ -38,6 +52,15 @@ import {
   isValidPwbPeriod,
   AUDIENCE_CONFIGS,
   STRENGTHS_GROWTH_INSTRUCTION,
+  STORY_MAX,
+  buildReportShapeSection,
+  CITE_EVIDENCE_RULE,
+  normalizeOneOnOneAudience,
+  normalizePwbAudience,
+  CLARIFY_INSTRUCTION,
+  formatClarificationAnswers,
+  normalizeReportTone,
+  normalizeReportLength,
   REPORT_WRITING_STYLE_RULES,
 } from "../lib/aiInstructions.mjs";
 import { computeOverallRollup, normalizePastDueLookbackYears } from "../../shared/dashboardMetrics.mjs";
@@ -47,6 +70,7 @@ import { fetchJiraMyself } from "../lib/jiraSearchHelpers.mjs";
 import { FLOW_NARRATIVE_SYSTEM_PROMPT, buildFlowJql, fetchFlowIssues, resolveFlowScope, resolveFlowWindow } from "../lib/flowReport.mjs";
 import { GANTT_REPORT_TYPE, buildGanttPlanHealthMarkdown, isGanttPlanHealthData } from "../../shared/ganttPlanHealth.mjs";
 import { FLOW_REPORT_TYPE, buildFlowNarrativeContext, buildFlowReportMarkdown, computeFlowReport, isFlowReportData } from "../../shared/flowMetrics.mjs";
+import { hasCalendars, listEvents, meetingsOnly } from "../lib/personalCalendar.mjs";
 import { buildWeekPlanContext } from "../lib/weekPlanContext.mjs";
 
 const log = createLogger("report");
@@ -265,7 +289,10 @@ const createStatements = (db) => ({
   ),
 });
 
-export const registerReportRoutes = (app, { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport }) => {
+export const registerReportRoutes = (app, reportContext = {}) => {
+  const { withSiteOperation = (handler) => handler, getDb, getPersonalDb, dataDir, jiraRequest, getCredentials, getSiteContext, ensureEnvOrRespond = () => true, completeNarrative = callLLMForReport } = reportContext;
+  registerReviewRoutes(app, { ...reportContext, withSiteOperation, completeNarrative });
+  registerTaskUpdateRoutes(app, { ...reportContext, withSiteOperation, completeNarrative });
   // ─── Flow report: how a person's assigned work moves (throughput, lead/cycle time, aging) ─────
   app.post("/api/reports/flow", withSiteOperation(async (req, res) => {
     if (!ensureEnvOrRespond(res)) return;
@@ -640,6 +667,14 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     const userGoals = String(req.body?.userGoals || "").trim();
     const companyGoals = String(req.body?.companyGoals || "").trim();
     const includeStrengthsGrowth = Boolean(req.body?.includeStrengthsGrowth);
+    const story = String(req.body?.story || "").trim().slice(0, STORY_MAX);
+    const reportLength = normalizeReportLength(req.body?.reportLength);
+    const audience = careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE ? normalizeOneOnOneAudience(req.body?.audience) : undefined;
+    const pwbAudience = careerReportType === CAREER_REPORT_TYPES.PWB ? normalizePwbAudience(req.body?.pwbAudience) : undefined;
+    const tone = careerReportType ? normalizeReportTone(req.body?.tone) : undefined;
+    const includeEvidenceGaps = Boolean(careerReportType && req.body?.includeEvidenceGaps === true);
+    const askQuestions = Boolean(careerReportType && req.body?.askQuestions === true);
+    const clarifications = careerReportType ? formatClarificationAnswers(req.body?.clarifications) : null;
 
     if (careerReportType === CAREER_REPORT_TYPES.PWB && !isValidPwbPeriod(req.body?.pwbPeriod)) {
       return res.status(400).json({ error: "A valid PWB review period (quarterly, mid_year, or yearly) is required." });
@@ -647,7 +682,9 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
     const pwbPeriod = careerReportType === CAREER_REPORT_TYPES.PWB ? req.body.pwbPeriod : null;
 
     const contextLines = [
-      `## Project: ${label}`,
+      careerReportType
+        ? `## Background: report scope "${label}" (wider query data; it can include other people's work)`
+        : `## Project: ${label}`,
     ];
     if (jql) {
       contextLines.push(`- Query (JQL): ${jql}`);
@@ -711,17 +748,103 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       }
     }
 
+    const completed = Array.isArray(summary.completed) ? summary.completed.slice(0, 40) : [];
+    if (completed.length) {
+      contextLines.push("", "### Completed (resolved) issues, newest first");
+      for (const item of completed) {
+        const clip = (value, max) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+        const parent = clip(item?.parent, 160);
+        contextLines.push(`- ${clip(item?.key, 40)}: ${clip(item?.summary, 240)}${item?.type ? ` [${clip(item.type, 40)}]` : ""}${item?.resolved ? ` (resolved ${clip(item.resolved, 10)})` : ""}${parent ? ` - part of ${parent}` : ""}`);
+      }
+    }
+
     if (combined) {
       contextLines.push("", "### Saved source details (entry-local notes and planning are separate; totals deduplicate hostname/issue key)",
         JSON.stringify(summary.sources || []), "### Coverage notices", JSON.stringify(summary.notices || []));
     }
 
     const includeTracker = Boolean(careerReportType && req.body?.includeTracker === true && getPersonalDb);
+    // Saved goals are sent only when the client names which ones (the report panel's goal
+    // checkboxes); the About me profile is sent with every 1:1 Prep / PWB Review once saved.
+    let savedGoals = "";
+    let savedGoalIds;
+    let profile = "";
+    if (careerReportType && getPersonalDb) {
+      try {
+        const personalDb = getPersonalDb();
+        if (Array.isArray(req.body?.goalIds)) {
+          const goals = selectGoalsForReport(personalDb, { ids: req.body.goalIds });
+          savedGoalIds = goals.map((goal) => goal.id);
+          savedGoals = formatGoalsForReport(goals, {
+            trackerSummary: includeTracker ? getTrackerSummary(personalDb) : null,
+          });
+        }
+        profile = formatProfileForReport(getProfile(personalDb));
+      } catch (error) {
+        log.warn("Skipped saved goals / profile", errorMessage(error));
+      }
+    }
     if (includeTracker) {
       try {
         contextLines.push("", buildTrackerReportContext(getPersonalDb(), { reportType: careerReportType, pwbPeriod }));
       } catch (error) {
         log.warn("Skipped personal tracking section", errorMessage(error));
+      }
+    }
+    // Quick log praise is the person's own evidence of impact, so it is included by default for
+    // personal reports (separately from tracked hours and time off, which stay opt-in).
+    const includePraise = Boolean(careerReportType && getPersonalDb
+      && (req.body?.includePraise === true || (req.body?.includePraise === undefined && includeTracker)));
+    let praiseCount = 0;
+    if (includePraise) {
+      try {
+        const praiseWindow = reportWindow(careerReportType, pwbPeriod, localToday());
+        const praise = listPraise(getPersonalDb(), praiseWindow);
+        praiseCount = praise.length;
+        contextLines.push("", formatPraiseText(praise, praiseWindow));
+      } catch (error) {
+        log.warn("Skipped praise section", errorMessage(error));
+      }
+    }
+
+    // The person's own Jira work in the report window (assigned to them or updated by them,
+    // with their own comments). It goes first so the report is about them, not the query.
+    const includeMyWork = Boolean(careerReportType && !combined && req.body?.includeMyWork !== false);
+    let myWorkCounts;
+    if (includeMyWork) {
+      try {
+        const operation = getRequestOperationContext(req, reportContext);
+        const me = typeof operation.resolveCurrentJiraUser === "function" ? await operation.resolveCurrentJiraUser() : null;
+        const evidenceWindow = reportWindow(careerReportType, pwbPeriod, localToday());
+        const evidence = await collectReviewEvidence({
+          ...evidenceWindow,
+          accountId: String(me?.accountId || ""),
+          runJiraSearchRequest: (searchJql, paging) => operation.runJiraSearchRequest({ jql: searchJql, ...paging }),
+          jiraRequest: operation.jiraRequest || jiraRequest,
+        });
+        myWorkCounts = { resolved: evidence.resolved.length, active: evidence.active.length, contributed: evidence.contributed.length };
+        contextLines.unshift(formatReviewEvidence(evidence), "");
+      } catch (error) {
+        log.warn("Skipped my own Jira work section", errorMessage(error));
+      }
+    }
+
+    // Saved Week in review notes inside the report window keep earlier work visible even when
+    // a live JQL no longer returns it.
+    const includeSavedWeeks = Boolean(careerReportType && req.body?.includeSavedWeeks === true);
+    let savedWeekCount = 0;
+    if (includeSavedWeeks) {
+      try {
+        const weekWindow = reportWindow(careerReportType, pwbPeriod, localToday());
+        const weeks = db.prepare(`SELECT content, json_extract(meta_json, '$.weekStart') AS week_start FROM generated_reports
+          WHERE report_type = 'week_in_review' AND json_extract(meta_json, '$.weekEnd') >= ? AND json_extract(meta_json, '$.weekStart') <= ?
+          ORDER BY week_start ASC LIMIT 53`).all(weekWindow.from, weekWindow.to);
+        savedWeekCount = weeks.length;
+        contextLines.push("", `## Saved weekly reviews (${weekWindow.from} to ${weekWindow.to})`);
+        if (!weeks.length) contextLines.push("None saved in this period.");
+        for (const week of weeks) contextLines.push("", String(week.content || "").slice(0, 6000));
+      } catch (error) {
+        log.warn("Skipped saved weekly reviews", errorMessage(error));
       }
     }
 
@@ -732,12 +855,12 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       reportQueryScope: req.body?.reportQueryScope, coverage: summary.notices || [], timestamp: new Date().toISOString(),
     } : {}) };
     if (careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE) {
-      systemPromptBase = buildOneOnOneSystemPrompt({ label, userGoals, companyGoals });
+      systemPromptBase = buildOneOnOneSystemPrompt({ label, userGoals, companyGoals, savedGoals, profile });
       archiveReportType = "work_week_one_on_one";
       archiveMeta.userGoals = userGoals || undefined;
       archiveMeta.companyGoals = companyGoals || undefined;
     } else if (careerReportType === CAREER_REPORT_TYPES.PWB) {
-      systemPromptBase = buildPwbSystemPrompt({ label, period: pwbPeriod, userGoals, companyGoals });
+      systemPromptBase = buildPwbSystemPrompt({ label, period: pwbPeriod, userGoals, companyGoals, savedGoals, profile });
       archiveReportType = "work_week_pwb_review";
       archiveMeta.pwbPeriod = pwbPeriod;
       archiveMeta.userGoals = userGoals || undefined;
@@ -749,6 +872,30 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       systemPromptBase,
       "Base your report ONLY on the data provided. Do not invent metrics or names.",
     ];
+    const shapeSection = buildReportShapeSection({ story, length: reportLength, audience, pwbAudience, tone, evidenceGaps: includeEvidenceGaps });
+    if (shapeSection) systemParts.push(shapeSection);
+    if (careerReportType) systemParts.push(CITE_EVIDENCE_RULE);
+    if (clarifications) {
+      contextLines.unshift(clarifications.context, "");
+      systemParts.push(clarifications.instruction);
+      archiveMeta.clarificationCount = clarifications.count;
+    }
+    if (askQuestions) {
+      systemParts.push(CLARIFY_INSTRUCTION);
+      archiveMeta.askQuestions = true;
+    }
+    if (story) archiveMeta.story = story;
+    if (reportLength !== "standard") archiveMeta.reportLength = reportLength;
+    if (audience && audience !== "manager") archiveMeta.audience = audience;
+    if (pwbAudience && pwbAudience !== "manager") archiveMeta.pwbAudience = pwbAudience;
+    if (tone && tone !== "professional") archiveMeta.tone = tone;
+    if (includeEvidenceGaps) archiveMeta.includeEvidenceGaps = true;
+    if (includeSavedWeeks) {
+      archiveMeta.savedWeekCount = savedWeekCount;
+      systemParts.push("The context includes the person's saved weekly reviews for the period. Treat them as their own record of work: use them for accomplishments from earlier in the period, and prefer their issue keys and dates over vague summaries. Do not double count work that appears both there and in the live Jira data.");
+    }
+    if (savedGoalIds?.length) archiveMeta.goalIds = savedGoalIds;
+    if (profile) archiveMeta.includeProfile = true;
     if (includeStrengthsGrowth) {
       systemParts.push(STRENGTHS_GROWTH_INSTRUCTION);
       archiveMeta.includeStrengthsGrowth = true;
@@ -757,13 +904,27 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
       systemParts.push("The context includes a Personal tracking section with the user's own records (such as training and time off) and their goals. Summarize progress toward those goals briefly and factually; do not speculate about reasons for time off.");
       archiveMeta.includeTracker = true;
     }
+    if (includePraise) {
+      systemParts.push(PRAISE_FOCUS_INSTRUCTION);
+      archiveMeta.includePraise = true;
+      archiveMeta.praiseCount = praiseCount;
+    }
+    if (myWorkCounts) {
+      systemParts.push(careerReportType === CAREER_REPORT_TYPES.PWB
+        ? MY_WORK_FOCUS_INSTRUCTION
+        : "The context has a \"My own Jira work\" section. Use it for what I completed and moved forward (with issue keys); keep workload and completion numbers from the background query data, and do not present other people's issues as mine.");
+      archiveMeta.myWork = myWorkCounts;
+    }
     if (customInstructions) systemParts.push(`\nAdditional instructions:\n${customInstructions}`);
     try {
       const report = await callLLMForReport({ systemPrompt: systemParts.join("\n\n"), context: contextLines.join("\n"), label, aiPath: req.body?.aiPath });
+      const pwbPeriodName = { quarterly: "Quarterly", mid_year: "Mid-Year", yearly: "Yearly" }[pwbPeriod] || "Quarterly";
+      const archiveLabel = careerReportType === CAREER_REPORT_TYPES.PWB ? `${pwbPeriodName} PWB Review (draft) - ${label}`
+        : careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE ? `1:1 Prep (draft) - ${label}` : label;
       const archiveId = insertGeneratedReport(db, {
         source: REPORT_SOURCES.WORK_WEEK,
         reportType: archiveReportType,
-        label,
+        label: archiveLabel.slice(0, 200),
         content: report,
         createdAt: getClientArchiveTimestamp(req),
         meta: { ...archiveMeta, ...getClientArchiveMeta(req) },
@@ -852,7 +1013,16 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
 
     if (projects.length === 0) return res.status(400).json({ error: "No project data provided." });
 
-    const context = buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext });
+    let meetingsForDays = null;
+    try {
+      const personal = getPersonalDb?.();
+      if (personal && hasCalendars(personal)) {
+        meetingsForDays = (date) => meetingsOnly(listEvents(personal, { from: date, to: date }));
+      }
+    } catch (error) {
+      log.warn("week plan: could not read the imported calendar", errorMessage(error));
+    }
+    const context = buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext, meetingsForDays });
 
     const systemPrompt = buildWeekPlanSystemPrompt({ focusStyle, capacityHours, customInstructions });
 
@@ -1034,6 +1204,39 @@ export const registerReportRoutes = (app, { withSiteOperation = (handler) => han
         error: "Failed to load archived report",
         message: error instanceof Error ? error.message : "Unknown error",
       });
+    }
+  }));
+
+  // "Save report": rename, keep edits, and mark a generated report as saved by the user.
+  app.patch("/api/reports/archive/:id", withSiteOperation((req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id) || id <= 0) {
+      return res.status(400).json({ error: "Invalid report id" });
+    }
+    const body = req.body || {};
+    const update = {};
+    if (body.label !== undefined) {
+      const label = String(body.label || "").trim();
+      if (!label) return res.status(400).json({ error: "Give the report a name." });
+      if (label.length > REPORT_LABEL_MAX) return res.status(400).json({ error: `Keep the name to ${REPORT_LABEL_MAX} characters or fewer.` });
+      update.label = label;
+    }
+    if (body.content !== undefined) {
+      const content = String(body.content || "").trim();
+      if (!content) return res.status(400).json({ error: "The report is empty." });
+      if (content.length > REPORT_CONTENT_MAX) return res.status(400).json({ error: "The report is too long to save." });
+      update.content = content;
+    }
+    if (body.saved !== undefined) update.saved = body.saved === true;
+    if (!Object.keys(update).length) return res.status(400).json({ error: "Nothing to update." });
+
+    try {
+      const item = updateGeneratedReport(getRequestOperationContext(req, { getDb }).getDb(), id, update);
+      if (!item) return res.status(404).json({ error: "Report not found" });
+      return res.json({ ok: true, item });
+    } catch (error) {
+      log.error("archive update failed", errorMessage(error));
+      return res.status(500).json({ error: "Failed to save report", message: errorMessage(error) });
     }
   }));
 

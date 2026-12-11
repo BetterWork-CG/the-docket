@@ -8,11 +8,15 @@ import { Link } from "react-router-dom";
 import { Button, Checkbox, Form } from "semantic-ui-react";
 import CollapsibleSection from "../../Components/CollapsibleSection";
 import ReportOutput from "../../Components/ReportOutput";
+import GoalsEditor from "./goals/GoalsEditor";
+import { parseReportQuestions, ReportQuestions, ReportSaveBar, SavedReviewsList } from "./review/CareerReportResult";
+import "./goals/goals.css";
 import { useApiConnection, OFFLINE_REASON } from "../../hooks/useApiConnection.jsx";
 import { useReportClipboard } from "../../hooks/useReportClipboard";
 import {
   fetchAppSettings,
   fetchChatStatus,
+  fetchGoals,
   fetchJiraSearchAll,
   fetchLatestJiraCommentsBulk,
   fetchRecentlyNotedIssueKeys,
@@ -60,6 +64,14 @@ const PWB_PERIOD_OPTIONS = [
 
 const ALL_WORK_MONTHS_OPTIONS = [3, 6, 12];
 
+const STORY_CHIPS = [
+  { label: "Ready for the next level", text: "I want to show I'm ready for the next level." },
+  { label: "Cross-team impact", text: "I want to highlight impact beyond my own team." },
+  { label: "Explain a tough stretch", text: "I want to explain a tough stretch honestly and what I did about it." },
+  { label: "Growth in a new skill", text: "I want to show growth in a new skill." },
+  { label: "Steady, reliable delivery", text: "I want to show steady, reliable delivery." },
+];
+
 const USER_GOALS_SETTINGS_KEY = "work_week_report_user_goals";
 const COMPANY_GOALS_SETTINGS_KEY = "work_week_report_company_goals";
 
@@ -74,6 +86,11 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   // Personal tracker data is site-independent, so this choice is too. Off by default because
   // ticking it sends tracked hours (including time off) to the AI provider with the report.
   const [includeTracker, setIncludeTracker] = usePersistedState("project-report-include-tracker", false);
+  // PWB Review / 1:1 Prep: build the report around my own Jira work and my Quick log praise.
+  const [includeMyWork, setIncludeMyWork] = usePersistedState("project-report-include-my-work", true);
+  const [includePraise, setIncludePraise] = usePersistedState("project-report-include-praise", true);
+  const [savedListKey, setSavedListKey] = React.useState(0);
+  const outputRef = React.useRef(null);
   const [reportScope, setReportScope] = usePersistedState("project-report-scope", "current", { siteScoped: true });
   const [allWorkMonths, setAllWorkMonths] = usePersistedState("project-report-all-work-months", 3, { siteScoped: true });
   const runKey = combined ? combinedReportRunKey(combinedSites, { reportScope, allWorkMonths, reportType, pwbPeriod }) : getWorkWeekRunKey(run);
@@ -134,6 +151,33 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
 
   const isCareerReport = reportType === "one_on_one" || reportType === "pwb";
 
+  // Saved goals (My Tracker → My goals) are site-independent. All are included unless unticked here.
+  const [savedGoals, setSavedGoals] = React.useState([]);
+  const [excludedGoalIds, setExcludedGoalIds] = usePersistedState("project-report-excluded-goal-ids", [], {
+    sanitize: (value, fallback) => (Array.isArray(value) ? value.filter(Number.isInteger) : fallback),
+  });
+  const [goalsEditorOpen, setGoalsEditorOpen] = React.useState(false);
+  const loadSavedGoals = React.useCallback(() => {
+    fetchGoals().then((items) => setSavedGoals(Array.isArray(items) ? items : [])).catch(() => setSavedGoals([]));
+  }, []);
+  React.useEffect(() => {
+    if (isCareerReport) loadSavedGoals();
+  }, [isCareerReport, loadSavedGoals]);
+  const selectedGoalIds = savedGoals.filter((goal) => !excludedGoalIds.includes(goal.id)).map((goal) => goal.id);
+  // How the person wants the career report told. Site-independent, like goals.
+  const [story, setStory] = usePersistedState("project-report-story", "");
+  const [reportLength, setReportLength] = usePersistedState("project-report-length", "standard");
+  const [audience, setAudience] = usePersistedState("project-report-audience", "manager");
+  const [pwbAudience, setPwbAudience] = usePersistedState("project-report-pwb-audience", "manager");
+  const [tone, setTone] = usePersistedState("project-report-tone", "professional");
+  // Let the AI end the draft with follow-up questions, and revise with my answers.
+  const [askQuestions, setAskQuestions] = usePersistedState("project-report-ask-questions", true);
+  const [clarifications, setClarifications] = React.useState([]);
+  const [includeEvidenceGaps, setIncludeEvidenceGaps] = usePersistedState("project-report-evidence-gaps", true);
+  const [includeSavedWeeks, setIncludeSavedWeeks] = usePersistedState("project-report-saved-weeks", true, { siteScoped: true });
+  const addStoryChip = (text) => setStory((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
+  const toggleSavedGoal = (id) => setExcludedGoalIds((prev) => (prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]));
+
   const otherRuns = React.useMemo(() => {
     if (combined) return [];
     return (jqlRuns || []).filter(
@@ -156,7 +200,23 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   const applyReport = React.useCallback((result, completedJobId = jobId) => {
     if (!result || currentJob.current !== completedJobId) return;
     setReport(result);
+    setSavedListKey((value) => value + 1);
+    // Bring the finished report into view; it sits below a long form.
+    window.requestAnimationFrame?.(() => outputRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
   }, [jobId]);
+
+  const showReport = React.useCallback((next) => {
+    setReport(next);
+    setError("");
+    saveWorkWeekProjectReport(runKey, { report: next, runLabel: next.label, jql: "" }, instanceId);
+    window.requestAnimationFrame?.(() => outputRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
+  }, [runKey, instanceId]);
+
+  const handleReportSaved = React.useCallback((next) => {
+    setReport(next);
+    saveWorkWeekProjectReport(runKey, { report: next, runLabel: next.label, jql: "" }, instanceId);
+    setSavedListKey((value) => value + 1);
+  }, [runKey, instanceId]);
 
   useAttachBackgroundJob(jobId, {
     onSuccess: applyReport,
@@ -169,7 +229,10 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
     },
   });
 
-  const handleGenerate = () => {
+  const handleGenerate = (event, answers = null) => {
+    // A fresh Generate starts over; "Revise with my answers" keeps earlier answers and adds new ones.
+    const nextClarifications = Array.isArray(answers) ? [...clarifications, ...answers].slice(-5) : [];
+    setClarifications(nextClarifications);
     setReportPending(true);
     setError("");
     setReport(null);
@@ -306,6 +369,18 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           companyGoals: isCareerReport && includeCompanyGoals ? companyGoals.trim() : undefined,
           includeStrengthsGrowth,
           includeTracker: isCareerReport && includeTracker,
+          goalIds: isCareerReport && savedGoals.length ? selectedGoalIds : undefined,
+          story: isCareerReport ? story.trim() || undefined : undefined,
+          reportLength: isCareerReport ? reportLength : undefined,
+          audience: reportType === "one_on_one" ? audience : undefined,
+          pwbAudience: reportType === "pwb" ? pwbAudience : undefined,
+          tone: isCareerReport ? tone : undefined,
+          askQuestions: isCareerReport ? askQuestions : undefined,
+          clarifications: isCareerReport && nextClarifications.length ? nextClarifications : undefined,
+          includeEvidenceGaps: isCareerReport && includeEvidenceGaps,
+          includeSavedWeeks: isCareerReport && includeSavedWeeks,
+          includeMyWork: isCareerReport ? includeMyWork : undefined,
+          includePraise: isCareerReport ? includePraise : undefined,
           combinedSources: combined ? combinedSites.map(site => ({ instanceId: site.instanceId, displayName: site.displayName, siteHost: site.siteHost, status: site.status, message: site.message, sourceContext: site.sourceContext })) : undefined,
           reportQueryScope: combined ? { reportScope, months: reportScope === "all_work" ? allWorkMonths : undefined } : undefined,
         }, { siteContext, signal });
@@ -426,8 +501,84 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
 
       {isCareerReport ? (
         <Form className="app-report-goals-form">
+          <div className="report-story">
+            <label htmlFor="report-story-text" className="report-story-label">What story do you want to tell? (optional)</label>
+            <div className="report-story-chips" role="group" aria-label="Story ideas">
+              {STORY_CHIPS.map((chip) => (
+                <button key={chip.label} type="button" className="report-story-chip" onClick={() => addStoryChip(chip.text)}>{chip.label}</button>
+              ))}
+            </div>
+            <textarea
+              id="report-story-text"
+              rows={2}
+              maxLength={1500}
+              value={story}
+              placeholder="For example: I'm ready for the next level because I led the migration end to end and mentored two new teammates."
+              onChange={(e) => setStory(e.target.value)}
+            />
+            <div className="report-story-options">
+              <label>
+                Length
+                <select value={reportLength} onChange={(e) => setReportLength(e.target.value)}>
+                  <option value="short">Short</option>
+                  <option value="standard">Standard</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+              </label>
+              {reportType === "pwb" ? (
+                <label>
+                  Written for
+                  <select value={pwbAudience} onChange={(e) => setPwbAudience(e.target.value)}>
+                    <option value="manager">My manager</option>
+                    <option value="technical">A technical reader</option>
+                    <option value="executive">An executive</option>
+                    <option value="peer">Peers and teammates</option>
+                  </select>
+                </label>
+              ) : null}
+              <label>
+                Tone
+                <select value={tone} onChange={(e) => setTone(e.target.value)}>
+                  <option value="polished">Very professional</option>
+                  <option value="professional">Professional, plain</option>
+                  <option value="conversational">Conversational</option>
+                </select>
+              </label>
+              {reportType === "one_on_one" ? (
+                <label>
+                  Meeting with
+                  <select value={audience} onChange={(e) => setAudience(e.target.value)}>
+                    <option value="manager">My manager</option>
+                    <option value="skip_level">A skip-level leader</option>
+                  </select>
+                </label>
+              ) : null}
+              <label className="report-story-check">
+                <input type="checkbox" checked={includeEvidenceGaps} onChange={(e) => setIncludeEvidenceGaps(e.target.checked)} />
+                List evidence gaps at the end (for you, not for submission)
+              </label>
+            </div>
+          </div>
+          <div className="goals-report-picker">
+            <div className="goals-report-heading">
+              <span>Your goals</span>
+              <button type="button" className="mt-link" onClick={() => setGoalsEditorOpen(true)}>
+                {savedGoals.length ? "Edit goals" : "Add your goals and success criteria"}
+              </button>
+            </div>
+            {savedGoals.length ? (
+              savedGoals.map((goal) => (
+                <label key={goal.id}>
+                  <input type="checkbox" checked={!excludedGoalIds.includes(goal.id)} onChange={() => toggleSavedGoal(goal.id)} />
+                  {goal.title}
+                </label>
+              ))
+            ) : (
+              <p className="goals-hint">Saved goals let the report show progress against each goal's criteria. They also appear on My Tracker.</p>
+            )}
+          </div>
           <Form.TextArea
-            label="Your goals (optional)"
+            label={savedGoals.length ? "Other goals or notes for this report (optional)" : "Your goals (optional)"}
             placeholder="What are you trying to grow into or accomplish? This helps the report connect your work to what you actually care about."
             value={userGoals}
             onChange={(_e, { value }) => setUserGoals(value)}
@@ -445,7 +596,36 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
             </Button>
           ) : null}
           <Checkbox
-            label="Include My Tracker (training, time off and other tracked items)"
+            label="Include my saved Week in review notes for this period"
+            checked={includeSavedWeeks}
+            onChange={(_e, { checked }) => setIncludeSavedWeeks(Boolean(checked))}
+            className="app-report-include-weeks-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
+          <Checkbox
+            label="Build it from my own Jira work: what I completed, moved forward and commented on in this period (recommended)"
+            checked={includeMyWork}
+            disabled={combined}
+            onChange={(_e, { checked }) => setIncludeMyWork(Boolean(checked))}
+            className="app-report-include-my-work-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
+          <Checkbox
+            label="Let the AI ask me follow-up questions where the data is thin, then revise with my answers"
+            checked={askQuestions}
+            onChange={(_e, { checked }) => setAskQuestions(Boolean(checked))}
+            className="app-report-ask-questions-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
+          <Checkbox
+            label="Include my Quick log wins and praise (emails, chats, feedback, awards)"
+            checked={includePraise}
+            onChange={(_e, { checked }) => setIncludePraise(Boolean(checked))}
+            className="app-report-include-praise-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
+          <Checkbox
+            label="Include My Tracker hours (training, time off and other tracked items)"
             checked={includeTracker}
             onChange={(_e, { checked }) => setIncludeTracker(Boolean(checked))}
             className="app-report-include-tracker-toggle"
@@ -482,6 +662,15 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           <p className="app-report-goals-hint">
             Goals you enter here are saved automatically so you don't have to retype them next time — use Clear to remove a saved value.
           </p>
+          <GoalsEditor
+            open={goalsEditorOpen}
+            onClose={() => setGoalsEditorOpen(false)}
+            onSaved={({ imported } = {}) => {
+              loadSavedGoals();
+              if (imported) handleClearSavedUserGoals();
+            }}
+            importText={userGoals}
+          />
         </Form>
       ) : null}
 
@@ -496,13 +685,48 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
         ) : null}
       </div>
       {error ? <p className="ww-jira-status ww-jira-error">{error}</p> : null}
-      <ReportOutput
-        report={report}
-        copied={copied}
-        onCopy={handleCopy}
-        onDownload={handleDownload}
-        onClear={report ? handleClearReport : undefined}
-      />
+      {loading && isCareerReport ? (
+        <p className="career-report-pending" role="status">
+          Writing your {reportType === "pwb" ? "PWB review" : "1:1 prep"} from your Jira work, goals and praise. This can take a minute.
+          You can leave this page; it is kept in Past Reports when it finishes.
+        </p>
+      ) : null}
+      <div ref={outputRef}>
+        {isCareerReport && report?.report ? (
+          <ReportSaveBar
+            report={report}
+            reportType={reportType}
+            pwbPeriod={pwbPeriod}
+            siteContext={siteContext}
+            combined={combined}
+            onSaved={handleReportSaved}
+          />
+        ) : null}
+        <ReportOutput
+          report={report}
+          copied={copied}
+          onCopy={handleCopy}
+          onDownload={handleDownload}
+          onClear={report ? handleClearReport : undefined}
+        />
+      </div>
+      {isCareerReport && report?.report ? (
+        <ReportQuestions
+          questions={parseReportQuestions(report.report)}
+          disabled={loading || !online}
+          onRevise={(answers) => handleGenerate(null, answers)}
+        />
+      ) : null}
+      {isCareerReport ? (
+        <SavedReviewsList
+          reportType={reportType}
+          siteContext={siteContext}
+          combined={combined}
+          refreshKey={savedListKey}
+          activeId={report?.archiveId}
+          onOpen={showReport}
+        />
+      ) : null}
     </CollapsibleSection>
   );
 };

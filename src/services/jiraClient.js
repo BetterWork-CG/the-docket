@@ -122,7 +122,7 @@ const requestJson = async ( path, options = {} ) => {
     }
   }
   const run = () => requestJsonNow( path, { ...options, siteContext: context } );
-  const isSave = ["PUT", "PATCH", "DELETE"].includes( method ) || ( method === "POST" && path !== "/api/jira/issue-metadata/import/preview" && !/\/(search|resolve-bulk|bulk|parent-candidates|generate-description|generate|refresh|project|gantt-summary|week|test|scope-jql|run|flow|flow\/narrative)(\/all)?$/.test( path ) );
+  const isSave = ["PUT", "PATCH", "DELETE"].includes( method ) || ( method === "POST" && path !== "/api/jira/issue-metadata/import/preview" && !/\/(search|resolve-bulk|bulk|parent-candidates|generate-description|generate|refresh|project|gantt-summary|week|test|scope-jql|run|flow|flow\/narrative|draft|polish)(\/all)?$/.test( path ) );
   return isSave ? runBackgroundJob( `site-save:${method}:${path}`, {
     instanceId: context.instanceId, siteContext: context, siteSave: true, queue: true, label: "Saving Jira changes", run,
   } ) : run();
@@ -681,16 +681,88 @@ export const createTrackerEntry = ( entry ) => sendTrackerJson( "/api/tracker/en
 export const updateTrackerEntry = ( id, patch ) => sendTrackerJson( `/api/tracker/entries/${ id }`, "PUT", patch );
 export const deleteTrackerEntry = ( id ) => requestJson( `/api/tracker/entries/${ id }`, { method: "DELETE" } );
 
+export const fetchGoals = async ( { includeArchived = false } = {} ) =>
+  ( await requestJson( `/api/tracker/goals${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
+export const createGoal = ( goal ) => sendTrackerJson( "/api/tracker/goals", "POST", goal );
+export const updateGoal = ( id, patch ) => sendTrackerJson( `/api/tracker/goals/${ id }`, "PUT", patch );
+export const deleteGoal = ( id ) => requestJson( `/api/tracker/goals/${ id }`, { method: "DELETE" } );
+export const fetchProfile = () => requestJson( "/api/tracker/profile" );
+export const saveProfile = ( profile ) => sendTrackerJson( "/api/tracker/profile", "PUT", profile );
+
+// Imported calendars (.ics file or published link).
+export const fetchCalendarSources = async () => ( await requestJson( "/api/tracker/calendar/sources" ) )?.items || [];
+export const importCalendarFile = async ( file, { name = "", sourceId = null } = {} ) => {
+  const params = new URLSearchParams();
+  if ( name ) params.set( "name", name );
+  if ( sourceId ) params.set( "sourceId", String( sourceId ) );
+  return requestJson( `/api/tracker/calendar/import?${ params }`, {
+    method: "POST",
+    headers: { "Content-Type": "text/calendar" },
+    body: await file.text(),
+    timeoutMs: 60000,
+  } );
+};
+export const addCalendarLink = ( { name, url } ) => sendTrackerJson( "/api/tracker/calendar/sources", "POST", { name, url } );
+export const refreshCalendar = ( id ) => requestJson( `/api/tracker/calendar/sources/${ id }/refresh`, { method: "POST", timeoutMs: 60000 } );
+export const removeCalendar = ( id ) => requestJson( `/api/tracker/calendar/sources/${ id }`, { method: "DELETE" } );
+export const fetchCalendarEvents = async ( { from, to } ) =>
+  ( await requestJson( `/api/tracker/calendar/events?${ new URLSearchParams( { from, to } ) }` ) )?.items || [];
+export const logMeetingToTracker = ( id, { categoryId, note = "" } ) =>
+  sendTrackerJson( `/api/tracker/calendar/events/${ id }/log`, "POST", { categoryId, note } );
+
+// Settings > Connect an AI tool (The Docket MCP server).
+export const fetchMcpStatus = () => requestJson( "/api/tracker/mcp" );
+export const createMcpKey = () => requestJson( "/api/tracker/mcp/key", { method: "POST" } );
+export const revokeMcpKey = () => requestJson( "/api/tracker/mcp/key", { method: "DELETE" } );
+
+export const fetchPraiseTypes = async ( { includeArchived = false } = {} ) =>
+  ( await requestJson( `/api/tracker/praise-types${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
+export const createPraiseType = ( type ) => sendTrackerJson( "/api/tracker/praise-types", "POST", type );
+export const fetchPraise = async ( { from = "", to = "", typeId = "", goalId = "" } = {} ) => {
+  const params = new URLSearchParams();
+  if ( from ) params.set( "from", from );
+  if ( to ) params.set( "to", to );
+  if ( typeId ) params.set( "typeId", String( typeId ) );
+  if ( goalId ) params.set( "goalId", String( goalId ) );
+  const query = params.toString();
+  return ( await requestJson( `/api/tracker/praise${ query ? `?${ query }` : "" }` ) )?.items || [];
+};
+export const createPraise = ( entry ) => sendTrackerJson( "/api/tracker/praise", "POST", entry );
+export const updatePraise = ( id, patch ) => sendTrackerJson( `/api/tracker/praise/${ id }`, "PUT", patch );
+export const deletePraise = ( id ) => requestJson( `/api/tracker/praise/${ id }`, { method: "DELETE" } );
+
+export const fetchWeekInReview = ( start ) => requestJson( `/api/review/week?start=${ encodeURIComponent( start ) }` );
+export const saveWeekInReview = ( { from, markdown, polished = false } ) =>
+  postJson( "/api/review/week/save", { from, markdown, polished } );
+export const fetchEndOfDay = ( date ) => requestJson( `/api/review/day?date=${ encodeURIComponent( date ) }` );
+export const saveEndOfDay = ( { date, markdown } ) => postJson( "/api/review/day/save", { date, markdown } );
+export const polishReview = ( { kind, markdown } ) => {
+  const aiPath = getPreferredAiPath();
+  return postJson( "/api/review/polish", { kind, markdown, ...( aiPath ? { aiPath } : {} ) }, { timeoutMs: 150_000 } );
+};
+
+export const fetchTaskUpdates = async ( { status = "pending" } = {} ) =>
+  ( await requestJson( `/api/updates?status=${ encodeURIComponent( status ) }` ) )?.items || [];
+export const draftTaskUpdate = ( { issueKey, pasted } ) => {
+  const aiPath = getPreferredAiPath();
+  return postJson( "/api/updates/draft", { issueKey, pasted, ...( aiPath ? { aiPath } : {} ) }, { timeoutMs: 150_000 } );
+};
+export const editTaskUpdate = ( id, draftText ) => requestJson( `/api/updates/${ id }`, {
+  method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify( { draftText } ),
+} );
+export const dismissTaskUpdate = ( id ) => postJson( `/api/updates/${ id }/dismiss`, {} );
+export const postTaskUpdate = ( id, draftText ) => postJson( `/api/updates/${ id }/post`, { draftText } );
+
 export const fetchTrackerSummary = async ( { includeArchived = false } = {} ) =>
   ( await requestJson( `/api/tracker/summary${ includeArchived ? "?includeArchived=1" : "" }` ) )?.items || [];
 
-export const downloadTrackerExport = async ( { from, to, categoryIds } ) => {
+export const downloadTrackerExport = async ( { from, to, categoryIds, includePraise = true } ) => {
   let response;
   try {
     response = await fetch( buildApiUrl( "/api/tracker/export" ), {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
-      body: JSON.stringify( { from, to, categoryIds } ),
+      body: JSON.stringify( { from, to, categoryIds, includePraise } ),
     } );
   } catch {
     throw new Error( "Cannot reach the local API. Start it with npm run dev:api or npm run dev:all (proxy on port 8787)." );
@@ -960,6 +1032,18 @@ export const generateProjectReport = async ({
   reportQueryScope,
   includeStrengthsGrowth,
   includeTracker,
+  goalIds,
+  story,
+  reportLength,
+  audience,
+  includeEvidenceGaps,
+  includeSavedWeeks,
+  includeMyWork,
+  includePraise,
+  pwbAudience,
+  tone,
+  askQuestions,
+  clarifications,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -976,6 +1060,18 @@ export const generateProjectReport = async ({
       reportQueryScope,
       includeStrengthsGrowth,
       ...( includeTracker ? { includeTracker: true } : {} ),
+      ...( Array.isArray( goalIds ) ? { goalIds } : {} ),
+      ...( story ? { story } : {} ),
+      ...( reportLength ? { reportLength } : {} ),
+      ...( audience ? { audience } : {} ),
+      ...( pwbAudience ? { pwbAudience } : {} ),
+      ...( tone ? { tone } : {} ),
+      ...( askQuestions ? { askQuestions: true } : {} ),
+      ...( Array.isArray( clarifications ) && clarifications.length ? { clarifications } : {} ),
+      ...( includeEvidenceGaps ? { includeEvidenceGaps: true } : {} ),
+      ...( includeSavedWeeks ? { includeSavedWeeks: true } : {} ),
+      ...( typeof includeMyWork === "boolean" ? { includeMyWork } : {} ),
+      ...( typeof includePraise === "boolean" ? { includePraise } : {} ),
       ...( aiPath ? { aiPath } : {} ),
       ...getLocalTimestampPayload(),
     },
@@ -1011,6 +1107,17 @@ export const fetchArchivedReports = async ( { source, limit, siteContext } = {} 
 
 export const fetchArchivedReportById = async ( id, { siteContext } = {} ) => {
   const data = await requestJson( `/api/reports/archive/${ encodeURIComponent( id ) }`, { siteContext } );
+  return data?.item || null;
+};
+
+/** Save report: rename, keep edits and mark a generated report as saved in Past Reports. */
+export const updateArchivedReport = async ( id, { label, content, saved } = {}, { siteContext } = {} ) => {
+  const data = await requestJson( `/api/reports/archive/${ encodeURIComponent( id ) }`, {
+    siteContext,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify( { label, content, saved } ),
+  } );
   return data?.item || null;
 };
 

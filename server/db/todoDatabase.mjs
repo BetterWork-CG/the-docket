@@ -64,7 +64,91 @@ export function initTrackerSchema(db) {
     );
     CREATE INDEX IF NOT EXISTS tracker_entries_category_date ON tracker_entries (category_id, entry_date);
     CREATE TABLE IF NOT EXISTS tracker_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS personal_goals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      criteria TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT '',
+      period_start TEXT,
+      period_end TEXT,
+      archived INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS personal_goal_links (
+      goal_id INTEGER NOT NULL REFERENCES personal_goals(id) ON DELETE CASCADE,
+      link_type TEXT NOT NULL CHECK (link_type IN ('tracker_category', 'jira_issue')),
+      ref TEXT NOT NULL,
+      PRIMARY KEY (goal_id, link_type, ref)
+    );
+    CREATE TABLE IF NOT EXISTS praise_types (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      archived INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS praise_types_name_nocase ON praise_types (name COLLATE NOCASE);
+    CREATE TABLE IF NOT EXISTS praise_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      received_date TEXT NOT NULL,
+      type_id INTEGER NOT NULL REFERENCES praise_types(id),
+      from_name TEXT NOT NULL DEFAULT '',
+      text TEXT NOT NULL,
+      link TEXT NOT NULL DEFAULT '',
+      goal_id INTEGER REFERENCES personal_goals(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS praise_entries_received ON praise_entries (received_date);
+    CREATE TABLE IF NOT EXISTS calendar_sources (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('file', 'url')),
+      url TEXT NOT NULL DEFAULT '',
+      imported_at TEXT,
+      event_count INTEGER NOT NULL DEFAULT 0,
+      last_error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS calendar_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source_id INTEGER NOT NULL REFERENCES calendar_sources(id),
+      uid TEXT NOT NULL DEFAULT '',
+      title TEXT NOT NULL,
+      location TEXT NOT NULL DEFAULT '',
+      organizer TEXT NOT NULL DEFAULT '',
+      start_at TEXT NOT NULL,
+      end_at TEXT NOT NULL,
+      all_day INTEGER NOT NULL DEFAULT 0,
+      busy INTEGER NOT NULL DEFAULT 1,
+      logged_entry_id INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS calendar_events_start ON calendar_events (start_at);
+    CREATE TABLE IF NOT EXISTS mcp_activity (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      tool TEXT NOT NULL,
+      detail TEXT NOT NULL DEFAULT '',
+      ok INTEGER NOT NULL DEFAULT 1
+    );
+    CREATE TABLE IF NOT EXISTS eod_notes (
+      note_date TEXT PRIMARY KEY,
+      text TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `);
+  const praiseSeeded = db.prepare("SELECT value FROM tracker_meta WHERE key = 'seeded_praise_types'").get();
+  if (!praiseSeeded) {
+    db.transaction(() => {
+      if (db.prepare("SELECT COUNT(*) AS n FROM praise_types").get().n === 0) {
+        const insert = db.prepare("INSERT INTO praise_types (name, sort_order) VALUES (?, ?)");
+        ["Praise email", "Chat or Teams message", "Feedback", "Recognition award", "Other"].forEach((name, index) => insert.run(name, index));
+      }
+      db.prepare("INSERT INTO tracker_meta (key, value) VALUES ('seeded_praise_types', '1')").run();
+    })();
+  }
   const seeded = db.prepare("SELECT value FROM tracker_meta WHERE key = 'seeded_default_categories'").get();
   if (!seeded) {
     db.transaction(() => {
