@@ -4,33 +4,42 @@
 
 This is the main screen for managing your open work.
 
+![Task Management: joke ticker, Mentions of me, To Do list and calendar](../images/screen-task-management.png)
+*Synthetic Jira data. See the [gallery](../GALLERY.md) for the dark and color-blind-friendly versions.*
+
+From top to bottom:
+
 ```
-┌──────────────────────────────────────┐
-│  Header: jokes · date · to do       │
-├──────────────────────────────────────┤
-│  🗂️ The Docket  [collapsible]        │
-│    [Create Issue]                    │
-│    JQL inputs + Run JQL              │
-├──────────────────────────────────────┤
-│  📊 My Metrics  [collapsible]        │
-│    Per-query summary + AI report     │
-├──────────────────────────────────────┤
-│  🗓️ Help me plan my week [collapsible]│
-│    questions → plan for YOUR issues  │
-├──────────────────────────────────────┤
-│  Results table                       │
-└──────────────────────────────────────┘
+┌────────────────────────────────────────────┐
+│  Header options ▾                          │
+│  Joke ticker · due dates · Mentions of me  │
+├────────────────────────────────────────────┤
+│  Today · My Tracker line                   │
+│  To Do · calendar · Help me plan my week   │
+├────────────────────────────────────────────┤
+│  🗂️ The Docket  [collapsible]              │
+│    Create Issue · JQL slots + Run JQL      │
+├────────────────────────────────────────────┤
+│  📊 My Metrics  [collapsible]              │
+│    Per-query summary, Project Report,      │
+│    My Flow report (Report · Suggestions)   │
+├────────────────────────────────────────────┤
+│  Results table (one tab per JQL slot,      │
+│  plus Combined Open Work)                  │
+└────────────────────────────────────────────┘
 ```
 
 
 ## Header
 
-- **Header banners** (optional) — at the top of Task Management, toggle **Joke ticker** and/or **My upcoming due dates**. The joke ticker sits above the other banners and shows clean dad jokes from [icanhazdadjoke](https://icanhazdadjoke.com), with puns from [JokeAPI](https://v2.jokeapi.dev) (safe mode) as a backup. A kid-friendly filter skips any joke about gender roles, sexuality, race or nationality, religion, politics, disability, mental health, age, looks, money, swearing, bathroom humor, illness or disease, alcohol or violence, or family hardship such as abandonment, divorce, spouse jokes or dying. It falls back to a few built-in jokes when you are offline. The due-date banner lists **only your** assigned issues (matched by your Jira display name) from the latest Metrics snapshot's upcoming due-date window. Refresh Metrics after changing due-date filters or if the banner is empty when you expect tasks. Same toggles in **Settings → Task Management header**.
-- **Mentions of me** (on by default) — a call-out banner listing Jira comments and issue descriptions where someone else @-tagged you, newest first. Each row shows the issue key (opens it in Task Management), the summary, who tagged you and when, and a short snippet. The purple badge counts mentions you have not marked seen; it also shows next to the **Mentions of me** checkbox, and the banner tints purple while anything is new. Click the banner title to collapse or expand it.
+- **Header banners** (optional) — at the top of Task Management, toggle **Joke ticker** and/or **My upcoming due dates**. The joke ticker sits above the other banners and shows clean dad jokes from [icanhazdadjoke](https://icanhazdadjoke.com), with puns from [JokeAPI](https://v2.jokeapi.dev) (safe mode) as a backup. A kid-friendly filter skips any joke about gender roles, sexuality, race or nationality, religion, politics, disability, mental health, age, looks, money, swearing, bathroom humor, illness or disease, alcohol or violence, or family hardship such as abandonment, divorce, spouse jokes or dying. It falls back to a few built-in jokes when you are offline. The due-date banner lists **only your** assigned issues (matched by your Jira display name) from the latest Metrics snapshot's upcoming due-date window. Refresh Metrics after changing due-date filters or if the banner is empty when you expect tasks. Same toggles in **Settings → Work Week header**.
+- **Mentions of me** (on by default) — a call-out banner listing Jira comments and issue descriptions where someone else @-tagged you, newest first. Each row shows the issue key (opens it in Task Management), the summary, who tagged you and when, and a short snippet. The **N new** badge counts mentions you have not marked seen; the count also shows next to **Mentions of me** in **Header options**, and the banner is tinted while anything is new. Click the banner title to collapse or expand it.
   - **Seen** hides a mention; **Mark all seen** clears the list. Tick **Show seen** to bring seen items back (they show faded, with **Mark new**). A new comment that tags you on the same issue appears as new again, and so does a description that is edited.
   - It looks back **14 days** by default; change it to 7, 14, 30 or 90 days in **Settings → Work Week header**. Issues that are Done, and mentions you wrote yourself, are left out. It checks again every 15 minutes while the page is open, or press **Refresh**.
   - Seen marks are saved in the local database for the current Jira site, so each saved site keeps its own list.
-- **Edit header settings…** — the last item in the **Header options** menu opens **Settings → Work Week header** with that section expanded.
+- **Header options** — the menu at the top right of the header turns each banner on or off. Its last item, **Edit header settings…**, opens **Settings → Work Week header** with that section expanded.
+
+  ![Header options menu](../images/screen-header-options.png)
 - **Date & calendar** — shows today; useful when planning.
 - **To Do** — supports up to 15 active to-dos. Each to-do has a text field, a priority (P1–P5), a due date, and a done checkbox. Active to-dos are sorted automatically by priority then due date — changing a priority immediately re-orders the list. A **Clear completed** button appears below the list whenever any to-dos are checked done; clicking it removes all completed items at once. To-dos are saved to your local database and are never sent to Jira. Only to-dos marked to show on Task Management appear here; [My Tracker](my-tracker.md#to-dos) shows all of them and lets you choose, and a note under the list says how many are only on My Tracker.
 - **My Tracker line** — under the date, one line sums up your tracked items that have goals (for example training hours against a yearly target). Select **My Tracker** to open the page.
@@ -77,6 +86,9 @@ Appears after you Run JQL and get results. Shows:
 
 ## Results table
 
+![Results table with rows tinted by personal priority](../images/screen-results-table.png)
+*Rows collapsed with **Collapse all**. Expand a row (▸) for dates, assignee, notes and attachments.*
+
 Each row is one Jira issue. What you can do per row:
 
 | Action | How |
@@ -114,7 +126,7 @@ On **shared projects**, link a Task Management slot to a **Shared program** (whe
 
 **Closed/resolved issues are read-only** — you can read them but not edit them.
 
-**Priority colors:** rows glow warmer colors for higher priorities (P1–P3) and cooler/neutral for lower ones. P0 = no color, just unranked.
+**Priority colors:** rows glow warmer colors for higher priorities (P1–P3) and cooler/neutral for lower ones. P0 = no color, just unranked. The dark theme uses darker versions of the same colors. With **Color-blind-friendly colors** on (**Settings → Appearance**), priorities use a single orange scale from strong (P1) to pale; the P number in the dropdown always shows the exact value.
 
 ---
 

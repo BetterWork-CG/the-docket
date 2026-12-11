@@ -9,12 +9,12 @@ Two native reports that answer "how is work actually moving?" without leaving th
 | **Flow Report** | How much work is created and finished, how long it takes, and what is stuck? | **Metrics**, **Task Management → My Metrics**, **Combined Open Work** |
 | **Plan health** | Is the plan on track: on-time delivery, overdue work, moved due dates? | **Project Managers → Gantt** |
 
-All screenshots on this page are [documentation mockups with synthetic data](../images/README.md).
+Screenshots on this page use [synthetic Jira data](../images/README.md).
 
 ## Flow Report
 
-![Flow Report documentation mockup](../images/mockup-flow-report.png)
-*Documentation mockup — synthetic data.*
+![My Flow report: suggested actions, KPI tiles, throughput and status breakdown](../images/screen-flow-report.png)
+*The My Flow report in Task Management → My Metrics. The Metrics and Combined Open Work versions use the same layout.*
 
 ### Where to find it
 
@@ -28,6 +28,26 @@ All screenshots on this page are [documentation mockups with synthetic data](../
 2. *(My Metrics only)* Tick **Include work I've handed on** to count issues that were assigned to you earlier but now belong to someone else.
 3. Click **Generate**. If you change the project selection afterwards, click **Regenerate** — the report always reflects the selection that was in place when it was generated, and a warning appears if the two differ.
 4. Open **Query used** to see the exact JQL.
+
+### Suggestions tab
+
+Every Flow Report has a **Report** tab and a **Suggestions** tab. The red number on **Suggestions** counts the suggested actions, and a call-out at the top of the **Report** tab lists the first few with a **View suggestions →** button.
+
+Suggestions point at open issues where the status, the recent comments and the recorded blockers do not agree, or that may need someone else's help. They are advice only: nothing changes in Jira until you make the change yourself.
+
+| Kind | Suggested when |
+|---|---|
+| **Change status** | A comment since the last status change says the work is finished, ready for review, or started, but the status says otherwise. Also when an item has sat In Progress for 30+ days with no comments. |
+| **Escalate** | The issue is 7+ days past due, has been blocked for 14+ days, is waiting with no recorded blocker for 14+ days, or is High priority with no status change for 30+ days. The blocking issues are listed so you know whom to ask. |
+| **Add a blocker** | A comment says the work is waiting on something, or the status is Blocked, but there is no Jira flag or "is blocked by" link. |
+| **Clear a blocker** | Every issue it was blocked by is now closed, or a comment says the blocker has cleared. |
+
+- Each suggestion shows the issue key and title (a link to Jira), its status, a short **What it is** line from the description, the reason, and the comment that triggered it with its author and date.
+- **High**, **Medium** and **Low** are ordered by urgency; filter by kind with the chips at the top.
+- Only comments written since the last status change count, and phrases are matched as written ("not done yet" does not count as done), so read the comment before acting.
+- The report reads the 5 newest comments on up to 80 open issues, the "is blocked by" links, and Jira's **Flagged** field when the site has one.
+
+![Suggestions tab with suggested actions and suggested Docket queries](../images/screen-flow-suggestions.png)
 
 ### Suggested Docket queries (My Metrics only)
 
@@ -64,7 +84,7 @@ These queries are left out of the downloaded `.html` report.
 ## Plan health (Gantt)
 
 ![Plan health documentation mockup](../images/mockup-gantt-plan-health.png)
-*Documentation mockup — synthetic data.*
+*Older documentation mockup (drawn before the UI refresh): synthetic data.*
 
 Open **Project Managers → Gantt**, pick a source, and click **Plan health…** in the toolbar. The report is built from the issues already loaded on the Gantt, so there is no extra Jira search.
 

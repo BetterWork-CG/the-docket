@@ -2,6 +2,9 @@
 
 My Tracker is your personal logbook for things that are not Jira work: training hours, time off, and anything else you want to track for your own records. It also holds your full To-Do list. Everything on this page is stored only on your computer and stays the same whichever Jira site is active.
 
+![My Tracker with three tracked items and the To-Do list](../images/screen-my-tracker.png)
+*Synthetic data: Training and Mentoring are behind an even pace, Time off is within its allowance.*
+
 ## Tracking
 
 Each tracked item has its own card showing how far you are toward its goal.

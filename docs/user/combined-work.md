@@ -13,8 +13,8 @@ Source metadata must finish loading before editing. Successful rows remain visib
 
 Combined Work has one set of personal and company/team report goals across source selections. Its reports appear in **Past Reports → Combined Work**, separate from ordinary site reports and goals. It uses your existing AI provider setup.
 
-![Combined Open Work with Managed tasks and My Metrics](../images/mockup-combined-work.png)
-*Documentation mockup — synthetic data; simplified layout.*
+![Combined Open Work across two saved Jira sites, with the Combined Flow report, My Metrics and Managed tasks](../images/screen-combined-work.png)
+*Two saved sites with synthetic data. Each row names its Jira site; the coverage lines at the bottom say whether each source loaded completely.*
 
 ---
 
