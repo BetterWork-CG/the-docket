@@ -170,7 +170,8 @@ function createWindow() {
     }
   }
   const jiraHosts = getAllowedJiraHosts(navigationEnv);
-  const externalHosts = ["auth.atlassian.com", ...String(navigationEnv.DOCKET_EXTERNAL_HOSTS || "")
+  // news.google.com: news ticker headlines open in the browser.
+  const externalHosts = ["auth.atlassian.com", "news.google.com", ...String(navigationEnv.DOCKET_EXTERNAL_HOSTS || "")
     .split(",").map((host) => host.trim().toLowerCase()).filter(Boolean)];
   // Lets the Databricks panel open the workspace's token page in the user's browser.
   const databricksHost = getDatabricksHostname(navigationEnv.DATABRICKS_HOST);

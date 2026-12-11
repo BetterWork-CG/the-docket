@@ -30,6 +30,7 @@ import { registerTrackerRoutes } from "./routes/trackerRoutes.mjs";
 import { registerAttachmentRoutes } from "./routes/attachmentRoutes.mjs";
 import { registerMentionRoutes } from "./routes/mentionRoutes.mjs";
 import { registerJokeRoutes } from "./routes/jokeRoutes.mjs";
+import { registerNewsTickerRoutes } from "./routes/newsTickerRoutes.mjs";
 import { createLogger } from "./lib/logger.mjs";
 import { createJiraRouteContext } from "./lib/jiraRouteContext.mjs";
 import { createSavedSiteOperations } from "./lib/savedSiteOperations.mjs";
@@ -308,6 +309,7 @@ registerReportRoutes(app, routeCtx);
 registerChatRoutes(app, routeCtx);
 registerDatabricksRoutes(app, routeCtx);
 registerJokeRoutes(app);
+registerNewsTickerRoutes(app);
 
 // ─── Static (production packaged build) ──────────────────────────────────────
 
