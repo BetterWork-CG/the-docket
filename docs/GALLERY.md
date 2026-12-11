@@ -63,8 +63,7 @@ Screenshots of the current app, taken on 2026-12-10 from `pilot` with synthetic 
 ![Settings Team data section with Use team DB off](images/screen-settings-team-data.png)
 
 **Older browser data: dismiss the notice while preserving the original data**
-![Recovery notice documentation mockup](images/mockup-recovery-notice.png)
-*Older documentation mockup: synthetic data; simplified layout.*
+![Older browser data notice under the nav, with its Dismiss button](images/screen-recovery-notice.png)
 
 ## Project Managers
 

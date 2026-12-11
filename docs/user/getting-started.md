@@ -113,7 +113,7 @@ Turning the switch off preserves local data and unsaved Team drafts. Team saves,
 
 If the banner says **Older browser data has an unknown Jira site**, the app has preserved old browser records without assigning them to the current site. Click **Dismiss** to acknowledge the notice. It stays hidden across reloads and site switches in this browser; the original data is neither deleted nor imported. With browser storage blocked, dismissal lasts for the current session. This is separate from the recovery notice for older personal To Dos.
 
-![Dismissible browser recovery notice](../images/mockup-recovery-notice.png)
+![Older browser data notice under the nav, with its Dismiss button](../images/screen-recovery-notice.png)
 *Older documentation mockup: synthetic data; simplified layout.*
 
 ### Epic & JQL presets

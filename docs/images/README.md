@@ -21,14 +21,14 @@ Captured on 2026-12-10 from `pilot` (after PR 70) in headless Chrome at 1600 px 
 | `screen-settings-appearance.png` | Appearance: theme and color-blind-friendly colors | `src/Pages/Settings/components/AppearanceSection.jsx` |
 | `screen-settings-header.png` | Work Week header settings | `src/Pages/Settings/components/WorkWeekHeaderSection.jsx` |
 | `screen-settings-team-data.png` | Team data with **Use team DB** off | `src/Pages/Settings/components/TeamPriorityDemoSection.jsx` |
+| `screen-recovery-notice.png` | **Older browser data has an unknown Jira site** notice with **Dismiss**. Captured at 1240 px wide in a fresh browser profile seeded with unscoped (pre-site) `workWeekTasks*` keys. Dismiss hides the notice without deleting or reassigning that data | `src/utils/siteContextStore.js`, `src/AppRouter.jsx` |
 
 ## Older mockups (`mockup-*`)
 
-These were drawn before the UI refresh and still describe the behavior correctly, but the styling is older. They were kept because the screen needs a hard-to-reproduce state (recovery notice) or a Gantt source (plan health).
+This was drawn before the UI refresh and still describes the behavior correctly, but the styling is older. It was kept because the screen needs a Gantt source (plan health).
 
 | Visual | PNG | Source | What it explains |
 | --- | --- | --- | --- |
-| Recovery notice | [PNG](mockup-recovery-notice.png) | [SVG](mockup-recovery-notice.svg) | Dismiss acknowledges the notice without deleting or reassigning older browser data. |
 | Plan health | [PNG](mockup-gantt-plan-health.png) | rendered from `src/Components/FlowReport/GanttPlanHealth.jsx` | Gantt Plan health: on-time delivery, overdue buckets, items needing attention. |
 
 ## Refreshing the screenshots
@@ -44,8 +44,9 @@ These were drawn before the UI refresh and still describe the behavior correctly
 
 2. Seed to-dos, tracker items and presets through the local API (`/api/todos`, `/api/tracker/*`, `/api/epic-presets`), then drive Chrome with Playwright: run JQL, set a few priorities, generate the flow report, and take element screenshots. Set `.app-nav { position: static }` first so the sticky nav does not cover element shots.
 3. For AI screens (week plan), set a dummy `ANTHROPIC_API_KEY` and have the fetch stub answer `api.anthropic.com/v1/messages` with text built only from the ranked tasks in the request. To show a full Monday–Friday plan, shift the server clock (a `Date` shim loaded with `--import`) and the browser clock (`page.clock.install`) to a Monday.
-4. Themes are stored in `localStorage` (`docket.appearance.theme` = `light` | `dark` | `system`, `docket.appearance.colorblind` = `on` | `off`); reload after changing them.
-5. Use synthetic content only. Check each image at full size and at README width, and update captions and alt text when the meaning changes.
-6. Commit the images and the documentation that uses them together.
+4. For the recovery notice, open a fresh browser profile, set an unscoped legacy key such as `workWeekTasksJiraPreferences` in `localStorage`, and reload.
+5. Themes are stored in `localStorage` (`docket.appearance.theme` = `light` | `dark` | `system`, `docket.appearance.colorblind` = `on` | `off`); reload after changing them.
+6. Use synthetic content only. Check each image at full size and at README width, and update captions and alt text when the meaning changes.
+7. Commit the images and the documentation that uses them together.
 
-To edit an older mockup, change its SVG source and export a PNG with the same basename (for example `sips -s format png docs/images/mockup-recovery-notice.svg --out docs/images/mockup-recovery-notice.png` on macOS).
+The plan health image is rendered from `GanttPlanHealth.jsx`; re-render it from that component when its layout changes.
