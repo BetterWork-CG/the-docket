@@ -56,6 +56,8 @@ import {
   buildReportShapeSection,
   CITE_EVIDENCE_RULE,
   normalizeOneOnOneAudience,
+  normalizePwbAudience,
+  normalizeReportTone,
   normalizeReportLength,
   REPORT_WRITING_STYLE_RULES,
 } from "../lib/aiInstructions.mjs";
@@ -666,6 +668,8 @@ export const registerReportRoutes = (app, reportContext = {}) => {
     const story = String(req.body?.story || "").trim().slice(0, STORY_MAX);
     const reportLength = normalizeReportLength(req.body?.reportLength);
     const audience = careerReportType === CAREER_REPORT_TYPES.ONE_ON_ONE ? normalizeOneOnOneAudience(req.body?.audience) : undefined;
+    const pwbAudience = careerReportType === CAREER_REPORT_TYPES.PWB ? normalizePwbAudience(req.body?.pwbAudience) : undefined;
+    const tone = careerReportType ? normalizeReportTone(req.body?.tone) : undefined;
     const includeEvidenceGaps = Boolean(careerReportType && req.body?.includeEvidenceGaps === true);
 
     if (careerReportType === CAREER_REPORT_TYPES.PWB && !isValidPwbPeriod(req.body?.pwbPeriod)) {
@@ -864,12 +868,14 @@ export const registerReportRoutes = (app, reportContext = {}) => {
       systemPromptBase,
       "Base your report ONLY on the data provided. Do not invent metrics or names.",
     ];
-    const shapeSection = buildReportShapeSection({ story, length: reportLength, audience, evidenceGaps: includeEvidenceGaps });
+    const shapeSection = buildReportShapeSection({ story, length: reportLength, audience, pwbAudience, tone, evidenceGaps: includeEvidenceGaps });
     if (shapeSection) systemParts.push(shapeSection);
     if (careerReportType) systemParts.push(CITE_EVIDENCE_RULE);
     if (story) archiveMeta.story = story;
     if (reportLength !== "standard") archiveMeta.reportLength = reportLength;
     if (audience && audience !== "manager") archiveMeta.audience = audience;
+    if (pwbAudience && pwbAudience !== "manager") archiveMeta.pwbAudience = pwbAudience;
+    if (tone && tone !== "professional") archiveMeta.tone = tone;
     if (includeEvidenceGaps) archiveMeta.includeEvidenceGaps = true;
     if (includeSavedWeeks) {
       archiveMeta.savedWeekCount = savedWeekCount;

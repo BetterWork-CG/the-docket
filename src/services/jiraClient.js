@@ -1040,6 +1040,8 @@ export const generateProjectReport = async ({
   includeSavedWeeks,
   includeMyWork,
   includePraise,
+  pwbAudience,
+  tone,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -1060,6 +1062,8 @@ export const generateProjectReport = async ({
       ...( story ? { story } : {} ),
       ...( reportLength ? { reportLength } : {} ),
       ...( audience ? { audience } : {} ),
+      ...( pwbAudience ? { pwbAudience } : {} ),
+      ...( tone ? { tone } : {} ),
       ...( includeEvidenceGaps ? { includeEvidenceGaps: true } : {} ),
       ...( includeSavedWeeks ? { includeSavedWeeks: true } : {} ),
       ...( typeof includeMyWork === "boolean" ? { includeMyWork } : {} ),

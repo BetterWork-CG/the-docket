@@ -168,6 +168,8 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   const [story, setStory] = usePersistedState("project-report-story", "");
   const [reportLength, setReportLength] = usePersistedState("project-report-length", "standard");
   const [audience, setAudience] = usePersistedState("project-report-audience", "manager");
+  const [pwbAudience, setPwbAudience] = usePersistedState("project-report-pwb-audience", "manager");
+  const [tone, setTone] = usePersistedState("project-report-tone", "professional");
   const [includeEvidenceGaps, setIncludeEvidenceGaps] = usePersistedState("project-report-evidence-gaps", true);
   const [includeSavedWeeks, setIncludeSavedWeeks] = usePersistedState("project-report-saved-weeks", true, { siteScoped: true });
   const addStoryChip = (text) => setStory((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
@@ -365,6 +367,8 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           story: isCareerReport ? story.trim() || undefined : undefined,
           reportLength: isCareerReport ? reportLength : undefined,
           audience: reportType === "one_on_one" ? audience : undefined,
+          pwbAudience: reportType === "pwb" ? pwbAudience : undefined,
+          tone: isCareerReport ? tone : undefined,
           includeEvidenceGaps: isCareerReport && includeEvidenceGaps,
           includeSavedWeeks: isCareerReport && includeSavedWeeks,
           includeMyWork: isCareerReport ? includeMyWork : undefined,
@@ -511,6 +515,25 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
                   <option value="short">Short</option>
                   <option value="standard">Standard</option>
                   <option value="detailed">Detailed</option>
+                </select>
+              </label>
+              {reportType === "pwb" ? (
+                <label>
+                  Written for
+                  <select value={pwbAudience} onChange={(e) => setPwbAudience(e.target.value)}>
+                    <option value="manager">My manager</option>
+                    <option value="technical">A technical reader</option>
+                    <option value="executive">An executive</option>
+                    <option value="peer">Peers and teammates</option>
+                  </select>
+                </label>
+              ) : null}
+              <label>
+                Tone
+                <select value={tone} onChange={(e) => setTone(e.target.value)}>
+                  <option value="polished">Very professional</option>
+                  <option value="professional">Professional, plain</option>
+                  <option value="conversational">Conversational</option>
                 </select>
               </label>
               {reportType === "one_on_one" ? (

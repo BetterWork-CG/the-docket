@@ -93,6 +93,17 @@ export const REPORT_WRITING_STYLE_RULES = `Writing style rules (apply to every s
 - Every statement of activity needs its outcome or status. Not "Reviewed <item>" but "Reviewed <item>; it is still open and past due". If the data has no outcome, give the current status instead of implying one.
 - No filler. Cut "It is worth noting that", "Overall,", "In conclusion," and stacked qualifiers such as "somewhat", "fairly" or "quite".
 - No specifics that are not in the data. If a number, date, name or issue key is not given, leave it out; never estimate or round it into existence.`;
+// Personal reports (1:1 Prep, PWB Review) read like a person wrote them, not a model.
+// Concrete banned words and patterns work better than "sound natural".
+export const HUMAN_VOICE_RULES = `Make it sound like this person wrote it themselves, not like AI output:
+- Use plain, specific words and active verbs: "I fixed", "I shipped", "I set up", "I moved", "I wrote". Name the actual thing from the data instead of describing it in general terms.
+- Never use these words or phrases: spearheaded, leveraged, utilized, delve, robust, seamless, pivotal, crucial, showcase, underscore, testament, journey, landscape, navigate (in the figurative sense), foster, synergy, dynamic, passionate, holistic, impactful, "I am proud to", "played a key role", "instrumental in", "not only ... but also", "in today's fast-paced", "a wide range of", "it is worth noting".
+- No em dashes or en dashes as punctuation; use commas, periods or parentheses.
+- Do not write lists of three adjectives or three parallel clauses for rhythm. Mix short and longer sentences.
+- No scene-setting opener ("This quarter was a period of growth...") and no closing paragraph that sums up everything again. Start with the first real accomplishment and stop after the last real point.
+- Do not praise yourself with adjectives ("excellent", "exceptional", "significant"). Let the outcome, the numbers in the data and any quoted praise make the case.
+- Do not announce the structure or restate the instructions ("In this self-assessment I will...").`;
+
 export const SINGLE_HEADING_PROSE_RULE =
   "This is the only heading in the report - everything below it is flowing prose paragraphs, not further headings or bullets.";
 
@@ -163,6 +174,7 @@ Tone: direct and confident, like someone who has command of their own workload a
     formatLumenCoreValuesBlock(),
     `${DATA_GROUNDING_RULE} If a completion rate is given directly in the data, use that exact number rather than recalculating it.`,
     REPORT_WRITING_STYLE_RULES,
+    HUMAN_VOICE_RULES,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -184,7 +196,7 @@ export const buildPwbSystemPrompt = ({ label, period, userGoals, companyGoals, s
 
   return [
     `You are helping someone draft self-assessment language for their ${periodLabel} PWB review, based on their own work at Lumen (report scope: "${label}").
-This is written in first person, as a professional but genuine self-assessment - the kind of writing someone would submit or read from in a formal review conversation, not casual notes. It is about this person's individual contributions: what they did, what it achieved and how it ties to their goals - not a summary of a team, project or query. A reader should come away knowing specifically what this person delivered.
+This is written in first person, as a genuine self-assessment in this person's own voice - something they would submit or read from in their review conversation. Follow the tone and reader settings below when given; otherwise keep it professional and plain. It is about this person's individual contributions: what they did, what it achieved and how it ties to their goals - not a summary of a team, project or query. A reader should come away knowing specifically what this person delivered.
 
 Start with a single markdown heading naming the report, in the form "## ${periodTitlePrefix} PWB Self-Assessment". ${SINGLE_HEADING_PROSE_RULE}
 
@@ -199,6 +211,7 @@ Where the work genuinely reflects one of Lumen's 8 Cultural Behaviors (listed be
     formatLumenCoreValuesBlock(),
     DATA_GROUNDING_RULE,
     REPORT_WRITING_STYLE_RULES,
+    HUMAN_VOICE_RULES,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -218,6 +231,24 @@ const AUDIENCE_GUIDANCE = {
   [ONE_ON_ONE_AUDIENCES.SKIP_LEVEL]: "Audience: a skip-level leader rather than the direct manager. Lead with outcomes and impact on the team or customers, keep task-level detail light, and make any ask concrete and brief.",
 };
 
+// Who the PWB Review is written for, and how formal it sounds (1:1 Prep and PWB Review).
+export const PWB_AUDIENCES = { MANAGER: "manager", TECHNICAL: "technical", EXECUTIVE: "executive", PEER: "peer" };
+export const REPORT_TONES = { POLISHED: "polished", PROFESSIONAL: "professional", CONVERSATIONAL: "conversational" };
+
+const PWB_AUDIENCE_GUIDANCE = {
+  [PWB_AUDIENCES.TECHNICAL]: "Reader: a technical audience, such as an engineering lead or architect. Name the systems, components and technical problems from the issue details and my notes, and say how I solved them and what changed as a result. Keep business framing to a sentence. Technical terms from the data are fine; do not explain basics.",
+  [PWB_AUDIENCES.EXECUTIVE]: "Reader: an executive or senior leader. Lead with business outcomes: what is now possible, faster, cheaper or safer for customers or the team. One or two sentences per point, cite issue keys sparingly (only for the biggest items), no jargon or ticket-level detail. It should be skimmable in under a minute.",
+  [PWB_AUDIENCES.PEER]: "Reader: peers and teammates, for example for peer feedback or a team review. Emphasize how I worked with others: who I partnered with (only names that appear in the data), work I unblocked or handed off, knowledge I shared, and help I gave on other people's issues. Warm and direct, no talk of levels or ratings.",
+};
+
+const TONE_GUIDANCE = {
+  [REPORT_TONES.POLISHED]: "Tone: very professional and polished, ready to paste into a formal review form. Complete sentences, no contractions, no slang, measured claims. Polished does not mean inflated: the plain-word rules still apply.",
+  [REPORT_TONES.CONVERSATIONAL]: "Tone: conversational and relaxed, like telling a colleague you trust how the period went. Contractions are fine, sentences are shorter, and a bit of personality is fine. Stay accurate and respectful; no jokes, slang or emoji.",
+};
+
+export const normalizePwbAudience = (value) => (Object.values(PWB_AUDIENCES).includes(value) ? value : PWB_AUDIENCES.MANAGER);
+export const normalizeReportTone = (value) => (Object.values(REPORT_TONES).includes(value) ? value : REPORT_TONES.PROFESSIONAL);
+
 export const normalizeReportLength = (value) => (Object.values(REPORT_LENGTHS).includes(value) ? value : REPORT_LENGTHS.STANDARD);
 export const normalizeOneOnOneAudience = (value) => (Object.values(ONE_ON_ONE_AUDIENCES).includes(value) ? value : ONE_ON_ONE_AUDIENCES.MANAGER);
 
@@ -227,7 +258,7 @@ export const EVIDENCE_GAPS_INSTRUCTION = `At the very end, after a line with onl
  * Story / audience / length guidance appended to a personal report's system prompt.
  * Returns "" when nothing beyond the defaults was chosen.
  */
-export const buildReportShapeSection = ({ story = "", length, audience, evidenceGaps = false } = {}) => {
+export const buildReportShapeSection = ({ story = "", length, audience, pwbAudience, tone, evidenceGaps = false } = {}) => {
   const parts = [];
   const trimmedStory = String(story || "").trim().slice(0, STORY_MAX);
   if (trimmedStory) {
@@ -240,6 +271,11 @@ Use this to decide which evidence to lead with, what to group together and how t
   if (lengthGuidance) parts.push(lengthGuidance);
   const audienceGuidance = AUDIENCE_GUIDANCE[audience];
   if (audienceGuidance) parts.push(audienceGuidance);
+  const readerGuidance = PWB_AUDIENCE_GUIDANCE[pwbAudience];
+  if (readerGuidance) parts.push(readerGuidance);
+  const toneGuidance = TONE_GUIDANCE[tone];
+  if (toneGuidance) parts.push(toneGuidance);
+  if (readerGuidance || toneGuidance) parts.push("Where the reader or tone settings above conflict with earlier formatting or detail guidance, follow the reader and tone settings. The data grounding rules still apply.");
   if (evidenceGaps) parts.push(EVIDENCE_GAPS_INSTRUCTION);
   return parts.join("\n\n");
 };
