@@ -76,3 +76,15 @@
   border-color: #0a7fb8;
   color: #fff;
 }
+
+.report-archive-saved-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-brand);
+  background: var(--color-brand-soft);
+  vertical-align: middle;
+}

@@ -1038,6 +1038,8 @@ export const generateProjectReport = async ({
   audience,
   includeEvidenceGaps,
   includeSavedWeeks,
+  includeMyWork,
+  includePraise,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -1060,6 +1062,8 @@ export const generateProjectReport = async ({
       ...( audience ? { audience } : {} ),
       ...( includeEvidenceGaps ? { includeEvidenceGaps: true } : {} ),
       ...( includeSavedWeeks ? { includeSavedWeeks: true } : {} ),
+      ...( typeof includeMyWork === "boolean" ? { includeMyWork } : {} ),
+      ...( typeof includePraise === "boolean" ? { includePraise } : {} ),
       ...( aiPath ? { aiPath } : {} ),
       ...getLocalTimestampPayload(),
     },
@@ -1095,6 +1099,17 @@ export const fetchArchivedReports = async ( { source, limit, siteContext } = {} 
 
 export const fetchArchivedReportById = async ( id, { siteContext } = {} ) => {
   const data = await requestJson( `/api/reports/archive/${ encodeURIComponent( id ) }`, { siteContext } );
+  return data?.item || null;
+};
+
+/** Save report: rename, keep edits and mark a generated report as saved in Past Reports. */
+export const updateArchivedReport = async ( id, { label, content, saved } = {}, { siteContext } = {} ) => {
+  const data = await requestJson( `/api/reports/archive/${ encodeURIComponent( id ) }`, {
+    siteContext,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify( { label, content, saved } ),
+  } );
   return data?.item || null;
 };
 

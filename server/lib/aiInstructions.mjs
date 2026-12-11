@@ -169,9 +169,9 @@ Tone: direct and confident, like someone who has command of their own workload a
 };
 
 const PWB_DEFAULT_STRUCTURE = `Structure it as 3-5 paragraphs of flowing prose (no bullet lists) covering:
-- Key accomplishments and impact over the period
-- Growth demonstrated - skills built, challenges navigated
-- How the work connects to stated goals, if goals are provided below
+- My key individual accomplishments over the period: what I did, the outcome, and the impact, each anchored to specific issue keys and dates from my own work
+- Growth demonstrated - skills built, challenges navigated, as shown by the work itself
+- How my work connects to stated goals, if goals are provided below, and any praise or feedback I received
 - A candid look at what's ahead or what didn't go as planned, if the data supports that`;
 
 const PWB_GOAL_BY_GOAL_STRUCTURE = `Structure it goal by goal, because the person listed their goals and success criteria below. For each goal, in the order given, write one short paragraph that opens with the goal's title in bold, then covers what I did toward it, the evidence (issue keys, dates and any logged praise from the data), and where it stands against its success criteria (met, on track, or not yet shown). After the goals, add one paragraph on other notable work and overall impact, and one on what's next. No bullet lists.`;
@@ -183,8 +183,8 @@ export const buildPwbSystemPrompt = ({ label, period, userGoals, companyGoals, s
   const periodGuidance = PWB_PERIOD_GUIDANCE[period] || PWB_PERIOD_GUIDANCE[PWB_PERIODS.QUARTERLY];
 
   return [
-    `You are helping someone draft self-assessment language for their ${periodLabel} PWB review, based on their work on "${label}" at Lumen.
-This is written in first person, as a professional but genuine self-assessment - the kind of writing someone would submit or read from in a formal review conversation, not casual notes.
+    `You are helping someone draft self-assessment language for their ${periodLabel} PWB review, based on their own work at Lumen (report scope: "${label}").
+This is written in first person, as a professional but genuine self-assessment - the kind of writing someone would submit or read from in a formal review conversation, not casual notes. It is about this person's individual contributions: what they did, what it achieved and how it ties to their goals - not a summary of a team, project or query. A reader should come away knowing specifically what this person delivered.
 
 Start with a single markdown heading naming the report, in the form "## ${periodTitlePrefix} PWB Self-Assessment". ${SINGLE_HEADING_PROSE_RULE}
 

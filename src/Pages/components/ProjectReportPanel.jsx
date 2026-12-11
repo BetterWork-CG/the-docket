@@ -9,6 +9,7 @@ import { Button, Checkbox, Form } from "semantic-ui-react";
 import CollapsibleSection from "../../Components/CollapsibleSection";
 import ReportOutput from "../../Components/ReportOutput";
 import GoalsEditor from "./goals/GoalsEditor";
+import { ReportSaveBar, SavedReviewsList } from "./review/CareerReportResult";
 import "./goals/goals.css";
 import { useApiConnection, OFFLINE_REASON } from "../../hooks/useApiConnection.jsx";
 import { useReportClipboard } from "../../hooks/useReportClipboard";
@@ -85,6 +86,11 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   // Personal tracker data is site-independent, so this choice is too. Off by default because
   // ticking it sends tracked hours (including time off) to the AI provider with the report.
   const [includeTracker, setIncludeTracker] = usePersistedState("project-report-include-tracker", false);
+  // PWB Review / 1:1 Prep: build the report around my own Jira work and my Quick log praise.
+  const [includeMyWork, setIncludeMyWork] = usePersistedState("project-report-include-my-work", true);
+  const [includePraise, setIncludePraise] = usePersistedState("project-report-include-praise", true);
+  const [savedListKey, setSavedListKey] = React.useState(0);
+  const outputRef = React.useRef(null);
   const [reportScope, setReportScope] = usePersistedState("project-report-scope", "current", { siteScoped: true });
   const [allWorkMonths, setAllWorkMonths] = usePersistedState("project-report-all-work-months", 3, { siteScoped: true });
   const runKey = combined ? combinedReportRunKey(combinedSites, { reportScope, allWorkMonths, reportType, pwbPeriod }) : getWorkWeekRunKey(run);
@@ -189,7 +195,23 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   const applyReport = React.useCallback((result, completedJobId = jobId) => {
     if (!result || currentJob.current !== completedJobId) return;
     setReport(result);
+    setSavedListKey((value) => value + 1);
+    // Bring the finished report into view; it sits below a long form.
+    window.requestAnimationFrame?.(() => outputRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
   }, [jobId]);
+
+  const showReport = React.useCallback((next) => {
+    setReport(next);
+    setError("");
+    saveWorkWeekProjectReport(runKey, { report: next, runLabel: next.label, jql: "" }, instanceId);
+    window.requestAnimationFrame?.(() => outputRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
+  }, [runKey, instanceId]);
+
+  const handleReportSaved = React.useCallback((next) => {
+    setReport(next);
+    saveWorkWeekProjectReport(runKey, { report: next, runLabel: next.label, jql: "" }, instanceId);
+    setSavedListKey((value) => value + 1);
+  }, [runKey, instanceId]);
 
   useAttachBackgroundJob(jobId, {
     onSuccess: applyReport,
@@ -345,6 +367,8 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           audience: reportType === "one_on_one" ? audience : undefined,
           includeEvidenceGaps: isCareerReport && includeEvidenceGaps,
           includeSavedWeeks: isCareerReport && includeSavedWeeks,
+          includeMyWork: isCareerReport ? includeMyWork : undefined,
+          includePraise: isCareerReport ? includePraise : undefined,
           combinedSources: combined ? combinedSites.map(site => ({ instanceId: site.instanceId, displayName: site.displayName, siteHost: site.siteHost, status: site.status, message: site.message, sourceContext: site.sourceContext })) : undefined,
           reportQueryScope: combined ? { reportScope, months: reportScope === "all_work" ? allWorkMonths : undefined } : undefined,
         }, { siteContext, signal });
@@ -548,7 +572,22 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
             style={{ display: "block", marginBottom: "0.5rem" }}
           />
           <Checkbox
-            label="Include My Tracker (training, time off and other tracked items)"
+            label="Build it from my own Jira work: what I completed, moved forward and commented on in this period (recommended)"
+            checked={includeMyWork}
+            disabled={combined}
+            onChange={(_e, { checked }) => setIncludeMyWork(Boolean(checked))}
+            className="app-report-include-my-work-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
+          <Checkbox
+            label="Include my Quick log wins and praise (emails, chats, feedback, awards)"
+            checked={includePraise}
+            onChange={(_e, { checked }) => setIncludePraise(Boolean(checked))}
+            className="app-report-include-praise-toggle"
+            style={{ display: "block", marginBottom: "0.5rem" }}
+          />
+          <Checkbox
+            label="Include My Tracker hours (training, time off and other tracked items)"
             checked={includeTracker}
             onChange={(_e, { checked }) => setIncludeTracker(Boolean(checked))}
             className="app-report-include-tracker-toggle"
@@ -608,13 +647,41 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
         ) : null}
       </div>
       {error ? <p className="ww-jira-status ww-jira-error">{error}</p> : null}
-      <ReportOutput
-        report={report}
-        copied={copied}
-        onCopy={handleCopy}
-        onDownload={handleDownload}
-        onClear={report ? handleClearReport : undefined}
-      />
+      {loading && isCareerReport ? (
+        <p className="career-report-pending" role="status">
+          Writing your {reportType === "pwb" ? "PWB review" : "1:1 prep"} from your Jira work, goals and praise. This can take a minute.
+          You can leave this page; it is kept in Past Reports when it finishes.
+        </p>
+      ) : null}
+      <div ref={outputRef}>
+        {isCareerReport && report?.report ? (
+          <ReportSaveBar
+            report={report}
+            reportType={reportType}
+            pwbPeriod={pwbPeriod}
+            siteContext={siteContext}
+            combined={combined}
+            onSaved={handleReportSaved}
+          />
+        ) : null}
+        <ReportOutput
+          report={report}
+          copied={copied}
+          onCopy={handleCopy}
+          onDownload={handleDownload}
+          onClear={report ? handleClearReport : undefined}
+        />
+      </div>
+      {isCareerReport ? (
+        <SavedReviewsList
+          reportType={reportType}
+          siteContext={siteContext}
+          combined={combined}
+          refreshKey={savedListKey}
+          activeId={report?.archiveId}
+          onOpen={showReport}
+        />
+      ) : null}
     </CollapsibleSection>
   );
 };
