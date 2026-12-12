@@ -65,3 +65,45 @@ test("Past Reports lists PWB, 1:1 and Week in review under Task Management, and 
   assert.equal(listGeneratedReports(db, { source: "dashboard" }).length, 1);
   assert.equal(db.prepare("SELECT count(*) AS n FROM generated_reports WHERE id = ?").get(pwbDraft).n, 0);
 });
+
+test("Past Reports views: My Metrics reports, Task Management, Metrics and All", async (t) => {
+  const { db } = await setup(t);
+  const { listGeneratedReports, deleteGeneratedReportsBySource } = await import("../server/lib/reportArchive.mjs");
+  const add = (source, reportType, label, meta = {}) => insertGeneratedReport(db, { source, reportType, label, content: label, meta });
+  add("work_week", "work_week_pwb_review", "PWB");
+  add("work_week", "work_week_one_on_one", "1:1");
+  add("work_week", "work_week_project_report", "Status");
+  add("work_week", "week_in_review", "Week");
+  add("work_week", "week_plan", "Plan");
+  add("work_week", "some_future_type", "Future");
+  add("dashboard", "flow_report", "My flow", { savedFrom: "my_metrics" });
+  add("dashboard", "flow_report", "Team flow", { savedFrom: "metrics" });
+  add("dashboard", "dashboard_report", "Dashboard");
+  add("adhoc", "chat_response", "Chat");
+  const labels = (source) => listGeneratedReports(db, { source }).map((item) => item.label).sort();
+
+  assert.deepEqual(labels("my_metrics"), ["1:1", "My flow", "PWB", "Status", "Week"]);
+  assert.deepEqual(labels("task_management"), ["Future", "Plan"]);
+  assert.deepEqual(labels("dashboard"), ["Dashboard", "Team flow"]);
+  assert.equal(labels("all").length, 10);
+
+  deleteGeneratedReportsBySource(db, { source: "task_management" });
+  assert.deepEqual(labels("task_management"), []);
+  assert.equal(labels("my_metrics").length, 5);
+});
+
+test("Delete all refuses the All reports view", async (t) => {
+  const db = new Database(":memory:");
+  initDatabase(db);
+  const app = express();
+  app.use(express.json());
+  registerReportRoutes(app, { getDb: () => db, jiraRequest: () => assert.fail("no Jira") });
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(async () => { await new Promise((resolve) => server.close(resolve)); db.close(); });
+  insertGeneratedReport(db, { source: "work_week", reportType: "work_week_pwb_review", label: "x", content: "x" });
+  const url = `http://127.0.0.1:${server.address().port}/api/reports/archive`;
+  assert.equal((await fetch(`${url}?source=all`, { method: "DELETE" })).status, 400);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM generated_reports").get().n, 1);
+  assert.equal((await fetch(`${url}?source=my_metrics`, { method: "DELETE" })).status, 200);
+});

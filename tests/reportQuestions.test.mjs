@@ -36,3 +36,15 @@ describe("report follow-up questions", () => {
     assert.equal(formatClarificationAnswers("nope"), null);
   });
 });
+
+describe("anything else to add", () => {
+  it("formats added notes as my own statements, newest five, blanks dropped", async () => {
+    const { formatAddedNotes } = await import("../server/lib/aiInstructions.mjs");
+    const result = formatAddedNotes(["  ", "One", "Two\nlines", "3", "4", "5", "6"]);
+    assert.equal(result.count, 5);
+    assert.match(result.context, /^## Things I want to add or point out\n- Two lines\n- 3/);
+    assert.doesNotMatch(result.context, /- One/);
+    assert.match(result.instruction, /first-hand statements/);
+    assert.equal(formatAddedNotes([]), null);
+  });
+});

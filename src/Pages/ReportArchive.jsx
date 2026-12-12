@@ -189,6 +189,7 @@ const ReportArchivePanel = ({
   coworkOnly = false,
   siteContext,
   initialOpenId = null,
+  allowDeleteAll = true,
 }) => {
   const [items, setItems] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -505,7 +506,7 @@ const ReportArchivePanel = ({
           savingId={savingId}
           onDelete={handleDeleteReport}
           deletingId={deletingId}
-          onDeleteAll={coworkOnly && filesWithArchivedCopy.length === 0 ? undefined : handleDeleteAll}
+          onDeleteAll={!allowDeleteAll || (coworkOnly && filesWithArchivedCopy.length === 0) ? undefined : handleDeleteAll}
           deletingAll={deletingAll}
           archivedByFilename={archivedByFilename}
           coworkOnly={coworkOnly}
@@ -655,10 +656,24 @@ const ReportArchive = () => {
   const openCombined = searchParams.get("scope") === "combined-work";
   const panes = [
     {
+      menuItem: "My Metrics reports",
+      render: () => (
+        <Tab.Pane attached={false}>
+          <ReportArchivePanel
+            key="my-metrics"
+            source="my_metrics"
+            title="My Metrics reports"
+            initialOpenId={openCombined ? null : openId}
+            emptyMessage="No reports about your own work yet. Generate a Status Report, 1:1 Prep, PWB Review or My Flow report in Task Management > My Metrics, or save a Week in review, to see it here."
+          />
+        </Tab.Pane>
+      ),
+    },
+    {
       menuItem: "Task Management",
       render: () => (
         <Tab.Pane attached={false}>
-          <ReportArchivePanel key="task-management" source="work_week" title="Task Management reports" initialOpenId={openCombined ? null : openId} />
+          <ReportArchivePanel key="task-management" source="task_management" title="Task Management reports" emptyMessage="No week plans or other Task Management reports yet." />
         </Tab.Pane>
       ),
     },
@@ -703,6 +718,14 @@ const ReportArchive = () => {
       ),
     },
     {
+      menuItem: "All reports",
+      render: () => (
+        <Tab.Pane attached={false}>
+          <ReportArchivePanel key="all-reports" source="all" title="All saved reports on this site" allowDeleteAll={false} />
+        </Tab.Pane>
+      ),
+    },
+    {
       menuItem: "Completed To Dos",
       render: () => (
         <Tab.Pane attached={false}>
@@ -717,10 +740,10 @@ const ReportArchive = () => {
     <Container fluid className="report-archive-page">
       <Header as="h2" className="report-archive-heading">Past reports</Header>
       <p className="report-archive-intro">
-        Every generated report and week plan is saved on this machine. Combined Work has its own archive. Browse previous Work Week, Dashboard,
-        and ad-hoc Chat responses below. CoWork weekly plan files from the data folder appear under Files.
+        Every generated report and week plan is saved on this machine. Reports about your own work (Status Report, 1:1 Prep,
+        PWB Review, My Flow report, Week in review) are under My Metrics reports; All reports lists everything. Combined Work has its own archive. CoWork weekly plan files from the data folder appear under Files.
       </p>
-      <Tab menu={{ secondary: true, pointing: true }} panes={panes} defaultActiveIndex={openId && openCombined ? 1 : 0} />
+      <Tab menu={{ secondary: true, pointing: true }} panes={panes} defaultActiveIndex={openId && openCombined ? 2 : 0} />
     </Container>
   );
 };

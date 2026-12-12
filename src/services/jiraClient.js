@@ -1044,6 +1044,7 @@ export const generateProjectReport = async ({
   tone,
   askQuestions,
   clarifications,
+  addedNotes,
 }, { siteContext, signal } = {} ) => {
   const aiPath = getPreferredAiPath();
   return postJson(
@@ -1068,6 +1069,7 @@ export const generateProjectReport = async ({
       ...( tone ? { tone } : {} ),
       ...( askQuestions ? { askQuestions: true } : {} ),
       ...( Array.isArray( clarifications ) && clarifications.length ? { clarifications } : {} ),
+      ...( Array.isArray( addedNotes ) && addedNotes.length ? { addedNotes } : {} ),
       ...( includeEvidenceGaps ? { includeEvidenceGaps: true } : {} ),
       ...( includeSavedWeeks ? { includeSavedWeeks: true } : {} ),
       ...( typeof includeMyWork === "boolean" ? { includeMyWork } : {} ),
@@ -1165,8 +1167,8 @@ export const generateCombinedFlowReport = ( { instanceIds, windowMonths = 12, st
 
 export const generateFlowNarrative = async (data) => postJson("/api/reports/flow/narrative", { data });
 
-export const archiveFlowReport = async (data) =>
-  postJson("/api/reports/flow/archive", { data, ...getLocalTimestampPayload() });
+export const archiveFlowReport = async (data, { savedFrom } = {}) =>
+  postJson("/api/reports/flow/archive", { data, ...( savedFrom ? { savedFrom } : {} ), ...getLocalTimestampPayload() });
 
 export const archiveGanttPlanHealth = async (data, slug) =>
   postJson("/api/reports/gantt-plan-health/archive", { data, slug, ...getLocalTimestampPayload() });

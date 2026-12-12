@@ -35,6 +35,8 @@ const FlowReportSection = ({
   storageKey = "dashboard-flow-report-open",
   defaultOpen = true,
   showJqlSuggestions = false,
+  // "my_metrics" files saved reports under Past Reports > My Metrics reports.
+  archiveFrom,
 }) => {
   const { online } = useApiConnection();
   const [windowMonths, setWindowMonths] = usePersistedState("flow-report-window-months", 12, { siteScoped: true });
@@ -68,6 +70,12 @@ const FlowReportSection = ({
       if (seq !== requestSeq.current) return; // a newer Generate superseded this one
       if (!result?.data) throw new Error("The server returned no report data.");
       setReport({ data: result.data, markdown: result.markdown || "", scopeKey: currentScopeKey });
+      // Every generated report is kept in Past Reports; Save stays for saving again after an AI summary.
+      if (!combined) {
+        archiveFlowReport(result.data, { savedFrom: archiveFrom })
+          .then(() => { if (seq === requestSeq.current) setSaveState("saved"); })
+          .catch(() => {});
+      }
     } catch (err) {
       if (seq === requestSeq.current) setError(err instanceof Error ? err.message : "Unable to generate the flow report.");
     } finally {
@@ -122,7 +130,7 @@ const FlowReportSection = ({
     if (!report?.data) return;
     setSaveState("saving");
     try {
-      await archiveFlowReport(report.data);
+      await archiveFlowReport(report.data, { savedFrom: archiveFrom });
       setSaveState("saved");
     } catch (err) {
       setSaveState("idle");

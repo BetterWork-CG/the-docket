@@ -231,3 +231,34 @@ export const ReportQuestions = ({ questions, disabled, onRevise }) => {
     </div>
   );
 };
+
+// ── "Anything else to add or point out?" after a 1:1 Prep / PWB Review draft ──
+export const ReportAddNotes = ({ reportType, earlierNotes = [], disabled, onRevise }) => {
+  const [note, setNote] = React.useState("");
+  const trimmed = note.trim();
+  return (
+    <div className="career-report-add" role="region" aria-label="Add to the report">
+      <label htmlFor="career-report-add-text" className="career-report-add-label">
+        Anything else you want to add or point out?
+      </label>
+      <p className="career-report-questions-hint">
+        Context the data can't show: impact, who you helped, a tough call you made, something it got wrong or left out.
+        It is used as your own words when the {reportType === "pwb" ? "review" : "prep"} is revised.
+      </p>
+      <textarea
+        id="career-report-add-text"
+        rows={3}
+        maxLength={1500}
+        value={note}
+        placeholder="For example: The saved filters (DEMO-110) came from a customer escalation I took on; support tickets about lost filters stopped after it shipped."
+        onChange={(event) => setNote(event.target.value)}
+      />
+      {earlierNotes.length ? (
+        <p className="career-report-questions-hint">Already added and kept in the next revision: {earlierNotes.length} note{earlierNotes.length === 1 ? "" : "s"}.</p>
+      ) : null}
+      <Button size="small" primary disabled={disabled || !trimmed} onClick={() => { onRevise?.(trimmed); setNote(""); }}>
+        Revise with this
+      </Button>
+    </div>
+  );
+};

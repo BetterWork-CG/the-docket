@@ -303,6 +303,22 @@ export const formatClarificationAnswers = (items) => {
   };
 };
 
+// "Anything else to add or point out?" notes the person typed after reading a draft.
+export const ADDED_NOTES_MAX = 5;
+export const ADDED_NOTE_MAX = 1500;
+export const formatAddedNotes = (items) => {
+  const notes = (Array.isArray(items) ? items : [])
+    .map((item) => String(item || "").trim().slice(0, ADDED_NOTE_MAX))
+    .filter(Boolean)
+    .slice(-ADDED_NOTES_MAX);
+  if (!notes.length) return null;
+  return {
+    count: notes.length,
+    context: ["## Things I want to add or point out", ...notes.map((note) => `- ${note.replace(/\s*\n\s*/g, " ")}`)].join("\n"),
+    instruction: "The context includes things I added after reading an earlier draft. They are my own first-hand statements: work each one into the report where it fits (as evidence, a correction, or a point to emphasize), and if one corrects something in the draft, follow it. Keep my wording's meaning; do not inflate it.",
+  };
+};
+
 export const CITE_EVIDENCE_RULE = "When you state an accomplishment, anchor it to the evidence in the data: an issue key, a date, or a quoted piece of logged praise. Prefer concrete outcomes (\"ABC-12 shipped on 2027-03-04\") over activity.";
 
 // ── Week in review / End of day "Polish with AI" ──

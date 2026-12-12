@@ -11,6 +11,19 @@ export const REPORT_SOURCES = {
   ADHOC: "adhoc",
 };
 
+// Past Reports tabs. These are views over the stored rows, not stored values:
+// "my_metrics" is what a person generates about their own work (My Metrics project
+// reports, 1:1 Prep, PWB Review, Week in review, and the My Flow report saved from
+// My Metrics); "task_management" is the rest of Task Management (week plans etc.).
+export const ARCHIVE_VIEWS = {
+  MY_METRICS: "my_metrics",
+  TASK_MANAGEMENT: "task_management",
+  ALL: "all",
+};
+const MY_METRICS_TYPES = new Set(["work_week_project_report", "work_week_one_on_one", "work_week_pwb_review", "week_in_review"]);
+const MY_METRICS_FLOW_SQL = "(report_type = 'flow_report' AND COALESCE(json_extract(meta_json, '$.savedFrom'), '') = 'my_metrics')";
+export const MY_METRICS_FLOW_SOURCE = "my_metrics";
+
 const parseMeta = (value) => {
   try {
     const parsed = JSON.parse(String(value || "{}"));
@@ -83,10 +96,17 @@ export const insertGeneratedReport = (
 const buildSourceWhereClause = (source) => {
   const normalizedSource = String(source || "").trim();
   if (normalizedSource === REPORT_SOURCES.WORK_WEEK) {
-    return { whereSql: `WHERE report_type IN (${sqlList(WORK_WEEK_TYPES)})`, params: [] };
+    // Everything Task Management stores, including types added later.
+    return { whereSql: `WHERE (source = 'work_week' OR report_type IN (${sqlList(WORK_WEEK_TYPES)}))`, params: [] };
+  }
+  if (normalizedSource === ARCHIVE_VIEWS.MY_METRICS) {
+    return { whereSql: `WHERE (report_type IN (${sqlList(MY_METRICS_TYPES)}) OR ${MY_METRICS_FLOW_SQL})`, params: [] };
+  }
+  if (normalizedSource === ARCHIVE_VIEWS.TASK_MANAGEMENT) {
+    return { whereSql: `WHERE (source = 'work_week' OR report_type IN (${sqlList(WORK_WEEK_TYPES)})) AND report_type NOT IN (${sqlList(MY_METRICS_TYPES)})`, params: [] };
   }
   if (normalizedSource === REPORT_SOURCES.DASHBOARD) {
-    return { whereSql: "WHERE report_type IN ('dashboard_report', 'flow_report', 'gantt_report')", params: [] };
+    return { whereSql: `WHERE (source = 'dashboard' OR report_type IN (${sqlList(DASHBOARD_TYPES)})) AND NOT ${MY_METRICS_FLOW_SQL}`, params: [] };
   }
   if (normalizedSource === REPORT_SOURCES.ADHOC) {
     return { whereSql: "WHERE source = 'adhoc' OR report_type = 'chat_response'", params: [] };

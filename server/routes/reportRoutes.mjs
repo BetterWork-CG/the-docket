@@ -33,6 +33,7 @@ import {
   REPORT_CONTENT_MAX,
   REPORT_LABEL_MAX,
   REPORT_SOURCES,
+  ARCHIVE_VIEWS,
 } from "../lib/reportArchive.mjs";
 import {
   listCoworkWeeklyPlans,
@@ -59,6 +60,7 @@ import {
   normalizePwbAudience,
   CLARIFY_INSTRUCTION,
   formatClarificationAnswers,
+  formatAddedNotes,
   normalizeReportTone,
   normalizeReportLength,
   REPORT_WRITING_STYLE_RULES,
@@ -379,7 +381,8 @@ export const registerReportRoutes = (app, reportContext = {}) => {
         label: String(data.title || "Flow report").slice(0, 120),
         content: buildFlowReportMarkdown(data),
         createdAt: getClientArchiveTimestamp(req),
-        meta: { flowReport: data, savedFrom: "metrics", ...getClientArchiveMeta(req) },
+        // My Flow report saved from My Metrics shows under Past Reports > My Metrics reports.
+        meta: { flowReport: data, savedFrom: req.body?.savedFrom === "my_metrics" ? "my_metrics" : "metrics", ...getClientArchiveMeta(req) },
       });
       return res.json({ ok: true, archiveId, label: data.title });
     } catch (error) {
@@ -675,6 +678,7 @@ export const registerReportRoutes = (app, reportContext = {}) => {
     const includeEvidenceGaps = Boolean(careerReportType && req.body?.includeEvidenceGaps === true);
     const askQuestions = Boolean(careerReportType && req.body?.askQuestions === true);
     const clarifications = careerReportType ? formatClarificationAnswers(req.body?.clarifications) : null;
+    const addedNotes = careerReportType ? formatAddedNotes(req.body?.addedNotes) : null;
 
     if (careerReportType === CAREER_REPORT_TYPES.PWB && !isValidPwbPeriod(req.body?.pwbPeriod)) {
       return res.status(400).json({ error: "A valid PWB review period (quarterly, mid_year, or yearly) is required." });
@@ -879,6 +883,11 @@ export const registerReportRoutes = (app, reportContext = {}) => {
       contextLines.unshift(clarifications.context, "");
       systemParts.push(clarifications.instruction);
       archiveMeta.clarificationCount = clarifications.count;
+    }
+    if (addedNotes) {
+      contextLines.unshift(addedNotes.context, "");
+      systemParts.push(addedNotes.instruction);
+      archiveMeta.addedNoteCount = addedNotes.count;
     }
     if (askQuestions) {
       systemParts.push(CLARIFY_INSTRUCTION);
@@ -1264,9 +1273,11 @@ export const registerReportRoutes = (app, reportContext = {}) => {
   // Require source so an empty filter cannot delete every archived report.
   app.delete("/api/reports/archive", withSiteOperation((req, res) => {
     const source = String(req.query?.source || "").trim();
-    if (!Object.values(REPORT_SOURCES).includes(source)) {
+    // "all" is a list-only view: it is never a bulk-delete target.
+    const deletable = [...Object.values(REPORT_SOURCES), ARCHIVE_VIEWS.MY_METRICS, ARCHIVE_VIEWS.TASK_MANAGEMENT];
+    if (!deletable.includes(source)) {
       return res.status(400).json({
-        error: "A valid source query param is required (work_week, dashboard, or adhoc).",
+        error: "A valid source query param is required (work_week, my_metrics, task_management, dashboard, or adhoc).",
       });
     }
 

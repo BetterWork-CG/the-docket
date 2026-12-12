@@ -9,7 +9,7 @@ import { Button, Checkbox, Form } from "semantic-ui-react";
 import CollapsibleSection from "../../Components/CollapsibleSection";
 import ReportOutput from "../../Components/ReportOutput";
 import GoalsEditor from "./goals/GoalsEditor";
-import { parseReportQuestions, ReportQuestions, ReportSaveBar, SavedReviewsList } from "./review/CareerReportResult";
+import { parseReportQuestions, ReportAddNotes, ReportQuestions, ReportSaveBar, SavedReviewsList } from "./review/CareerReportResult";
 import "./goals/goals.css";
 import { useApiConnection, OFFLINE_REASON } from "../../hooks/useApiConnection.jsx";
 import { useReportClipboard } from "../../hooks/useReportClipboard";
@@ -173,6 +173,8 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
   // Let the AI end the draft with follow-up questions, and revise with my answers.
   const [askQuestions, setAskQuestions] = usePersistedState("project-report-ask-questions", true);
   const [clarifications, setClarifications] = React.useState([]);
+  // "Anything else to add or point out?" notes typed after a draft; kept across revisions.
+  const [addedNotes, setAddedNotes] = React.useState([]);
   const [includeEvidenceGaps, setIncludeEvidenceGaps] = usePersistedState("project-report-evidence-gaps", true);
   const [includeSavedWeeks, setIncludeSavedWeeks] = usePersistedState("project-report-saved-weeks", true, { siteScoped: true });
   const addStoryChip = (text) => setStory((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
@@ -229,10 +231,13 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
     },
   });
 
-  const handleGenerate = (event, answers = null) => {
-    // A fresh Generate starts over; "Revise with my answers" keeps earlier answers and adds new ones.
-    const nextClarifications = Array.isArray(answers) ? [...clarifications, ...answers].slice(-5) : [];
+  const handleGenerate = (event, answers = null, note = "") => {
+    // A fresh Generate starts over; a revision keeps earlier answers and notes and adds the new ones.
+    const revising = Array.isArray(answers) || Boolean(note);
+    const nextClarifications = revising ? [...clarifications, ...(answers || [])].slice(-5) : [];
+    const nextNotes = revising ? [...addedNotes, ...(note ? [note] : [])].slice(-5) : [];
     setClarifications(nextClarifications);
+    setAddedNotes(nextNotes);
     setReportPending(true);
     setError("");
     setReport(null);
@@ -377,6 +382,7 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           tone: isCareerReport ? tone : undefined,
           askQuestions: isCareerReport ? askQuestions : undefined,
           clarifications: isCareerReport && nextClarifications.length ? nextClarifications : undefined,
+          addedNotes: isCareerReport && nextNotes.length ? nextNotes : undefined,
           includeEvidenceGaps: isCareerReport && includeEvidenceGaps,
           includeSavedWeeks: isCareerReport && includeSavedWeeks,
           includeMyWork: isCareerReport ? includeMyWork : undefined,
@@ -715,6 +721,14 @@ const ProjectReportPanel = ({ run, jiraRowPriorities, jqlRuns = [], scope, combi
           questions={parseReportQuestions(report.report)}
           disabled={loading || !online}
           onRevise={(answers) => handleGenerate(null, answers)}
+        />
+      ) : null}
+      {isCareerReport && report?.report ? (
+        <ReportAddNotes
+          reportType={reportType}
+          earlierNotes={addedNotes}
+          disabled={loading || !online}
+          onRevise={(note) => handleGenerate(null, null, note)}
         />
       ) : null}
       {isCareerReport ? (
