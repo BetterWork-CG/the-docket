@@ -66,7 +66,7 @@ test("Past Reports lists PWB, 1:1 and Week in review under Task Management, and 
   assert.equal(db.prepare("SELECT count(*) AS n FROM generated_reports WHERE id = ?").get(pwbDraft).n, 0);
 });
 
-test("Past Reports views: My Metrics reports, Task Management, Metrics and All", async (t) => {
+test("Past Reports views: My work reports, Task Management, Metrics and All", async (t) => {
   const { db } = await setup(t);
   const { listGeneratedReports, deleteGeneratedReportsBySource } = await import("../server/lib/reportArchive.mjs");
   const add = (source, reportType, label, meta = {}) => insertGeneratedReport(db, { source, reportType, label, content: label, meta });

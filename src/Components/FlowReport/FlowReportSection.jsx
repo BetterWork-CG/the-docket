@@ -35,7 +35,7 @@ const FlowReportSection = ({
   storageKey = "dashboard-flow-report-open",
   defaultOpen = true,
   showJqlSuggestions = false,
-  // "my_metrics" files saved reports under Past Reports > My Metrics reports.
+  // "my_metrics" files saved reports under Past Reports > My work reports.
   archiveFrom,
 }) => {
   const { online } = useApiConnection();

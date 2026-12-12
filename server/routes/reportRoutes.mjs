@@ -381,7 +381,7 @@ export const registerReportRoutes = (app, reportContext = {}) => {
         label: String(data.title || "Flow report").slice(0, 120),
         content: buildFlowReportMarkdown(data),
         createdAt: getClientArchiveTimestamp(req),
-        // My Flow report saved from My Metrics shows under Past Reports > My Metrics reports.
+        // My Flow report saved from My Metrics shows under Past Reports > My work reports.
         meta: { flowReport: data, savedFrom: req.body?.savedFrom === "my_metrics" ? "my_metrics" : "metrics", ...getClientArchiveMeta(req) },
       });
       return res.json({ ok: true, archiveId, label: data.title });

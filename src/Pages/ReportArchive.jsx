@@ -656,15 +656,15 @@ const ReportArchive = () => {
   const openCombined = searchParams.get("scope") === "combined-work";
   const panes = [
     {
-      menuItem: "My Metrics reports",
+      menuItem: "My work reports",
       render: () => (
         <Tab.Pane attached={false}>
           <ReportArchivePanel
             key="my-metrics"
             source="my_metrics"
-            title="My Metrics reports"
+            title="My work reports"
             initialOpenId={openCombined ? null : openId}
-            emptyMessage="No reports about your own work yet. Generate a Status Report, 1:1 Prep, PWB Review or My Flow report in Task Management > My Metrics, or save a Week in review, to see it here."
+            emptyMessage="No reports about your own work yet. Generate a PWB Review, 1:1 Prep, Status Report or My Flow report in Task Management > My Metrics, or save a Week in review, to see it here."
           />
         </Tab.Pane>
       ),
@@ -741,7 +741,7 @@ const ReportArchive = () => {
       <Header as="h2" className="report-archive-heading">Past reports</Header>
       <p className="report-archive-intro">
         Every generated report and week plan is saved on this machine. Reports about your own work (Status Report, 1:1 Prep,
-        PWB Review, My Flow report, Week in review) are under My Metrics reports; All reports lists everything. Combined Work has its own archive. CoWork weekly plan files from the data folder appear under Files.
+        PWB Review, My Flow report, Week in review) are under My work reports; All reports lists everything. Combined Work has its own archive. CoWork weekly plan files from the data folder appear under Files.
       </p>
       <Tab menu={{ secondary: true, pointing: true }} panes={panes} defaultActiveIndex={openId && openCombined ? 2 : 0} />
     </Container>
