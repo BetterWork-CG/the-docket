@@ -40,3 +40,13 @@ describe("PWB reader, tone and human voice", () => {
     assert.equal(normalizeReportTone("conversational"), "conversational");
   });
 });
+
+it("report prompts forbid adding details that are not in the data", async () => {
+  const { buildPwbSystemPrompt, HUMAN_VOICE_RULES, DATA_GROUNDING_RULE } = await import("../server/lib/aiInstructions.mjs");
+  assert.match(DATA_GROUNDING_RULE, /Do not add details that are not there/);
+  assert.match(HUMAN_VOICE_RULES, /Never fill gaps/);
+  const prompt = buildPwbSystemPrompt({ label: "x", period: "quarterly" });
+  assert.match(prompt, /Do not add details that are not there/);
+  assert.match(prompt, /Never fill gaps/);
+  assert.match(prompt, /Stick to the data/);
+});

@@ -84,7 +84,9 @@ const PWB_PERIOD_GUIDANCE = {
 
 // Shared rules reused across report system prompts below - keep phrasing consistent and avoid repeating the same sentence in multiple builders.
 export const DATA_GROUNDING_RULE =
-  "Base the report ONLY on the data provided below. Do not invent metrics, names, or accomplishments not present in the data.";
+  "Base the report ONLY on the data provided below. Do not invent metrics, names, or accomplishments not present in the data. " +
+  "Do not add details that are not there: no made-up outcomes, impact, benefits, customers, stakeholders, reasons, techniques, tools, time saved or percentages, and do not stretch an issue title into a story about what happened. " +
+  "Stick to the data. If something is not in the data, do not guess: ask me a clarifying question about it when follow-up questions are turned on, and otherwise leave it out.";
 // Style rules for generated reports (status, 1:1, PWB, dashboard audiences). Concrete banned patterns
 // with rewrites work better than abstract advice. Adapted from the ATS jira-comment standards.
 export const REPORT_WRITING_STYLE_RULES = `Writing style rules (apply to every sentence):
@@ -102,7 +104,8 @@ export const HUMAN_VOICE_RULES = `Make it sound like this person wrote it themse
 - Do not write lists of three adjectives or three parallel clauses for rhythm. Mix short and longer sentences.
 - No scene-setting opener ("This quarter was a period of growth...") and no closing paragraph that sums up everything again. Start with the first real accomplishment and stop after the last real point.
 - Do not praise yourself with adjectives ("excellent", "exceptional", "significant"). Let the outcome, the numbers in the data and any quoted praise make the case.
-- Do not announce the structure or restate the instructions ("In this self-assessment I will...").`;
+- Do not announce the structure or restate the instructions ("In this self-assessment I will...").
+- Never fill gaps to make it read better. Every fact, result and claim must come from the data, my notes or my answers; a shorter accurate report beats a fuller one with added details.`;
 
 export const SINGLE_HEADING_PROSE_RULE =
   "This is the only heading in the report - everything below it is flowing prose paragraphs, not further headings or bullets.";
@@ -284,7 +287,7 @@ Use this to decide which evidence to lead with, what to group together and how t
 export const CLARIFY_HEADING = "Questions for you";
 export const CLARIFY_MAX_ANSWERS = 5;
 export const CLARIFY_ANSWER_MAX = 800;
-export const CLARIFY_INSTRUCTION = `If the data leaves out something that would make the report clearly stronger (the outcome or impact of a piece of work, who benefited, why it mattered, what I specifically did on a shared issue, or how something connects to a goal), do not fill the gap with general statements. Write what the data supports, then at the very end, after a line with only "---", add **${CLARIFY_HEADING}** followed by a numbered list of 1 to 3 short, specific questions for me (name the issue key or goal each one is about). Ask only questions whose answers would change the report. If nothing important is missing, leave this section out.`;
+export const CLARIFY_INSTRUCTION = `If the data leaves out something that would make the report clearly stronger (the outcome or impact of a piece of work, who benefited, why it mattered, what I specifically did on a shared issue, or how something connects to a goal), do not guess or fill the gap with general statements; ask me instead. Write what the data supports, then at the very end, after a line with only "---", add **${CLARIFY_HEADING}** followed by a numbered list of 1 to 3 short, specific questions for me (name the issue key or goal each one is about). Ask only questions whose answers would change the report. If nothing important is missing, leave this section out.`;
 
 /** Context and instruction lines for answers the person gave to the report's earlier questions. */
 export const formatClarificationAnswers = (items) => {
