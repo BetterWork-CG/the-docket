@@ -9,7 +9,7 @@ With News & weather picked, the Task Management ticker showed the weather but no
 | Telecom, AI and company headlines were off topic (politics, sports, world news) | Each query grouped every allowed outlet as `(site:a OR site:b …)`. With that group in the query, Google News stops matching the topic words and returns the outlets' general news |
 | Dropping `site:` and filtering afterwards found almost nothing (live check: AI 0, company 0 of ~100 results) | An unfiltered search returns ~100 long-tail results that rarely include the allowed outlets |
 | Some single-outlet searches still drifted off topic (election results under weather) | Google matches article bodies, not only headlines |
-| Weather news was always empty for a postcode area | The typed text (`80026`) was searched as-is |
+| Weather news was always empty for a postcode area | The typed text (`10001`) was searched as-is |
 | Weather always showed and news seemed missing | Conditions were put ahead of everything, and every 15-minute refresh reset the ticker to item 1 |
 
 ## Changes
