@@ -84,10 +84,10 @@ describe("news ticker request", () => {
     assert.match(queries.ai[1], /^\("artificial intelligence" OR "generative AI".*\) site:reuters\.com when:3d$/);
     assert.equal(queries.weather[0], "(weather OR forecast OR storm) site:apnews.com when:2d");
     const [{ urls: [localUrl] }] = buildNewsQueries({
-      ...sanitizeNewsTickerRequest({ topics: "weather", area: "80026", sources: "ap" }), areaPlace: "Colorado",
+      ...sanitizeNewsTickerRequest({ topics: "weather", area: "10001", sources: "ap" }), areaPlace: "New York",
     });
     const local = new URL(localUrl).searchParams.get("q");
-    assert.equal(local, '(weather OR forecast OR storm) "Colorado" site:apnews.com when:2d');
+    assert.equal(local, '(weather OR forecast OR storm) "New York" site:apnews.com when:2d');
   });
 
   it("only keeps headlines that name their topic", () => {
