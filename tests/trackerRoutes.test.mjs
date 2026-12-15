@@ -94,7 +94,7 @@ test("to-do visibility is kept per item; new to-dos are shown", async () => {
   });
 });
 
-test("export returns a workbook with Summary and Entries sheets", async () => {
+test("export returns a workbook with Summary, Entries and Praise & feedback sheets", async () => {
   await withServer(async ({ request }) => {
     const { items } = await (await request("/api/tracker/categories")).json();
     const training = items[0];
@@ -108,7 +108,7 @@ test("export returns a workbook with Summary and Entries sheets", async () => {
     assert.match(response.headers.get("content-disposition"), /my-tracker-2027-01-01-to-2027-12-31\.xlsx/);
     const book = new ExcelJS.Workbook();
     await book.xlsx.load(Buffer.from(await response.arrayBuffer()));
-    assert.deepEqual(book.worksheets.map((s) => s.name), ["Summary", "Entries"]);
+    assert.deepEqual(book.worksheets.map((s) => s.name), ["Summary", "Entries", "Praise & feedback"]);
     const summary = book.getWorksheet("Summary");
     assert.deepEqual(summary.getRow(1).values.slice(1), ["Category", "Unit", "Goal type", "Goal", "Goal period", "Total in range", "Goal-period progress", "Status"]);
     assert.deepEqual(summary.getRow(2).values.slice(1, 7), ["Training", "hours", "Reach at least", 40, "2027-01-01 to 2027-12-31", 4.5]);
@@ -121,5 +121,56 @@ test("export returns a workbook with Summary and Entries sheets", async () => {
     assert.equal(entries.rowCount, 3);
     assert.equal(entries.views[0].state, "frozen");
     assert.ok(entries.autoFilter);
+  });
+});
+
+test("goals and profile routes round-trip and validate", async () => {
+  await withServer(async ({ request }) => {
+    const created = await request("/api/tracker/goals", json("POST", { title: "Improve on-call runbooks", criteria: "5 runbooks updated", links: [{ type: "jira_issue", ref: "ops-1" }] }));
+    assert.equal(created.status, 201);
+    const goal = await created.json();
+    assert.deepEqual(goal.links, [{ type: "jira_issue", ref: "OPS-1" }]);
+    const bad = await request("/api/tracker/goals", json("POST", { title: "" }));
+    assert.equal(bad.status, 400);
+    assert.match((await bad.json()).error, /Goal is required/);
+    const put = await request(`/api/tracker/goals/${goal.id}`, json("PUT", { criteria: "6 runbooks updated" }));
+    assert.equal((await put.json()).criteria, "6 runbooks updated");
+    assert.equal((await (await request("/api/tracker/goals")).json()).items.length, 1);
+    assert.equal((await request(`/api/tracker/goals/${goal.id}`, { method: "DELETE" })).status, 200);
+    assert.equal((await request(`/api/tracker/goals/${goal.id}`, { method: "DELETE" })).status, 404);
+
+    const saved = await request("/api/tracker/profile", json("PUT", { role: "Engineer", growingToward: "Tech lead" }));
+    assert.equal((await saved.json()).role, "Engineer");
+    const profile = await (await request("/api/tracker/profile")).json();
+    assert.equal(profile.growingToward, "Tech lead");
+    assert.equal(profile.team, "");
+  });
+});
+
+test("praise routes round-trip and the export gets a Praise & feedback sheet", async () => {
+  await withServer(async ({ request }) => {
+    const { items: types } = await (await request("/api/tracker/praise-types")).json();
+    const created = await request("/api/tracker/praise", json("POST", { receivedDate: "2027-04-02", typeId: types[0].id, fromName: "Lee", text: "Thank you for jumping in" }));
+    assert.equal(created.status, 201);
+    const entry = await created.json();
+    const bad = await request("/api/tracker/praise", json("POST", { typeId: types[0].id, text: "x" }));
+    assert.equal(bad.status, 400);
+    assert.equal((await (await request("/api/tracker/praise?from=2027-04-01&to=2027-04-30")).json()).items.length, 1);
+    assert.equal((await (await request(`/api/tracker/praise?typeId=${types[1].id}`)).json()).items.length, 0);
+    const put = await request(`/api/tracker/praise/${entry.id}`, json("PUT", { fromName: "Lee K." }));
+    assert.equal((await put.json()).fromName, "Lee K.");
+    const typeRes = await request("/api/tracker/praise-types", json("POST", { name: "Kudos board" }));
+    assert.equal(typeRes.status, 201);
+
+    const exported = await request("/api/tracker/export", json("POST", { from: "2027-01-01", to: "2027-12-31" }));
+    assert.equal(exported.status, 200);
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(Buffer.from(await exported.arrayBuffer()));
+    const sheet = book.getWorksheet("Praise & feedback");
+    assert.ok(sheet);
+    assert.equal(sheet.getRow(2).getCell(3).value, "Lee K.");
+    assert.equal(sheet.getRow(2).getCell(4).value, "Thank you for jumping in");
+
+    assert.equal((await request(`/api/tracker/praise/${entry.id}`, { method: "DELETE" })).status, 200);
   });
 });

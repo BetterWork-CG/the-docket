@@ -23,7 +23,8 @@ const validScope = req => req.headers["x-docket-report-scope"] === "combined-wor
   !["x-docket-site", "x-docket-generation", "x-docket-saved-site", "x-docket-saved-revision"].some(key => Object.hasOwn(req.headers, key)) &&
   ((["GET", "PUT"].includes(req.method) && req.path === "/api/settings") ||
    (req.method === "POST" && req.path === "/api/report/project") ||
-   (["GET", "DELETE"].includes(req.method) && /^\/api\/reports\/archive(?:\/\d+)?$/.test(req.path)));
+   (["GET", "DELETE"].includes(req.method) && /^\/api\/reports\/archive(?:\/\d+)?$/.test(req.path)) ||
+   (req.method === "PATCH" && /^\/api\/reports\/archive\/\d+$/.test(req.path)));
 const reject = res => res.status(400).json({ error: "Unsupported or conflicting Combined Work report context." });
 
 export const createCombinedWorkOperations = ({ getCombinedWorkDb, withSiteOperation, metaDb, env = process.env }) => ({

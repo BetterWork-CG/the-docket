@@ -5,6 +5,8 @@ const SUMMARY_HEADINGS = ["Category", "Unit", "Goal type", "Goal", "Goal period"
 const SUMMARY_WIDTHS = [28, 12, 14, 10, 26, 16, 24, 42];
 const ENTRY_HEADINGS = ["Date", "Category", "Amount", "Unit", "Note"];
 const ENTRY_WIDTHS = [14, 28, 10, 12, 60];
+const PRAISE_HEADINGS = ["Date received", "Type", "From", "What was said", "Link", "Goal"];
+const PRAISE_WIDTHS = [14, 22, 24, 70, 36, 32];
 const GOAL_TYPE_LABELS = { none: "None", minimum: "Reach at least", limit: "Stay under" };
 
 // Strip characters Excel's XML cannot hold so a pasted note never breaks the file.
@@ -23,7 +25,7 @@ const styleHeader = (sheet, widths) => {
   sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(1, sheet.rowCount), column: widths.length } };
 };
 
-export const buildTrackerWorkbook = async ({ from, to, summary = [], entries = [] }) => {
+export const buildTrackerWorkbook = async ({ from, to, summary = [], entries = [], praise = null }) => {
   const book = new ExcelJS.Workbook();
   book.created = new Date();
   const categories = new Map(summary.map((row) => [row.category.id, row]));
@@ -56,6 +58,18 @@ export const buildTrackerWorkbook = async ({ from, to, summary = [], entries = [
   }
   entrySheet.getColumn(1).numFmt = "yyyy-mm-dd";
   styleHeader(entrySheet, ENTRY_WIDTHS);
+
+  if (Array.isArray(praise)) {
+    const praiseSheet = book.addWorksheet("Praise & feedback");
+    praiseSheet.addRow(PRAISE_HEADINGS);
+    const sortedPraise = [...praise].sort((a, b) => a.receivedDate.localeCompare(b.receivedDate) || a.id - b.id);
+    for (const item of sortedPraise) {
+      praiseSheet.addRow([isoToDate(item.receivedDate), clean(item.typeName), clean(item.fromName), clean(item.text), clean(item.link), clean(item.goalTitle)]);
+    }
+    praiseSheet.getColumn(1).numFmt = "yyyy-mm-dd";
+    praiseSheet.getColumn(4).alignment = { wrapText: true, vertical: "top" };
+    styleHeader(praiseSheet, PRAISE_WIDTHS);
+  }
 
   book.title = `My Tracker ${from} to ${to}`;
   return Buffer.from(await book.xlsx.writeBuffer());

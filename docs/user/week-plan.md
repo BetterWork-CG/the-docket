@@ -25,6 +25,7 @@ Click **Continue →**, then **Generate week plan**. The result is a plan for th
 
 - **Only your issues.** The plan covers open issues **assigned to you** in your Task Management tabs. Issues assigned to teammates or unassigned are left out, and **drill-down tabs** (which show someone else's issues) are never included.
 - **If the app can't identify you** (the Jira profile lookup fails), the plan falls back to every open issue in your tabs and starts with a **Data used** note saying so and listing the tabs and open counts. Drill-down tabs are still excluded.
+- **Meetings.** If you [imported a calendar](my-tracker.md#calendar), each planned day's booked meetings (times, titles and hours) are sent too, and the plan works around them, taking meeting time out of that day's working time.
 - **Due dates** are the issue's own due date, plus any date you have typed into the table but not yet saved to Jira. An issue is **overdue** by the same rule as the Metrics page: its own due date is before today (your local date). The Metrics **Compare against** setting does not change the plan.
 
 **How tasks are ordered**

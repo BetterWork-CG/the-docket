@@ -97,3 +97,26 @@ test("context shows today, days to plan, due dates and blocker keys; drops inval
   assert.ok(!l1.includes("IGNORE"));
   assert.ok(!l2.includes("due") && !l2.includes("blocked by"));
 });
+
+test("booked meetings from the imported calendar are listed per planned day", () => {
+  const now = new Date(2026, 11, 14, 8); // Monday
+  const meetings = {
+    "2026-12-14": [
+      { title: "Standup", start: new Date(2026, 11, 14, 9, 30).toISOString(), minutes: 15 },
+      { title: "Design review", start: new Date(2026, 11, 14, 11).toISOString(), minutes: 60 },
+    ],
+  };
+  const context = buildWeekPlanContext({
+    projects: [{ label: "Mine", total: 1, open: 1, overdue: 0, tasks: [] }],
+    capacityHours: 40,
+    focusStyle: "balance",
+    additionalContext: "",
+    meetingsForDays: (date) => meetings[date] || [],
+    now,
+  });
+  assert.match(context, /## Meetings already booked \(from the person's imported calendar\)/);
+  assert.match(context, /- Monday 2026-12-14: 1\.25 h booked: 09:30 Standup \(0\.25 h\); 11:00 Design review \(1 h\)/);
+  assert.match(context, /- Tuesday 2026-12-15: no meetings/);
+  const without = buildWeekPlanContext({ projects: [], capacityHours: 40, focusStyle: "balance", additionalContext: "", now });
+  assert.doesNotMatch(without, /Meetings already booked/);
+});

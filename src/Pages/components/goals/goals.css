@@ -1,0 +1,214 @@
+/* Goals editor (modal) and the My goals list. The modal renders outside page wrappers. */
+.goals-editor-modal .goals-step + .goals-step {
+  margin-top: 1.25rem;
+}
+
+.goals-editor-modal .goals-step-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.goals-editor-modal .goals-hint,
+.goals-list .goals-hint {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted, #475569);
+  font-size: 0.88rem;
+}
+
+.goals-editor-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-2, #334155);
+}
+
+.goals-editor-modal input[type="text"],
+.goals-editor-modal input[type="date"],
+.goals-editor-modal select,
+.goals-editor-modal textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--color-line, #cbd5e1);
+  border-radius: 6px;
+}
+
+.goals-editor-modal .goals-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.goals-editor-modal .goals-wide {
+  grid-column: 1 / -1;
+  margin-bottom: 0.6rem;
+}
+
+.goals-editor-modal .goals-goal {
+  border: 1px solid var(--color-line, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem 0.75rem;
+  margin: 0 0 0.85rem;
+}
+
+.goals-editor-modal .goals-goal legend {
+  font-weight: 700;
+  padding: 0 0.3rem;
+}
+
+.goals-editor-modal .goals-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.goals-editor-modal .goals-tracker-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  align-items: center;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.goals-editor-modal .goals-tracker-links label {
+  flex-direction: row;
+  align-items: center;
+  font-weight: 400;
+}
+
+.goals-editor-modal .goals-remove {
+  font-size: 0.82rem;
+}
+
+.goals-editor-modal .goals-import {
+  padding: 0.5rem 0.75rem;
+  background: var(--color-notice-soft, #fff8b3);
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.goals-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.goals-list-item h4 {
+  margin: 0 0 0.3rem;
+  font-size: 0.98rem;
+}
+
+.goals-list-item ul {
+  margin: 0.25rem 0 0.4rem;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+}
+
+.goals-list-item .goals-meta {
+  font-size: 0.8rem;
+  color: var(--color-muted, #64748b);
+}
+
+.goals-report-picker {
+  margin: 0 0 0.75rem;
+}
+
+.goals-report-picker .goals-report-heading {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.goals-report-picker label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+  margin: 0.15rem 0;
+}
+
+@media (max-width: 700px) {
+  .goals-editor-modal .goals-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* "What story do you want to tell?" on 1:1 Prep / PWB Review. */
+.report-story {
+  margin: 0 0 0.85rem;
+}
+
+.report-story .report-story-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.report-story textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--color-line, #cbd5e1);
+  border-radius: 6px;
+}
+
+.report-story-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.report-story-chip {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--color-line, #d0d4d9);
+  border-radius: 999px;
+  background: var(--color-surface-alt, #fafafa);
+  color: var(--color-text-2, #3f4145);
+  cursor: pointer;
+}
+
+.report-story-chip:hover,
+.report-story-chip:focus-visible {
+  background: var(--color-notice-soft, #fff8b3);
+  border-color: #fdd219;
+}
+
+.report-story-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin-top: 0.4rem;
+}
+
+.report-story-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.report-story-options select {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--color-line, #cbd5e1);
+  border-radius: 6px;
+}
+
+.report-story-options .report-story-check {
+  flex-direction: row;
+  align-items: center;
+  font-weight: 400;
+  gap: 0.4rem;
+}

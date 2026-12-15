@@ -44,12 +44,33 @@ export function describeWorkingDays(now = new Date()) {
   };
 }
 
+const MAX_MEETINGS_PER_DAY = 8;
+const hoursText = (minutes) => `${Math.round((minutes / 60) * 100) / 100} h`;
+const clockText = (iso) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+// One line per planned day: booked meeting hours and the meetings, so the plan can leave room for them.
+// meetingsForDays(isoDate) returns that day's timed, busy meetings ({ title, start, minutes }).
+function describeMeetings(days, meetingsForDays) {
+  return days.map((label) => {
+    const meetings = meetingsForDays(label.slice(-10)) || [];
+    if (!meetings.length) return `- ${label}: no meetings`;
+    const total = meetings.reduce((sum, meeting) => sum + (Number(meeting.minutes) || 0), 0);
+    const list = meetings.slice(0, MAX_MEETINGS_PER_DAY)
+      .map((meeting) => `${clockText(meeting.start)} ${String(meeting.title || "").replace(CONTROL_CHARS, "").slice(0, 80)} (${hoursText(meeting.minutes)})`);
+    const more = meetings.length > MAX_MEETINGS_PER_DAY ? `; and ${meetings.length - MAX_MEETINGS_PER_DAY} more` : "";
+    return `- ${label}: ${hoursText(total)} booked: ${list.join("; ")}${more}`;
+  });
+}
+
 const cleanKeys = (list) =>
   Array.isArray(list)
     ? list.filter((k) => typeof k === "string" && ISSUE_KEY.test(k)).slice(0, MAX_LINKED_KEYS)
     : [];
 
-export function buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext, now = new Date() }) {
+export function buildWeekPlanContext({ projects, capacityHours, focusStyle, additionalContext, meetingsForDays = null, now = new Date() }) {
   const { today, days, weekendNote } = describeWorkingDays(now);
   const contextLines = [
     "## Weekly Planning Context",
@@ -59,6 +80,8 @@ export function buildWeekPlanContext({ projects, capacityHours, focusStyle, addi
     `- Focus approach: ${focusStyle}`,
   ];
   if (additionalContext) contextLines.push(`- Additional context: ${additionalContext}`);
+  const meetingLines = typeof meetingsForDays === "function" ? describeMeetings(days, meetingsForDays) : [];
+  if (meetingLines.length) contextLines.push("", "## Meetings already booked (from the person's imported calendar)", ...meetingLines);
   contextLines.push("", "## Active Projects");
   for (const proj of projects) {
     contextLines.push("", `### ${proj.label}`);

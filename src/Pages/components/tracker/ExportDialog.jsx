@@ -15,6 +15,7 @@ const ExportDialog = ({ open, onClose, categories }) => {
   const [selected, setSelected] = React.useState(() => new Set());
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [includePraise, setIncludePraise] = React.useState(true);
 
   React.useEffect(() => {
     if (open) setSelected(new Set(categories.filter((c) => !c.archived).map((c) => c.id)));
@@ -32,7 +33,7 @@ const ExportDialog = ({ open, onClose, categories }) => {
     setBusy(true);
     setError("");
     try {
-      const blob = await downloadTrackerExport({ from, to, categoryIds: [...selected] });
+      const blob = await downloadTrackerExport({ from, to, categoryIds: [...selected], includePraise });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -66,6 +67,10 @@ const ExportDialog = ({ open, onClose, categories }) => {
             </label>
           ))}
         </fieldset>
+        <label className="mt-export-praise">
+          <input type="checkbox" checked={includePraise} onChange={(e) => setIncludePraise(e.target.checked)} />
+          Include praise &amp; feedback received in this range (its own sheet)
+        </label>
         {error ? <p className="ww-todo-error" role="alert">{error}</p> : null}
       </Modal.Content>
       <Modal.Actions>

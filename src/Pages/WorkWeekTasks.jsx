@@ -5,6 +5,8 @@ import { Button, Container, Divider } from "semantic-ui-react";
 import "./workWeekTaskElements.css";
 import "./priorityScale.css";
 import CollapsibleSection from "../Components/CollapsibleSection";
+import { PendingTaskUpdatesStrip } from "./components/updates/UpdatesToReview";
+import TodayMeetings from "./components/calendar/TodayMeetings";
 import JiraResultsTable from "./components/JiraResultsTable";
 import TaskManagerHeaderPanel from "./components/TaskManagerHeaderPanel";
 import JiraFilterImportModal from "./components/JiraFilterImportModal";
@@ -539,6 +541,8 @@ const WorkWeekTasks = () => {
           }
         />
 
+        <TodayMeetings />
+
         <CollapsibleSection title="The Docket" icon={<FiLayers />} storageKey={TASK_MANAGER_KEY} defaultOpen>
           <JqlControlsPanel
             epicPresets={epicPresets}
@@ -619,6 +623,8 @@ const WorkWeekTasks = () => {
         {!combinedOpenWorkActive && jqlRuns.some((r) => isConfiguredJqlRun(r) && r.issues?.length > 0) && activeRun?.issues?.length > 0 ? (
           <MyMetricsSection run={activeRun} jiraRowPriorities={jiraRowPriorities} jqlRuns={jqlRuns} />
         ) : null}
+
+        <PendingTaskUpdatesStrip />
 
         <JiraResultsTable
           teamEnabled={teamEnabled}

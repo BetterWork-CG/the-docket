@@ -10,6 +10,7 @@ const BASE_SEARCH_FIELDS = [
   "duedate",
   "issuelinks",
   "priority",
+  "resolutiondate",
 ];
 
 const ODI_FALLBACK_FIELD_IDS = ["customfield_10008", "customfield_10009"];

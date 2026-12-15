@@ -1,0 +1,70 @@
+/* Week in review / End of day dialog (renders outside page wrappers). */
+.review-dialog .review-intro,
+.review-dialog .review-hint {
+  color: var(--color-muted, #475569);
+  font-size: 0.88rem;
+  margin: 0 0 0.75rem;
+}
+
+.review-dialog .review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+.review-dialog .review-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.review-dialog .review-controls input {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--color-line, #cbd5e1);
+  border-radius: 6px;
+}
+
+.review-dialog .review-range {
+  font-size: 0.85rem;
+  color: var(--color-muted, #475569);
+}
+
+.review-dialog .review-notice {
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  background: var(--color-notice-soft, #fff8b3);
+  font-size: 0.85rem;
+}
+
+.review-dialog .review-text {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-line, #cbd5e1);
+  border-radius: 8px;
+}
+
+/* "Hide calendar & to do" on the left, End of day on the right, never touching. */
+.work-week-page .ww-date-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.work-week-page .ww-date-actions .ww-date-toggle {
+  margin: 0;
+}
+
+.ww-eod-button {
+  margin: 0;
+}

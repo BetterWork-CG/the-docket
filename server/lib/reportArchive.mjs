@@ -1,4 +1,7 @@
-const WORK_WEEK_TYPES = new Set(["work_week_project_report", "week_plan"]);
+// Everything Task Management saves, including the personal reports (1:1 Prep, PWB Review,
+// Week in review). Past Reports lists these under Task Management.
+const WORK_WEEK_TYPES = new Set(["work_week_project_report", "work_week_one_on_one", "work_week_pwb_review", "week_in_review", "week_plan"]);
+const sqlList = (values) => [...values].map((value) => `'${value}'`).join(", ");
 const DASHBOARD_TYPES = new Set(["dashboard_report", "flow_report", "gantt_report"]);
 const AD_HOC_TYPES = new Set(["chat_response"]);
 
@@ -7,6 +10,19 @@ export const REPORT_SOURCES = {
   DASHBOARD: "dashboard",
   ADHOC: "adhoc",
 };
+
+// Past Reports tabs. These are views over the stored rows, not stored values:
+// "my_metrics" is what a person generates about their own work (My Metrics project
+// reports, 1:1 Prep, PWB Review, Week in review, and the My Flow report saved from
+// My Metrics); "task_management" is the rest of Task Management (week plans etc.).
+export const ARCHIVE_VIEWS = {
+  MY_METRICS: "my_metrics",
+  TASK_MANAGEMENT: "task_management",
+  ALL: "all",
+};
+const MY_METRICS_TYPES = new Set(["work_week_project_report", "work_week_one_on_one", "work_week_pwb_review", "week_in_review"]);
+const MY_METRICS_FLOW_SQL = "(report_type = 'flow_report' AND COALESCE(json_extract(meta_json, '$.savedFrom'), '') = 'my_metrics')";
+export const MY_METRICS_FLOW_SOURCE = "my_metrics";
 
 const parseMeta = (value) => {
   try {
@@ -80,10 +96,17 @@ export const insertGeneratedReport = (
 const buildSourceWhereClause = (source) => {
   const normalizedSource = String(source || "").trim();
   if (normalizedSource === REPORT_SOURCES.WORK_WEEK) {
-    return { whereSql: "WHERE report_type IN ('work_week_project_report', 'week_plan')", params: [] };
+    // Everything Task Management stores, including types added later.
+    return { whereSql: `WHERE (source = 'work_week' OR report_type IN (${sqlList(WORK_WEEK_TYPES)}))`, params: [] };
+  }
+  if (normalizedSource === ARCHIVE_VIEWS.MY_METRICS) {
+    return { whereSql: `WHERE (report_type IN (${sqlList(MY_METRICS_TYPES)}) OR ${MY_METRICS_FLOW_SQL})`, params: [] };
+  }
+  if (normalizedSource === ARCHIVE_VIEWS.TASK_MANAGEMENT) {
+    return { whereSql: `WHERE (source = 'work_week' OR report_type IN (${sqlList(WORK_WEEK_TYPES)})) AND report_type NOT IN (${sqlList(MY_METRICS_TYPES)})`, params: [] };
   }
   if (normalizedSource === REPORT_SOURCES.DASHBOARD) {
-    return { whereSql: "WHERE report_type IN ('dashboard_report', 'flow_report', 'gantt_report')", params: [] };
+    return { whereSql: `WHERE (source = 'dashboard' OR report_type IN (${sqlList(DASHBOARD_TYPES)})) AND NOT ${MY_METRICS_FLOW_SQL}`, params: [] };
   }
   if (normalizedSource === REPORT_SOURCES.ADHOC) {
     return { whereSql: "WHERE source = 'adhoc' OR report_type = 'chat_response'", params: [] };
@@ -136,14 +159,53 @@ export const getGeneratedReportById = (db, id) => {
   return mapGeneratedReportRow(row, { includeContent: true });
 };
 
+export const REPORT_LABEL_MAX = 200;
+export const REPORT_CONTENT_MAX = 100000;
+
+/**
+ * Rename, edit and/or mark a saved report as kept ("Save report"). Only the fields given change.
+ * Returns the updated item (with content), or null when the id does not exist.
+ */
+export const updateGeneratedReport = (db, id, { label, content, saved } = {}) => {
+  const existing = db.prepare("SELECT id, meta_json FROM generated_reports WHERE id = ?").get(Number(id));
+  if (!existing) return null;
+  const sets = [];
+  const params = [];
+  if (label !== undefined) {
+    sets.push("label = ?");
+    params.push(String(label).trim().slice(0, REPORT_LABEL_MAX));
+  }
+  if (content !== undefined) {
+    sets.push("content = ?");
+    params.push(String(content));
+  }
+  if (saved !== undefined || content !== undefined) {
+    const meta = parseMeta(existing.meta_json);
+    if (saved !== undefined) {
+      if (saved) meta.savedByUser = true;
+      else delete meta.savedByUser;
+      meta.savedAt = saved ? new Date().toISOString() : undefined;
+    }
+    if (content !== undefined) meta.editedAt = new Date().toISOString();
+    sets.push("meta_json = ?");
+    params.push(JSON.stringify(meta));
+  }
+  if (sets.length) db.prepare(`UPDATE generated_reports SET ${sets.join(", ")} WHERE id = ?`).run(...params, Number(id));
+  return getGeneratedReportById(db, id);
+};
+
 export const deleteGeneratedReportById = (db, id) => {
   const result = db.prepare("DELETE FROM generated_reports WHERE id = ?").run(Number(id));
   return result.changes > 0;
 };
 
+// "Delete all" keeps what the person chose to keep: reports marked Saved and Week in review notes.
+const KEEP_ON_BULK_DELETE_SQL = "COALESCE(json_extract(meta_json, '$.savedByUser'), 0) = 1 OR report_type = 'week_in_review'";
+
 export const deleteGeneratedReportsBySource = (db, { source } = {}) => {
   const { whereSql } = buildSourceWhereClause(source);
-  const result = db.prepare(`DELETE FROM generated_reports ${whereSql}`).run();
+  const scoped = whereSql ? `${whereSql.replace(/^WHERE /, "WHERE (")}) AND NOT (${KEEP_ON_BULK_DELETE_SQL})` : `WHERE NOT (${KEEP_ON_BULK_DELETE_SQL})`;
+  const result = db.prepare(`DELETE FROM generated_reports ${scoped}`).run();
   return result.changes;
 };
 
