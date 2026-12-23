@@ -2,6 +2,8 @@
 
 > A desktop and browser app for Jira-powered teams — daily task management, PM capacity planning, and AI-generated reports in one local workspace.
 
+![A 15-second tour of The Docket: Task Management, dark mode, color-blind-friendly priorities, Flow report suggestions, My Tracker and Quick log](docs/images/docket-teaser.gif)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/screen-task-management-dark.png">
   <img src="docs/images/screen-task-management.png" alt="The Docket's Task Management screen: joke ticker, Mentions of me call-out, To Do list and calendar">

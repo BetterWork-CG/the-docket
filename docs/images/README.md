@@ -8,6 +8,7 @@ Captured on 2026-12-10 from `pilot` (after PR 70) in headless Chrome at 1600 px 
 
 | Image | Shows | Owning code |
 | --- | --- | --- |
+| `docket-teaser.gif` | 15-second silent tour at the top of the README: Task Management, dark mode, color-blind-friendly priorities, Suggestions, My Tracker, Quick log. Cut from the December 2026 "What's new" video, captured on 2026-12-22 | Several pages |
 | `screen-task-management.png`, `-dark` | Header (joke ticker, Mentions of me), Today line, My Tracker line, To Do, calendar | `src/Pages/WorkWeekTasks.jsx`, `src/Pages/components/WorkWeekHeaderBanners.jsx` |
 | `screen-header-options.png` | Header options menu with **Edit header settings…** | `WorkWeekHeaderBanners.jsx` |
 | `screen-results-table.png`, `-dark`, `-colorblind` | Results table with collapsed rows tinted by P1–P20 | `src/Pages/components/JiraResultsTable.jsx`, `src/Pages/priorityScale.css` |
